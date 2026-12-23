@@ -245,7 +245,7 @@
 
                         <div class="space-y-2">
                             <h3 class="text-sm font-extrabold text-slateDark px-0.5">Тез жетүү</h3>
-                            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-cardBorder grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-cardBorder grid grid-cols-4 gap-2 text-center">
                                 <a href="#" onclick="openTelegram(event)" class="flex flex-col items-center gap-1.5 group">
                                     <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center group-active:scale-95 transition">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
@@ -258,6 +258,13 @@
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     </div>
                                     <span class="text-[11px] font-bold text-slateDark">Чыгаруу</span>
+                                </button>
+
+                                <button id="checkin-btn" onclick="claimDailyCheckin()" class="flex flex-col items-center gap-1.5 group">
+                                    <div id="checkin-icon" class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center group-active:scale-95 transition">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    </div>
+                                    <span id="checkin-label" class="text-[11px] font-bold text-slateDark">Кирүү</span>
                                 </button>
 
                                 <button onclick="openSubpage('treasure')" class="flex flex-col items-center gap-1.5 group">
@@ -304,78 +311,7 @@
                     <div id="active-plans-list" class="space-y-3"></div>
                 </section>
 
-                <!-- ================= TAB 3: TEAM (КОМАНДА) ================= -->
-                <section id="view-team" class="hidden fade-in px-3.5 pt-4 space-y-4">
-                    <h2 class="text-lg font-extrabold text-slateDark px-0.5">Команда</h2>
-
-                    <div class="teal-gradient text-white rounded-2xl p-4 shadow-md space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <p class="text-xs font-bold text-cyan-100">Сиздин жеке чакыруу шилтемеңиз</p>
-                            <span id="invite-code-badge" class="text-[10px] font-extrabold bg-white/20 px-2.5 py-0.5 rounded-full">MH350</span>
-                        </div>
-                        <div class="flex items-center gap-2 bg-white/15 border border-white/20 rounded-xl p-1.5 pl-3">
-                            <input id="ref-link-input" type="text" readonly value="" class="bg-transparent text-[11px] font-semibold text-white flex-1 outline-none truncate">
-                            <button onclick="copyRefLink()" class="bg-white text-tealDeep text-xs font-extrabold px-3.5 py-2 rounded-lg active:scale-95 transition">
-                                Көчүрүү
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-cardBorder grid grid-cols-3 gap-2 text-center">
-                        <div>
-                            <p class="text-sm font-extrabold text-slateDark">0.00 сом</p>
-                            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Комиссия</p>
-                        </div>
-                        <div class="border-x border-slate-100">
-                            <p class="text-sm font-extrabold text-slateDark">0</p>
-                            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Мүчөлөр</p>
-                        </div>
-                        <div>
-                            <p class="text-sm font-extrabold text-slateDark">0</p>
-                            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Депозиттер</p>
-                        </div>
-                    </div>
-
-                    <div class="space-y-3">
-                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-cardBorder space-y-3">
-                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                                <span class="text-sm font-extrabold text-slateDark">A командасы</span>
-                                <span class="text-xs font-bold text-tealDeep bg-tealSoft px-2.5 py-0.5 rounded-full">25%</span>
-                            </div>
-                            <div class="grid grid-cols-3 gap-2 text-center">
-                                <div><p class="text-sm font-extrabold text-tealDeep">25%</p><p class="text-[10px] text-slate-400">Кайтарым</p></div>
-                                <div><p class="text-sm font-extrabold text-slateDark">0</p><p class="text-[10px] text-slate-400">Мүчөлөр</p></div>
-                                <div><p class="text-sm font-extrabold text-slateDark">0.00 сом</p><p class="text-[10px] text-slate-400">Комиссия</p></div>
-                            </div>
-                        </div>
-
-                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-cardBorder space-y-3">
-                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                                <span class="text-sm font-extrabold text-slateDark">B командасы</span>
-                                <span class="text-xs font-bold text-tealDeep bg-tealSoft px-2.5 py-0.5 rounded-full">3%</span>
-                            </div>
-                            <div class="grid grid-cols-3 gap-2 text-center">
-                                <div><p class="text-sm font-extrabold text-tealDeep">3%</p><p class="text-[10px] text-slate-400">Кайтарым</p></div>
-                                <div><p class="text-sm font-extrabold text-slateDark">0</p><p class="text-[10px] text-slate-400">Мүчөлөр</p></div>
-                                <div><p class="text-sm font-extrabold text-slateDark">0.00 сом</p><p class="text-[10px] text-slate-400">Комиссия</p></div>
-                            </div>
-                        </div>
-
-                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-cardBorder space-y-3">
-                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                                <span class="text-sm font-extrabold text-slateDark">C командасы</span>
-                                <span class="text-xs font-bold text-tealDeep bg-tealSoft px-2.5 py-0.5 rounded-full">2%</span>
-                            </div>
-                            <div class="grid grid-cols-3 gap-2 text-center">
-                                <div><p class="text-sm font-extrabold text-tealDeep">2%</p><p class="text-[10px] text-slate-400">Кайтарым</p></div>
-                                <div><p class="text-sm font-extrabold text-slateDark">0</p><p class="text-[10px] text-slate-400">Мүчөлөр</p></div>
-                                <div><p class="text-sm font-extrabold text-slateDark">0.00 сом</p><p class="text-[10px] text-slate-400">Комиссия</p></div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ================= TAB 4: ACCOUNT (МЕНИН АККАУНТ) ================= -->
+                <!-- ================= TAB 3: ACCOUNT (МЕНИН АККАУНТ) ================= -->
                 <section id="view-account" class="hidden fade-in">
                     <div class="teal-gradient text-white px-4 pt-6 pb-6 rounded-b-[1.75rem] shadow-md space-y-4">
                         <div class="flex items-center justify-between">
@@ -586,10 +522,6 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                     <span class="text-[10px] font-bold">Кирешелер</span>
                 </button>
-                <button onclick="switchTab('team')" data-tab="team" class="nav-btn flex flex-col items-center gap-1 flex-1 py-1 text-slate-400 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    <span class="text-[10px] font-bold">Команда</span>
-                </button>
                 <button onclick="switchTab('account')" data-tab="account" class="nav-btn flex flex-col items-center gap-1 flex-1 py-1 text-slate-400 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                     <span class="text-[10px] font-bold">Аккаунт</span>
@@ -684,19 +616,19 @@
     <script>
         const TELEGRAM_USER = "MoneyHub_help";
         const TELEGRAM_URL = "https://t.me/" + TELEGRAM_USER;
+        const CHECKIN_REWARD = 10;
 
         const STORAGE_KEY = 'moneyhub_state_v1';
         let appState = {
             loggedIn: false,
             phone: '555123456',
-            inviteCode: 'MH350',
-            invitedBy: '',
             balance: 350,
             orders: [],
             totalProfit: 0,
             transactions: [],
             withdrawals: [],
-            bankCard: null
+            bankCard: null,
+            lastCheckinDate: ''
         };
         window.appState = appState;
 
@@ -711,31 +643,10 @@
             return digits.startsWith("996") ? digits.slice(3) : digits;
         }
 
-        function getInviteCode(phoneKey) {
-            const clean = normalizePhoneKey(phoneKey);
-            return clean ? "MH" + clean.slice(-6) : "MH350";
-        }
-
-        function getInviteLink(phoneKey) {
-            const clean = normalizePhoneKey(phoneKey);
-            const base = window.location.origin + window.location.pathname;
-            if (!clean) return base + "?invite=MH350";
-            return `${base}?invite=${clean}`;
-        }
-
-        function applyInviteFromUrl() {
-            try {
-                const params = new URLSearchParams(window.location.search);
-                const rawInvite = (params.get("invite") || "").trim();
-                if (!rawInvite) return;
-                const input = document.getElementById("reg-invite");
-                if (input && !input.value) {
-                    input.value = rawInvite;
-                }
-                if (!appState.invitedBy) {
-                    appState.invitedBy = rawInvite;
-                }
-            } catch (e) {}
+        function getTodayKey() {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
         }
 
         function loadState() {
@@ -818,7 +729,6 @@
             if (!phoneKey) return;
             appState.loggedIn = true;
             appState.phone = phoneKey;
-            appState.inviteCode = getInviteCode(phoneKey);
             if (!appState.transactions.length) {
                 appState.transactions = [{
                     title: 'Катталуу бонусу',
@@ -838,16 +748,14 @@
         function handleRegister(e) {
             e.preventDefault();
             const phoneKey = normalizePhoneKey(document.getElementById('reg-phone').value);
-            const inviteInput = document.getElementById('reg-invite').value.trim();
             if (!phoneKey) return;
             appState.loggedIn = true;
             appState.phone = phoneKey;
-            appState.inviteCode = getInviteCode(phoneKey);
-            appState.invitedBy = inviteInput || appState.invitedBy || '';
             appState.balance = 350;
             appState.orders = [];
             appState.totalProfit = 0;
             appState.withdrawals = [];
+            appState.lastCheckinDate = '';
             appState.transactions = [{
                 title: 'Катталуу бонусу',
                 date: nowFormatted(),
@@ -877,23 +785,48 @@
             if (showWelcome) openModal('welcome-modal');
         }
 
+        function updateCheckinUI() {
+            const today = getTodayKey();
+            const claimed = appState.lastCheckinDate === today;
+            const label = document.getElementById('checkin-label');
+            const icon = document.getElementById('checkin-icon');
+            if (label) label.textContent = claimed ? 'Алынды' : 'Кирүү';
+            if (icon) {
+                icon.className = claimed
+                    ? 'w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center transition'
+                    : 'w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center group-active:scale-95 transition';
+            }
+        }
+
+        function claimDailyCheckin() {
+            const today = getTodayKey();
+            if (appState.lastCheckinDate === today) {
+                showAlert('Кирүү', 'Бүгүнкү 10.00 сом бонус алынган. Кийинкиси 00:00дөн кийин жеткиликтүү болот.');
+                return;
+            }
+            appState.lastCheckinDate = today;
+            appState.balance = Number(appState.balance || 0) + CHECKIN_REWARD;
+            appState.totalProfit = Number(appState.totalProfit || 0) + CHECKIN_REWARD;
+            appState.transactions.unshift({
+                title: 'Күнүмдүк кирүү бонусу',
+                date: nowFormatted(),
+                amount: CHECKIN_REWARD,
+                type: 'in',
+                balanceAfter: appState.balance
+            });
+            saveState();
+            syncUI();
+            showAlert('Ийгиликтүү!', `Күнүмдүк кирүү үчүн +${CHECKIN_REWARD.toFixed(2)} сом чегерилди.`);
+        }
+
         function syncUI() {
             appState = window.appState || appState;
-            const phoneKey = normalizePhoneKey(appState.phone);
-            const code = getInviteCode(phoneKey);
-            appState.inviteCode = code;
-
             document.querySelectorAll('.js-balance').forEach(el => el.textContent = appState.balance);
             document.querySelectorAll('.js-balance-fixed').forEach(el => el.textContent = Number(appState.balance).toFixed(2));
             document.querySelectorAll('.js-orders-count').forEach(el => el.textContent = (appState.orders || []).length);
             document.querySelectorAll('.js-total-profit').forEach(el => el.textContent = Number(appState.totalProfit || 0).toFixed(2));
-            document.getElementById('account-phone-display').textContent = '+996 ' + formatShortPhone(phoneKey);
-
-            const refInput = document.getElementById('ref-link-input');
-            if (refInput) refInput.value = getInviteLink(phoneKey);
-            const badge = document.getElementById('invite-code-badge');
-            if (badge) badge.textContent = code;
-
+            document.getElementById('account-phone-display').textContent = '+996 ' + formatShortPhone(appState.phone);
+            updateCheckinUI();
             renderPlans();
             renderActiveOrders();
             renderTransactions();
@@ -1122,23 +1055,6 @@
             showToast('Сырсөз ийгиликтүү өзгөртүлдү!');
         }
 
-        function copyRefLink() {
-            const input = document.getElementById('ref-link-input');
-            const val = input?.value || '';
-            if (!val) return;
-            if (navigator.clipboard?.writeText) {
-                navigator.clipboard.writeText(val).then(() => showToast('Шилтеме көчүрүлдү!')).catch(() => fallbackCopy(input));
-            } else {
-                fallbackCopy(input);
-            }
-        }
-
-        function fallbackCopy(input) {
-            input.select();
-            input.setSelectionRange(0, 99999);
-            try { document.execCommand('copy'); showToast('Шилтеме көчүрүлдү!'); } catch (e) {}
-        }
-
         function openModal(id) {
             const m = document.getElementById(id);
             m.classList.remove('hidden');
@@ -1168,7 +1084,6 @@
 
         window.onload = function() {
             loadState();
-            applyInviteFromUrl();
             if (appState.loggedIn) {
                 enterApp(false);
                 if (window.MH_CLOUD?.bindUserToFirestore) {
@@ -1208,7 +1123,6 @@
             if (!digits) return "";
             return digits.startsWith("996") ? digits : "996" + digits;
         };
-        const buildInviteCode = (phoneKey) => (phoneKey ? "MH" + phoneKey.slice(-6) : "MH350");
         let unsubscribeUser = null;
 
         document.querySelectorAll('a[href*="t.me/"]').forEach((link) => {
@@ -1225,13 +1139,12 @@
             if (!snap.exists()) {
                 const seed = {
                     phone: phoneKey,
-                    inviteCode: buildInviteCode(phoneKey),
-                    invitedBy: String(initialState.invitedBy || ""),
                     balance: Number(initialState.balance ?? 350),
                     totalProfit: Number(initialState.totalProfit ?? 0),
                     orders: Array.isArray(initialState.orders) ? initialState.orders : [],
                     transactions: Array.isArray(initialState.transactions) ? initialState.transactions : [],
                     withdrawals: Array.isArray(initialState.withdrawals) ? initialState.withdrawals : [],
+                    lastCheckinDate: String(initialState.lastCheckinDate || ""),
                     updatedAt: serverTimestamp()
                 };
                 await setDoc(userRef, seed);
@@ -1244,13 +1157,12 @@
                 const remote = docSnap.data();
 
                 window.appState.phone = phoneKey;
-                window.appState.inviteCode = remote.inviteCode || buildInviteCode(phoneKey);
-                window.appState.invitedBy = remote.invitedBy || window.appState.invitedBy || "";
                 window.appState.balance = Number(remote.balance ?? window.appState.balance ?? 0);
                 window.appState.totalProfit = Number(remote.totalProfit ?? window.appState.totalProfit ?? 0);
                 window.appState.orders = Array.isArray(remote.orders) ? remote.orders : window.appState.orders;
                 window.appState.transactions = Array.isArray(remote.transactions) ? remote.transactions : window.appState.transactions;
                 window.appState.withdrawals = Array.isArray(remote.withdrawals) ? remote.withdrawals : window.appState.withdrawals;
+                window.appState.lastCheckinDate = remote.lastCheckinDate || window.appState.lastCheckinDate || "";
 
                 localStorage.setItem("moneyhub_state_v1", JSON.stringify(window.appState));
                 if (typeof window.syncUI === "function") window.syncUI();
@@ -1266,23 +1178,20 @@
             const phoneKey = normalizePhone(state?.phone);
             if (!phoneKey) return;
 
-            const payload = {
-                phone: phoneKey,
-                inviteCode: buildInviteCode(phoneKey),
-                balance: Number(state.balance ?? 0),
-                totalProfit: Number(state.totalProfit ?? 0),
-                orders: Array.isArray(state.orders) ? state.orders : [],
-                transactions: Array.isArray(state.transactions) ? state.transactions : [],
-                withdrawals: Array.isArray(state.withdrawals) ? state.withdrawals : [],
-                updatedAt: serverTimestamp()
-            };
-            if (state.invitedBy) {
-                payload.invitedBy = String(state.invitedBy);
-            }
-
-            setDoc(doc(db, "users", phoneKey), payload, { merge: true }).catch((err) =>
-                console.error("Firestore sync error:", err)
-            );
+            setDoc(
+                doc(db, "users", phoneKey),
+                {
+                    phone: phoneKey,
+                    balance: Number(state.balance ?? 0),
+                    totalProfit: Number(state.totalProfit ?? 0),
+                    orders: Array.isArray(state.orders) ? state.orders : [],
+                    transactions: Array.isArray(state.transactions) ? state.transactions : [],
+                    withdrawals: Array.isArray(state.withdrawals) ? state.withdrawals : [],
+                    lastCheckinDate: String(state.lastCheckinDate || ""),
+                    updatedAt: serverTimestamp()
+                },
+                { merge: true }
+            ).catch((err) => console.error("Firestore sync error:", err));
         };
 
         window.MH_CLOUD = { db, doc, getDoc, setDoc, onSnapshot, serverTimestamp, bindUserToFirestore };
