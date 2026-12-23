@@ -311,7 +311,7 @@
             display: block;
             font-size: 13px;
             font-weight: 600;
-            color: #475569;
+            color: #334155;
             margin: 12px 0 6px;
         }
 
@@ -319,7 +319,7 @@
             display: flex;
             align-items: center;
             border: 1.5px solid #dce5eb;
-            border-radius: 14px;
+            border-radius: 12px;
             padding: 12px 14px;
             background: #fafcfd;
             margin-bottom: 10px;
@@ -329,7 +329,10 @@
             font-weight: 700;
             color: #006d87;
             margin-right: 10px;
-            font-size: 15px;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .input-group input,
@@ -337,7 +340,7 @@
             border: none;
             background: transparent;
             width: 100%;
-            font-size: 15px;
+            font-size: 14.5px;
             outline: none;
             color: #1c2b33;
         }
@@ -363,29 +366,6 @@
             display: block;
             font-size: 18px;
             margin-bottom: 4px;
-        }
-
-        .auth-tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
-        .auth-tab {
-            padding: 13px;
-            border-radius: 12px;
-            border: 1.5px solid #006d87;
-            background: #fff;
-            color: #006d87;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .auth-tab.active {
-            background: #006d87;
-            color: #fff;
         }
 
         .invest-item {
@@ -446,12 +426,13 @@
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.6);
+            background: rgba(15, 23, 42, 0.65);
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 14px;
+            padding: 12px;
             z-index: 200;
+            overflow-y: auto;
         }
 
         .modal-backdrop.show {
@@ -460,36 +441,148 @@
 
         .modal-card {
             background: #fff;
-            border-radius: 22px;
-            padding: 22px;
+            border-radius: 20px;
+            padding: 20px;
             max-width: 420px;
             width: 100%;
         }
 
-        .auth-modal-card {
-            max-width: 460px;
-            padding: 26px 22px;
-            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.25);
+        /* 38435.jpg стилиндеги Кирүү / Каттоо терезеси */
+        .auth-shell {
+            width: 100%;
+            max-width: 430px;
+            background: #f4f7fa;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 22px 55px rgba(15, 23, 42, 0.35);
         }
 
-        .auth-modal-title {
-            margin: 0 0 6px;
-            font-size: 22px;
+        .auth-hero {
+            background: linear-gradient(135deg, #073b4c 0%, #006d87 65%, #0284a8 100%);
+            color: #fff;
+            padding: 24px 20px 26px;
+        }
+
+        .auth-hero-brand {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            margin: 0 0 8px;
+        }
+
+        .auth-hero-text {
+            margin: 0;
+            font-size: 13.5px;
+            line-height: 1.45;
+            opacity: 0.92;
+        }
+
+        .auth-tabs-bar {
+            display: flex;
+            gap: 22px;
+            background: #fff;
+            padding: 0 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .auth-tab-link {
+            position: relative;
+            background: none;
+            border: none;
+            padding: 14px 2px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+        }
+
+        .auth-tab-link.active {
+            color: #006d87;
+        }
+
+        .auth-tab-link.active::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 3px;
+            background: #006d87;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .auth-body {
+            padding: 16px;
+        }
+
+        .auth-form-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 18px 16px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+        }
+
+        .auth-welcome-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 17px;
             font-weight: 800;
             color: #0f172a;
+            margin-bottom: 12px;
         }
 
-        .auth-modal-sub {
-            margin: 0 0 16px;
+        .auth-remember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #334155;
+            margin: 6px 0 14px;
+            cursor: pointer;
+        }
+
+        .auth-remember input {
+            width: 17px;
+            height: 17px;
+            accent-color: #006d87;
+        }
+
+        .auth-submit-btn {
+            padding: 14px 16px;
+            font-size: 15.5px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .auth-switch-hint {
+            text-align: center;
+            margin-top: 14px;
             font-size: 13px;
             color: #64748b;
         }
 
-        .auth-submit-btn {
-            padding: 15px 16px;
-            font-size: 16px;
-            border-radius: 14px;
-            margin-top: 14px;
+        .auth-switch-hint button {
+            background: none;
+            border: none;
+            color: #006d87;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0;
+            font-size: 13px;
+        }
+
+        .auth-trust-row {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 10px 16px 16px;
+            font-size: 11.5px;
+            color: #64748b;
         }
 
         .toast {
@@ -536,35 +629,67 @@
         </div>
     </div>
 
-    <!-- Модалка авторизации / регистрации -->
+    <!-- Модалка авторизации / регистрации (38435.jpg стилинде) -->
     <div id="authModal" class="modal-backdrop">
-        <div class="modal-card auth-modal-card">
-            <h3 class="auth-modal-title">MoneyHub аккаунт</h3>
-            <p class="auth-modal-sub">Аккаунтка кириңиз же жаңы аккаунт ачыңыз</p>
-            <div class="auth-tabs">
-                <button type="button" id="authTabLogin" class="auth-tab active" onclick="setAuthMode('login')">Кирүү</button>
-                <button type="button" id="authTabRegister" class="auth-tab" onclick="setAuthMode('register')">Каттоо</button>
+        <div class="auth-shell">
+            <div class="auth-hero">
+                <h3 class="auth-hero-brand">MoneyHub</h3>
+                <p class="auth-hero-text">
+                    Акылдуу инвестициялык платформа.<br>
+                    Инвестициялык эсебиңизге коопсуз кирүү
+                </p>
             </div>
 
-            <label class="field-label">Телефон номери</label>
-            <div class="input-group">
-                <span class="prefix">+996</span>
-                <input type="tel" id="authPhone" placeholder="556117318">
+            <div class="auth-tabs-bar">
+                <button type="button" id="authTabLogin" class="auth-tab-link active" onclick="setAuthMode('login')">Кирүү</button>
+                <button type="button" id="authTabRegister" class="auth-tab-link" onclick="setAuthMode('register')">Каттоо</button>
             </div>
 
-            <label class="field-label">Сырсөз</label>
-            <div class="input-group">
-                <input type="password" id="authPassword" placeholder="Кеминде 6 белги">
-            </div>
+            <div class="auth-body">
+                <div class="auth-form-card">
+                    <div id="authHeading" class="auth-welcome-row">👤 Кайра кош келиңиз</div>
 
-            <div id="inviteCodeField" style="display:none;">
-                <label class="field-label">Чакыруу коду (милдеттүү эмес)</label>
-                <div class="input-group">
-                    <input type="text" id="authInviteCode" placeholder="Мисалы: MH4821">
+                    <label class="field-label">Телефон номери</label>
+                    <div class="input-group">
+                        <span class="prefix">📞 +996</span>
+                        <input type="tel" id="authPhone" placeholder="Номериңизди киргизиңиз (556117318)">
+                    </div>
+
+                    <label class="field-label">Сырсөз</label>
+                    <div class="input-group">
+                        <span class="prefix">🔒</span>
+                        <input type="password" id="authPassword" placeholder="Сырсөзүңүздү киргизиңиз">
+                    </div>
+
+                    <div id="inviteCodeField" style="display:none;">
+                        <label class="field-label">Чакыруу коду (милдеттүү эмес)</label>
+                        <div class="input-group">
+                            <span class="prefix">🎟️</span>
+                            <input type="text" id="authInviteCode" placeholder="Мисалы: MH5409">
+                        </div>
+                    </div>
+
+                    <label class="auth-remember">
+                        <input type="checkbox" id="rememberPassword" checked>
+                        <span>Сырсөздү эстеп калуу</span>
+                    </label>
+
+                    <button type="button" id="authSubmitBtn" class="btn btn-primary auth-submit-btn" onclick="submitAuth()">
+                        ➔ Кирүү
+                    </button>
+
+                    <div id="authSwitchHint" class="auth-switch-hint">
+                        Аккаунтуңуз жокпу? <button type="button" onclick="setAuthMode('register')">Каттоо</button>
+                    </div>
                 </div>
             </div>
 
-            <button type="button" id="authSubmitBtn" class="btn btn-primary auth-submit-btn" onclick="submitAuth()">Кирүү</button>
+            <div class="auth-trust-row">
+                <span>🛡️ Коопсуз</span>
+                <span>⚡ Тез</span>
+                <span>🪙 Күнүмдүк киреше</span>
+                <span>👥 Коомчулук</span>
+            </div>
         </div>
     </div>
 
@@ -898,6 +1023,9 @@
             getFirestore,
             doc,
             getDoc,
+            getDocs,
+            query,
+            where,
             setDoc,
             onSnapshot,
             collection,
@@ -908,6 +1036,7 @@
         const TG_SUPPORT_URL = 'https://t.me/MoneyHub_help';
         const DB_KEY = 'moneyHub_accounts_v1';
         const SESSION_KEY = 'moneyHub_session_v1';
+        const REMEMBER_KEY = 'moneyHub_remembered_v1';
         const WELCOME_KEY = 'moneyHub_welcome_seen_v1';
 
         const firebaseConfig = {
@@ -974,12 +1103,13 @@
             localStorage.setItem(DB_KEY, JSON.stringify(db));
         }
 
-        function createAccount(phone, password = '') {
+        function createAccount(phone, password = '', invitedBy = '') {
             const norm = normalizePhone(phone) || '996556117318';
             return {
                 phone: norm,
                 password,
                 refCode: 'MH' + Math.floor(1000 + Math.random() * 9000),
+                invitedBy: String(invitedBy || '').trim().toUpperCase(),
                 balance: 350,
                 hasVip1: false,
                 teamA: 0,
@@ -997,10 +1127,11 @@
         }
 
         function mergeUserData(base, remote) {
-            const merged = {
+            return {
                 ...base,
                 ...remote,
                 phone: normalizePhone(remote?.phone || base.phone),
+                invitedBy: String(remote?.invitedBy || base.invitedBy || '').trim().toUpperCase(),
                 balance: Number(remote?.balance ?? base.balance ?? 0),
                 hasVip1: Boolean(remote?.hasVip1 ?? base.hasVip1 ?? false),
                 teamA: Number(remote?.teamA ?? base.teamA ?? 0),
@@ -1019,7 +1150,6 @@
                     number: remote?.bank?.number || base.bank?.number || ''
                 }
             };
-            return merged;
         }
 
         function ensureSession() {
@@ -1047,6 +1177,7 @@
                 await setDoc(doc(firestore, 'users', userObj.phone), {
                     phone: userObj.phone,
                     refCode: userObj.refCode,
+                    invitedBy: userObj.invitedBy || '',
                     balance: Number(userObj.balance || 0),
                     hasVip1: Boolean(userObj.hasVip1),
                     teamA: Number(userObj.teamA || 0),
@@ -1101,22 +1232,73 @@
             document.getElementById('welcomeModal').classList.remove('show');
         };
 
+        function fillRememberedAuth() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(REMEMBER_KEY) || 'null');
+                if (saved?.phone) {
+                    document.getElementById('authPhone').value = shortPhone(normalizePhone(saved.phone));
+                    document.getElementById('authPassword').value = saved.password || '';
+                    document.getElementById('rememberPassword').checked = true;
+                }
+            } catch (_) {}
+        }
+
         function openAuthModal() {
+            fillRememberedAuth();
             document.getElementById('authModal').classList.add('show');
         }
 
         window.setAuthMode = function (mode) {
             authMode = mode;
-            document.getElementById('authTabLogin').classList.toggle('active', mode === 'login');
-            document.getElementById('authTabRegister').classList.toggle('active', mode === 'register');
-            document.getElementById('inviteCodeField').style.display = mode === 'register' ? 'block' : 'none';
-            document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Кирүү' : 'Аккаунт түзүү';
+            const isRegister = mode === 'register';
+            document.getElementById('authTabLogin').classList.toggle('active', !isRegister);
+            document.getElementById('authTabRegister').classList.toggle('active', isRegister);
+            document.getElementById('inviteCodeField').style.display = isRegister ? 'block' : 'none';
+            document.getElementById('authHeading').textContent = isRegister ? '✨ Жаңы аккаунт түзүү' : '👤 Кайра кош келиңиз';
+            document.getElementById('authSubmitBtn').textContent = isRegister ? '✓ Каттоо' : '➔ Кирүү';
+            document.getElementById('authSwitchHint').innerHTML = isRegister
+                ? 'Аккаунтуңуз барбы? <button type="button" onclick="setAuthMode(\'login\')">Кирүү</button>'
+                : 'Аккаунтуңуз жокпу? <button type="button" onclick="setAuthMode(\'register\')">Каттоо</button>';
         };
+
+        async function findUserByRefCode(refCode) {
+            const code = String(refCode || '').trim().toUpperCase();
+            if (!code) return null;
+
+            const localMatch = Object.values(db).find(u => String(u.refCode || '').toUpperCase() === code);
+            if (localMatch) return { id: normalizePhone(localMatch.phone), data: localMatch };
+
+            if (firestore) {
+                const q = query(collection(firestore, 'users'), where('refCode', '==', code));
+                const snap = await getDocs(q);
+                if (!snap.empty) {
+                    const docSnap = snap.docs[0];
+                    return { id: docSnap.id, data: docSnap.data() };
+                }
+            }
+            return null;
+        }
+
+        async function incrementTeamMember(inviterId, levelField) {
+            if (!firestore || !inviterId) return;
+            const refDoc = doc(firestore, 'users', inviterId);
+            await runTransaction(firestore, async (tx) => {
+                const snap = await tx.get(refDoc);
+                if (!snap.exists()) return;
+                const prev = snap.data();
+                tx.set(refDoc, {
+                    [levelField]: Number(prev[levelField] || 0) + 1,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            });
+        }
 
         window.submitAuth = async function () {
             const phone = normalizePhone(document.getElementById('authPhone').value);
             const password = document.getElementById('authPassword').value.trim();
-            const inviteCode = document.getElementById('authInviteCode').value.trim().toUpperCase();
+            const urlInvite = new URLSearchParams(window.location.search).get('invite') || '';
+            const inviteCode = (document.getElementById('authInviteCode').value.trim() || urlInvite).toUpperCase();
+            const remember = document.getElementById('rememberPassword').checked;
 
             if (phone.length < 9 || password.length < 4) {
                 alert('Телефонду жана сырсөздү туура киргизиңиз.');
@@ -1140,18 +1322,33 @@
                     alert('Бул номер мурунтан катталган.');
                     return;
                 }
-                const acc = createAccount(phone, password);
+                const acc = createAccount(phone, password, inviteCode);
                 db[phone] = acc;
 
                 if (inviteCode && inviteCode !== acc.refCode) {
-                    const inviter = Object.values(db).find(u => u.refCode === inviteCode);
-                    if (inviter) {
-                        inviter.teamA += 1;
-                        await syncUserToCloud(inviter);
+                    const inviterA = await findUserByRefCode(inviteCode);
+                    if (inviterA) {
+                        await incrementTeamMember(inviterA.id, 'teamA');
+                        const inviterBCode = inviterA.data?.invitedBy;
+                        if (inviterBCode) {
+                            const inviterB = await findUserByRefCode(inviterBCode);
+                            if (inviterB) {
+                                await incrementTeamMember(inviterB.id, 'teamB');
+                                const inviterCCode = inviterB.data?.invitedBy;
+                                if (inviterCCode) {
+                                    const inviterC = await findUserByRefCode(inviterCCode);
+                                    if (inviterC) await incrementTeamMember(inviterC.id, 'teamC');
+                                }
+                            }
+                        }
                     }
                 }
+
                 saveDb();
                 localStorage.setItem(SESSION_KEY, phone);
+                if (remember) {
+                    localStorage.setItem(REMEMBER_KEY, JSON.stringify({ phone, password }));
+                }
                 currentUser = acc;
                 await syncUserToCloud(acc, { password });
                 subscribeToUser(phone);
@@ -1172,14 +1369,15 @@
             }
 
             existing.phone = phone;
-            if (cloudData) {
-                currentUser = mergeUserData(existing, cloudData);
-            } else {
-                currentUser = existing;
-            }
+            currentUser = cloudData ? mergeUserData(existing, cloudData) : existing;
             db[phone] = currentUser;
             saveDb();
             localStorage.setItem(SESSION_KEY, phone);
+            if (remember) {
+                localStorage.setItem(REMEMBER_KEY, JSON.stringify({ phone, password }));
+            } else {
+                localStorage.removeItem(REMEMBER_KEY);
+            }
             await syncUserToCloud(currentUser);
             subscribeToUser(phone);
             document.getElementById('authModal').classList.remove('show');
@@ -1195,6 +1393,77 @@
             localStorage.removeItem(SESSION_KEY);
             openAuthModal();
         };
+
+        async function distributeReferralCommission(buyerUser, planPrice, planName) {
+            const price = Number(planPrice || 0);
+            if (!firestore || price <= 0 || !buyerUser?.invitedBy) return;
+
+            const rates = [
+                { level: 'A', rate: 0.25, commField: 'commissionA', balanceBonus: true },
+                { level: 'B', rate: 0.03, commField: 'commissionB', balanceBonus: true },
+                { level: 'C', rate: 0.02, commField: 'commissionC', balanceBonus: true }
+            ];
+
+            let currentCode = String(buyerUser.invitedBy).trim().toUpperCase();
+            const visited = new Set([buyerUser.refCode]);
+            const txDate = nowFormatted();
+
+            for (const item of rates) {
+                if (!currentCode) break;
+                const found = await findUserByRefCode(currentCode);
+                if (!found || visited.has(found.data?.refCode)) break;
+                visited.add(found.data?.refCode);
+
+                const comm = Number((price * item.rate).toFixed(2));
+                const refDoc = doc(firestore, 'users', found.id);
+                const txDoc = doc(collection(firestore, 'transactions'));
+
+                try {
+                    await runTransaction(firestore, async (transaction) => {
+                        const snap = await transaction.get(refDoc);
+                        if (!snap.exists()) return;
+                        const prev = snap.data();
+
+                        const nextComm = Number(prev[item.commField] || 0) + comm;
+                        const nextBal = Number(prev.balance || 0) + comm;
+                        const existingTxs = Array.isArray(prev.transactions) ? prev.transactions : [];
+                        const nextTxs = [
+                            {
+                                title: `Реферал ${item.level} (${item.rate * 100}%): ${planName}`,
+                                date: txDate,
+                                amount: comm,
+                                type: 'in',
+                                balanceAfter: nextBal
+                            },
+                            ...existingTxs
+                        ].slice(0, 100);
+
+                        transaction.set(refDoc, {
+                            [item.commField]: nextComm,
+                            balance: nextBal,
+                            transactions: nextTxs,
+                            updatedAt: serverTimestamp()
+                        }, { merge: true });
+
+                        transaction.set(txDoc, {
+                            userPhone: found.id,
+                            fromPhone: buyerUser.phone,
+                            level: item.level,
+                            rate: item.rate,
+                            title: `Реферал ${item.level} (${item.rate * 100}%): ${planName}`,
+                            amount: comm,
+                            type: 'in',
+                            balanceAfter: nextBal,
+                            createdAt: serverTimestamp()
+                        });
+                    });
+                } catch (err) {
+                    console.warn(`Referral ${item.level} error:`, err);
+                }
+
+                currentCode = String(found.data?.invitedBy || '').trim().toUpperCase();
+            }
+        }
 
         async function applyBalanceDeltaCloud(phone, delta, title, extraUpdater = null) {
             const txDate = nowFormatted();
@@ -1239,8 +1508,7 @@
 
                 currentUser.balance = nextBalance;
                 if (typeof extraUpdater === 'function') {
-                    const extra = extraUpdater(currentUser, nextBalance);
-                    Object.assign(currentUser, extra);
+                    Object.assign(currentUser, extraUpdater(currentUser, nextBalance));
                 }
                 db[phone] = currentUser;
                 saveDb();
@@ -1293,6 +1561,9 @@
                         investments: [...(Array.isArray(prev.investments) ? prev.investments : currentUser.investments), newInv]
                     })
                 );
+                if (plan.price > 0) {
+                    await distributeReferralCommission(currentUser, plan.price, plan.name);
+                }
                 updateUI();
                 showToast(`${plan.name} активдештирилди!`);
             } catch (err) {
@@ -1387,15 +1658,11 @@
         async function checkUrlReferral() {
             const code = new URLSearchParams(window.location.search).get('invite');
             if (!code || code === currentUser.refCode) return;
-            const flag = `refCounted_${currentUser.phone}_${code}`;
-            if (localStorage.getItem(flag)) return;
-
-            const inviter = Object.values(db).find(u => u.refCode === code);
-            if (inviter) {
-                inviter.teamA += 1;
-                localStorage.setItem(flag, '1');
+            if (!currentUser.invitedBy) {
+                currentUser.invitedBy = code.toUpperCase();
+                db[currentUser.phone] = currentUser;
                 saveDb();
-                await syncUserToCloud(inviter);
+                await syncUserToCloud(currentUser, { invitedBy: currentUser.invitedBy });
             }
         }
 
