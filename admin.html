@@ -28,9 +28,8 @@
       getFirestore,
       doc,
       getDoc,
-      setDoc,
       collection,
-      addDoc,
+      runTransaction,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
@@ -46,7 +45,19 @@
 
     const statusEl = document.getElementById("status");
     const infoEl = document.getElementById("user-info");
-    const normalizePhone = (v) => String(v || "").replace(/\D/g, "");
+
+    function normalizePhone(value) {
+      let digits = String(value || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) digits = digits.slice(1);
+      return digits.startsWith("996") ? digits : "996" + digits;
+    }
+
+    function nowFormatted() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
 
     let db = null;
     try {
@@ -69,7 +80,7 @@
         const snap = await getDoc(doc(db, "users", phone));
         if (!snap.exists()) {
           infoEl.classList.add("hidden");
-          statusEl.textContent = "Пользователь не найден в Firestore (нажмите «Применить к балансу», чтобы создать и начислить)";
+          statusEl.textContent = `Пользователь ${phone} не найден в Firestore`;
           return;
         }
         const data = snap.data();
@@ -92,37 +103,63 @@
         return;
       }
 
+      const btnApply = document.getElementById("btn-apply");
+      btnApply.disabled = true;
       statusEl.textContent = "Сохранение...";
+
       try {
         const userRef = doc(db, "users", phone);
-        const snap = await getDoc(userRef);
-        const currentBalance = snap.exists() ? Number(snap.data().balance || 0) : 0;
-        const nextBalance = currentBalance + delta;
+        const txRef = doc(collection(db, "transactions"));
+        const txDate = nowFormatted();
 
-        await setDoc(
-          userRef,
-          {
-            phone,
-            balance: nextBalance,
-            updatedAt: serverTimestamp()
-          },
-          { merge: true }
-        );
+        const nextBalance = await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(userRef);
+          const prev = snap.exists() ? snap.data() : {};
+          const currentBalance = Number(prev.balance || 0);
+          const updatedBalance = currentBalance + delta;
 
-        await addDoc(collection(db, "transactions"), {
-          userPhone: phone,
-          title,
-          amount: delta,
-          type: delta >= 0 ? "in" : "out",
-          balanceAfter: nextBalance,
-          createdAt: serverTimestamp()
+          const existingTxs = Array.isArray(prev.transactions) ? prev.transactions : [];
+          const nextTxs = [
+            {
+              title,
+              date: txDate,
+              amount: delta,
+              type: delta >= 0 ? "in" : "out",
+              balanceAfter: updatedBalance
+            },
+            ...existingTxs
+          ].slice(0, 100);
+
+          transaction.set(
+            userRef,
+            {
+              phone,
+              balance: updatedBalance,
+              transactions: nextTxs,
+              updatedAt: serverTimestamp()
+            },
+            { merge: true }
+          );
+
+          transaction.set(txRef, {
+            userPhone: phone,
+            title,
+            amount: delta,
+            type: delta >= 0 ? "in" : "out",
+            balanceAfter: updatedBalance,
+            createdAt: serverTimestamp()
+          });
+
+          return updatedBalance;
         });
 
         infoEl.classList.remove("hidden");
         infoEl.textContent = `Номер: ${phone} | Новый баланс: ${nextBalance.toFixed(2)} сом`;
-        statusEl.textContent = snap.exists() ? "Баланс обновлён" : "Пользователь создан и баланс начислен";
+        statusEl.textContent = "Баланс обновлён (транзакция зафиксирована)";
       } catch (err) {
         statusEl.textContent = "Ошибка записи: " + (err?.code || "") + " " + (err?.message || err);
+      } finally {
+        btnApply.disabled = false;
       }
     };
   </script>
