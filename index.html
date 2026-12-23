@@ -94,6 +94,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 8px;
         }
 
         .quick-grid {
@@ -187,6 +188,13 @@
             text-decoration: none;
             display: inline-block;
             text-align: center;
+        }
+
+        .btn-sm {
+            width: auto;
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 8px;
         }
 
         .btn-primary {
@@ -307,6 +315,29 @@
             border-radius: 999px;
         }
 
+        .status-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .status-approved {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
         .field-label {
             display: block;
             font-size: 13px;
@@ -368,12 +399,63 @@
             margin-bottom: 4px;
         }
 
-        .invest-item {
+        .invest-item,
+        .wd-item {
             border: 1px solid #e6edf2;
             border-radius: 12px;
             padding: 12px;
             margin-bottom: 8px;
             background: #fafcfd;
+        }
+
+        .wd-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .wd-num {
+            font-weight: 800;
+            font-size: 13.5px;
+            color: #006d87;
+        }
+
+        .wd-meta {
+            font-size: 12px;
+            color: #4b5563;
+            line-height: 1.5;
+        }
+
+        .wd-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            border: 1px solid #dce5eb;
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: #006d87;
+            color: #fff;
+            border-color: #006d87;
         }
 
         .rules-list {
@@ -638,6 +720,16 @@
 </head>
 <body>
     <div id="toast" class="toast"></div>
+
+    <!-- Модалка номера заявки -->
+    <div id="receiptModal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3 style="margin:0 0 8px;color:#006d87;">✅ Өтүнмө кабыл алынды!</h3>
+            <div id="receiptDetails" class="wd-meta" style="font-size:13.5px;margin-bottom:12px;"></div>
+            <button type="button" class="btn btn-soft" onclick="copyReceiptNumber()">Номерин көчүрүү</button>
+            <button type="button" class="btn btn-primary" onclick="closeReceiptModal()">Жабуу</button>
+        </div>
+    </div>
 
     <!-- Приветственное окно -->
     <div id="welcomeModal" class="modal-backdrop">
@@ -997,7 +1089,14 @@
                 <button type="button" class="btn btn-soft" onclick="saveBankDetails(true)">Реквизиттерди сактоо</button>
             </div>
 
-            <button type="button" class="btn btn-primary" style="padding:14px;font-size:15px;margin-bottom:12px;" onclick="confirmWithdraw()">Ырастоо</button>
+            <button type="button" id="withdrawSubmitBtn" class="btn btn-primary" style="padding:14px;font-size:15px;margin-bottom:12px;" onclick="confirmWithdraw()">Ырастоо</button>
+
+            <div class="card">
+                <div class="section-title">📄 Менин чыгаруу арыздарым</div>
+                <div id="myWithdrawalsList">
+                    <div style="font-size:13px;color:#6c7a89;">Арыздар жүктөлүүдө...</div>
+                </div>
+            </div>
 
             <div class="card">
                 <div class="section-title">Акча чыгаруу эрежелери</div>
@@ -1032,7 +1131,27 @@
                 </div>
 
                 <button type="button" id="accBuyVipBtn" class="btn btn-warn" onclick="buyPlan('vip1')">VIP 1 сатып алуу (1000 сом)</button>
+                <button type="button" class="btn btn-soft" onclick="toggleAdminPanel()">🛡️ Админ: Чыгаруу арыздары</button>
                 <button type="button" class="btn btn-danger-outline" onclick="logoutUser()">Чыгуу</button>
+            </div>
+
+            <!-- АДМИН-ПАНЕЛЬ (ЗАЯВКИ НА ВЫВОД) -->
+            <div id="adminWithdrawCard" class="card" style="display:none;">
+                <div class="section-title">
+                    <span>🛡️ Админ: Арыздар</span>
+                    <button type="button" class="btn btn-sm btn-soft" style="margin:0;" onclick="logoutAdminPanel()">Жабуу</button>
+                </div>
+
+                <div class="filter-row">
+                    <button type="button" class="filter-btn active" data-filter="all" onclick="setAdminFilter('all')">Баары</button>
+                    <button type="button" class="filter-btn" data-filter="pending" onclick="setAdminFilter('pending')">Күтүүдө</button>
+                    <button type="button" class="filter-btn" data-filter="approved" onclick="setAdminFilter('approved')">Бекитилген</button>
+                    <button type="button" class="filter-btn" data-filter="rejected" onclick="setAdminFilter('rejected')">Баш тартылган</button>
+                </div>
+
+                <div id="adminWithdrawalsList">
+                    <div style="font-size:13px;color:#6c7a89;">Арыздар жок.</div>
+                </div>
             </div>
         </div>
 
@@ -1054,6 +1173,8 @@
             getDocs,
             query,
             where,
+            orderBy,
+            limit,
             setDoc,
             onSnapshot,
             collection,
@@ -1066,6 +1187,8 @@
         const SESSION_KEY = 'moneyHub_session_v1';
         const REMEMBER_KEY = 'moneyHub_remembered_v1';
         const WELCOME_KEY = 'moneyHub_welcome_seen_v1';
+        const ADMIN_KEY_SESSION = 'moneyHub_admin_unlocked_v1';
+        const ADMIN_PIN = 'MH-ADMIN-2026';
 
         const firebaseConfig = {
             apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
@@ -1115,8 +1238,23 @@
             return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
         }
 
+        function generateRequestNumber() {
+            const d = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const datePart = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+            const randPart = Math.floor(100000 + Math.random() * 900000);
+            return `WD-${datePart}-${randPart}`;
+        }
+
         let firestore = null;
         let unsubUser = null;
+        let unsubMyWithdrawals = null;
+        let unsubAdminWithdrawals = null;
+        let myWithdrawalsCache = [];
+        let adminWithdrawalsCache = [];
+        let adminFilter = 'all';
+        let lastReceiptNumber = '';
+
         try {
             const app = initializeApp(firebaseConfig);
             firestore = getFirestore(app);
@@ -1235,6 +1373,10 @@
                 unsubUser();
                 unsubUser = null;
             }
+            if (unsubMyWithdrawals) {
+                unsubMyWithdrawals();
+                unsubMyWithdrawals = null;
+            }
             if (!firestore || !phone) return;
 
             unsubUser = onSnapshot(doc(firestore, 'users', phone), (snap) => {
@@ -1247,9 +1389,235 @@
                 saveDb();
                 updateUI();
             }, (err) => {
-                console.warn('onSnapshot error:', err);
+                console.warn('onSnapshot user error:', err);
+            });
+
+            const myQ = query(
+                collection(firestore, 'withdrawals'),
+                where('userPhone', '==', phone),
+                limit(30)
+            );
+            unsubMyWithdrawals = onSnapshot(myQ, (snap) => {
+                myWithdrawalsCache = snap.docs
+                    .map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+                renderMyWithdrawals();
+            }, (err) => {
+                console.warn('onSnapshot my withdrawals error:', err);
             });
         }
+
+        function subscribeToAdminWithdrawals() {
+            if (unsubAdminWithdrawals) {
+                unsubAdminWithdrawals();
+                unsubAdminWithdrawals = null;
+            }
+            if (!firestore) return;
+
+            const adminQ = query(
+                collection(firestore, 'withdrawals'),
+                orderBy('createdAt', 'desc'),
+                limit(100)
+            );
+            unsubAdminWithdrawals = onSnapshot(adminQ, (snap) => {
+                adminWithdrawalsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAdminWithdrawals();
+            }, (err) => {
+                console.warn('Admin withdrawals snapshot fallback:', err);
+                const fallbackQ = query(collection(firestore, 'withdrawals'), limit(100));
+                unsubAdminWithdrawals = onSnapshot(fallbackQ, (snap) => {
+                    adminWithdrawalsCache = snap.docs
+                        .map(d => ({ id: d.id, ...d.data() }))
+                        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+                    renderAdminWithdrawals();
+                });
+            });
+        }
+
+        function statusLabel(status) {
+            if (status === 'approved') return { text: 'Бекитилди', cls: 'status-approved' };
+            if (status === 'rejected') return { text: 'Баш тартылды', cls: 'status-rejected' };
+            return { text: 'Күтүүдө', cls: 'status-pending' };
+        }
+
+        function renderMyWithdrawals() {
+            const el = document.getElementById('myWithdrawalsList');
+            if (!el) return;
+
+            if (!myWithdrawalsCache.length) {
+                el.innerHTML = '<div style="font-size:13px;color:#6c7a89;">Азырынча чыгаруу арызы жок.</div>';
+                return;
+            }
+
+            el.innerHTML = myWithdrawalsCache.map(item => {
+                const st = statusLabel(item.status);
+                const reqNum = item.requestNumber || item.id;
+                return `
+                    <div class="wd-item">
+                        <div class="wd-top">
+                            <span class="wd-num">#${escapeHtml(reqNum)}</span>
+                            <span class="status-badge ${st.cls}">${st.text}</span>
+                        </div>
+                        <div class="wd-meta">
+                            Сумма: <strong>${Number(item.amount || 0).toFixed(2)} сом</strong> • Алууга: <strong>${Number(item.payoutAmount || 0).toFixed(2)} сом</strong><br>
+                            Банк: ${escapeHtml(item.bank || '')} • ${escapeHtml(item.accountHolder || '')} (${escapeHtml(item.accountNumber || '')})<br>
+                            Дата: ${escapeHtml(item.createdAtText || '')}
+                        </div>
+                        <button type="button" class="btn btn-sm btn-soft" onclick="copyTextValue('${escapeHtml(reqNum)}')">Номерин көчүрүү</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAdminWithdrawals() {
+            const el = document.getElementById('adminWithdrawalsList');
+            if (!el) return;
+
+            const list = adminFilter === 'all'
+                ? adminWithdrawalsCache
+                : adminWithdrawalsCache.filter(x => (x.status || 'pending') === adminFilter);
+
+            if (!list.length) {
+                el.innerHTML = '<div style="font-size:13px;color:#6c7a89;">Бул фильтр боюнча арыз жок.</div>';
+                return;
+            }
+
+            el.innerHTML = list.map(item => {
+                const st = statusLabel(item.status);
+                const reqNum = item.requestNumber || item.id;
+                const isPending = (item.status || 'pending') === 'pending';
+                return `
+                    <div class="wd-item">
+                        <div class="wd-top">
+                            <span class="wd-num">#${escapeHtml(reqNum)}</span>
+                            <span class="status-badge ${st.cls}">${st.text}</span>
+                        </div>
+                        <div class="wd-meta">
+                            Колдонуучу: <strong>+${escapeHtml(item.userPhone || '')}</strong> (${escapeHtml(item.userCode || '')})<br>
+                            Сумма: <strong>${Number(item.amount || 0).toFixed(2)} сом</strong> • Алууга: <strong>${Number(item.payoutAmount || 0).toFixed(2)} сом</strong><br>
+                            Банк: <strong>${escapeHtml(item.bank || '')}</strong><br>
+                            Аты: ${escapeHtml(item.accountHolder || '')} • Эсеп: ${escapeHtml(item.accountNumber || '')}<br>
+                            Дата: ${escapeHtml(item.createdAtText || '')}
+                        </div>
+                        ${isPending ? `
+                            <div class="wd-actions">
+                                <button type="button" class="btn btn-sm btn-green" style="margin:0;flex:1;" onclick="setWithdrawalStatus('${escapeHtml(item.id)}', 'approved')">Бекитүү</button>
+                                <button type="button" class="btn btn-sm btn-danger-outline" style="margin:0;flex:1;" onclick="setWithdrawalStatus('${escapeHtml(item.id)}', 'rejected')">Баш тартуу (Кайтаруу)</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.setAdminFilter = function (filter) {
+            adminFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === filter);
+            });
+            renderAdminWithdrawals();
+        };
+
+        window.toggleAdminPanel = function () {
+            const card = document.getElementById('adminWithdrawCard');
+            const unlocked = sessionStorage.getItem(ADMIN_KEY_SESSION) === '1';
+            if (!unlocked) {
+                const pin = prompt('Админ-кодду киргизиңиз:');
+                if (pin !== ADMIN_PIN) {
+                    showToast('Админ-код туура эмес.');
+                    return;
+                }
+                sessionStorage.setItem(ADMIN_KEY_SESSION, '1');
+            }
+            card.style.display = 'block';
+            subscribeToAdminWithdrawals();
+            card.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.logoutAdminPanel = function () {
+            sessionStorage.removeItem(ADMIN_KEY_SESSION);
+            if (unsubAdminWithdrawals) {
+                unsubAdminWithdrawals();
+                unsubAdminWithdrawals = null;
+            }
+            document.getElementById('adminWithdrawCard').style.display = 'none';
+        };
+
+        window.setWithdrawalStatus = async function (docId, nextStatus) {
+            if (!firestore || !docId) return;
+            const wdRef = doc(firestore, 'withdrawals', docId);
+            const txDate = nowFormatted();
+
+            try {
+                await runTransaction(firestore, async (tx) => {
+                    const wdSnap = await tx.get(wdRef);
+                    if (!wdSnap.exists()) return;
+                    const wd = wdSnap.data();
+                    if ((wd.status || 'pending') !== 'pending') return;
+
+                    const patch = {
+                        status: nextStatus,
+                        reviewedAt: serverTimestamp(),
+                        reviewedAtText: txDate
+                    };
+
+                    if (nextStatus === 'rejected' && wd.userPhone) {
+                        const userRef = doc(firestore, 'users', wd.userPhone);
+                        const userSnap = await tx.get(userRef);
+                        const refundAmount = Number(wd.amount || 0);
+                        if (userSnap.exists() && refundAmount > 0) {
+                            const prev = userSnap.data();
+                            const nextBal = Number(prev.balance || 0) + refundAmount;
+                            const existingTxs = Array.isArray(prev.transactions) ? prev.transactions : [];
+                            const nextTxs = [
+                                {
+                                    title: `Чыгаруу кайтарылды (#${wd.requestNumber || docId})`,
+                                    date: txDate,
+                                    amount: refundAmount,
+                                    type: 'in',
+                                    balanceAfter: nextBal
+                                },
+                                ...existingTxs
+                            ].slice(0, 100);
+                            tx.set(userRef, {
+                                balance: nextBal,
+                                transactions: nextTxs,
+                                updatedAt: serverTimestamp()
+                            }, { merge: true });
+                        }
+                    }
+
+                    tx.set(wdRef, patch, { merge: true });
+                });
+
+                showToast(nextStatus === 'approved' ? 'Арыз бекитилди.' : 'Арыз четке кагылды, баланс кайтарылды.');
+            } catch (err) {
+                console.warn('setWithdrawalStatus error:', err);
+                showToast('Статусту жаңыртуу мүмкүн болгон жок.');
+            }
+        };
+
+        window.copyTextValue = async function (val) {
+            try {
+                await navigator.clipboard.writeText(val);
+            } catch (_) {
+                const ta = document.createElement('textarea');
+                ta.value = val;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            }
+            showToast(`Көчүрүлдү: ${val}`);
+        };
+
+        window.copyReceiptNumber = function () {
+            if (lastReceiptNumber) window.copyTextValue(lastReceiptNumber);
+        };
+
+        window.closeReceiptModal = function () {
+            document.getElementById('receiptModal').classList.remove('show');
+        };
 
         function showToast(msg) {
             const toast = document.getElementById('toast');
@@ -1445,11 +1813,10 @@
         };
 
         window.logoutUser = function () {
-            if (unsubUser) {
-                unsubUser();
-                unsubUser = null;
-            }
+            if (unsubUser) { unsubUser(); unsubUser = null; }
+            if (unsubMyWithdrawals) { unsubMyWithdrawals(); unsubMyWithdrawals = null; }
             currentUser = null;
+            myWithdrawalsCache = [];
             localStorage.removeItem(SESSION_KEY);
             setAuthMode('login');
             openAuthModal();
@@ -1691,15 +2058,20 @@
         window.confirmWithdraw = async function () {
             if (!currentUser) return openAuthModal();
             await window.saveBankDetails(false);
+
             if (!currentUser.hasVip1) {
                 alert('Акча чыгаруу үчүн VIP 1 сатып алыңыз!');
                 return;
             }
-            const title = currentUser.bank.preset === 'Башка' ? currentUser.bank.customName : currentUser.bank.preset;
-            if (!title || !currentUser.bank.holder || !currentUser.bank.number) {
+
+            const bankTitle = currentUser.bank.preset === 'Башка' ? currentUser.bank.customName : currentUser.bank.preset;
+            const holder = currentUser.bank.holder;
+            const accNumber = currentUser.bank.number;
+            if (!bankTitle || !holder || !accNumber) {
                 alert('Алгач өзүңүздүн банкыңызды жана реквизиттериңизди толтуруңуз.');
                 return;
             }
+
             const amount = parseFloat(document.getElementById('withdrawAmount').value);
             if (isNaN(amount) || amount < 350 || amount > 500000) {
                 alert('Сумма 350 сомдон 500 000 сомго чейин болушу керек.');
@@ -1709,16 +2081,105 @@
                 alert('Баланста каражат жетишсиз.');
                 return;
             }
-            const fee = amount * 0.15;
+
+            const btn = document.getElementById('withdrawSubmitBtn');
+            btn.disabled = true;
+
+            const fee = Number((amount * 0.15).toFixed(2));
+            const payoutAmount = Number((amount - fee).toFixed(2));
+            const requestNumber = generateRequestNumber();
+            const createdAtText = nowFormatted();
+
             try {
-                await applyBalanceDeltaCloud(currentUser.phone, -amount, 'Акча чыгаруу');
-            } catch (_) {
-                currentUser.balance -= amount;
+                if (!firestore) {
+                    throw new Error('NO_FIRESTORE');
+                }
+
+                const userRef = doc(firestore, 'users', currentUser.phone);
+                const wdRef = doc(collection(firestore, 'withdrawals'));
+                const txRef = doc(collection(firestore, 'transactions'));
+
+                await runTransaction(firestore, async (tx) => {
+                    const userSnap = await tx.get(userRef);
+                    const prev = userSnap.exists() ? userSnap.data() : {};
+                    const currentBalance = Number(prev.balance ?? currentUser.balance ?? 0);
+                    if (currentBalance < amount) {
+                        throw new Error('INSUFFICIENT_BALANCE');
+                    }
+
+                    const updatedBalance = Number((currentBalance - amount).toFixed(2));
+                    const existingTxs = Array.isArray(prev.transactions) ? prev.transactions : [];
+                    const nextTxs = [
+                        {
+                            title: `Чыгаруу арызы #${requestNumber}`,
+                            date: createdAtText,
+                            amount: -amount,
+                            type: 'out',
+                            balanceAfter: updatedBalance
+                        },
+                        ...existingTxs
+                    ].slice(0, 100);
+
+                    tx.set(userRef, {
+                        phone: currentUser.phone,
+                        balance: updatedBalance,
+                        transactions: nextTxs,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+
+                    tx.set(wdRef, {
+                        requestNumber,
+                        userPhone: currentUser.phone,
+                        userCode: currentUser.refCode,
+                        amount,
+                        fee,
+                        payoutAmount,
+                        bank: bankTitle,
+                        accountHolder: holder,
+                        accountNumber: accNumber,
+                        status: 'pending',
+                        createdAtText,
+                        createdAt: serverTimestamp()
+                    });
+
+                    tx.set(txRef, {
+                        userPhone: currentUser.phone,
+                        requestNumber,
+                        title: `Чыгаруу арызы #${requestNumber}`,
+                        amount: -amount,
+                        type: 'out',
+                        balanceAfter: updatedBalance,
+                        createdAt: serverTimestamp()
+                    });
+                });
+
+                currentUser.balance = Number((currentUser.balance - amount).toFixed(2));
+                db[currentUser.phone] = currentUser;
                 saveDb();
+
+                document.getElementById('withdrawAmount').value = '';
+                updateUI();
+
+                lastReceiptNumber = requestNumber;
+                document.getElementById('receiptDetails').innerHTML = `
+                    Арыз номери: <strong>#${escapeHtml(requestNumber)}</strong><br>
+                    Статус: <strong>Күтүүдө</strong><br>
+                    Банк: <strong>${escapeHtml(bankTitle)}</strong><br>
+                    Реквизит: ${escapeHtml(holder)} (${escapeHtml(accNumber)})<br>
+                    Сумма: ${amount.toFixed(2)} сом (комиссия 15%: ${fee.toFixed(2)} сом)<br>
+                    Алууга: <strong>${payoutAmount.toFixed(2)} сом</strong>
+                `;
+                document.getElementById('receiptModal').classList.add('show');
+            } catch (err) {
+                if (err?.message === 'INSUFFICIENT_BALANCE') {
+                    alert('Баланста каражат жетишсиз.');
+                } else {
+                    alert('Арызды Firebase’га сактоодо ката кетти. Интернетти же Firestore Rules текшериңиз.');
+                    console.warn('Withdraw error:', err);
+                }
+            } finally {
+                btn.disabled = false;
             }
-            document.getElementById('withdrawAmount').value = '';
-            updateUI();
-            alert(`Өтүнмө кабыл алынды!\nБанк: ${title}\nАлууга: ${(amount - fee).toFixed(2)} сом (комиссия 15%)`);
         };
 
         async function checkUrlReferral() {
@@ -1735,13 +2196,7 @@
 
         window.copyRefLink = async function () {
             const input = document.getElementById('refLinkInput');
-            try {
-                await navigator.clipboard.writeText(input.value);
-            } catch (e) {
-                input.select();
-                document.execCommand('copy');
-            }
-            showToast('Шилтеме көчүрүлдү!');
+            await window.copyTextValue(input.value);
         };
 
         window.switchTab = function (tabName, title) {
