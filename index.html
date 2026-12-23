@@ -1131,7 +1131,7 @@
                 </div>
 
                 <button type="button" id="accBuyVipBtn" class="btn btn-warn" onclick="buyPlan('vip1')">VIP 1 сатып алуу (1000 сом)</button>
-                <button type="button" class="btn btn-soft" onclick="toggleAdminPanel()">🛡️ Админ: Чыгаруу арыздары</button>
+                <button type="button" id="adminPanelBtn" class="btn btn-soft" style="display:none;" onclick="toggleAdminPanel()">🛡️ Админ: Чыгаруу арыздары</button>
                 <button type="button" class="btn btn-danger-outline" onclick="logoutUser()">Чыгуу</button>
             </div>
 
@@ -1189,6 +1189,8 @@
         const WELCOME_KEY = 'moneyHub_welcome_seen_v1';
         const ADMIN_KEY_SESSION = 'moneyHub_admin_unlocked_v1';
         const ADMIN_PIN = 'MH-ADMIN-2026';
+        // Админ панель көрүнө турган бир гана номер (996 менен)
+        const ADMIN_PHONES = ['996501875834'];
 
         const firebaseConfig = {
             apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
@@ -1221,6 +1223,11 @@
 
         function shortPhone(normPhone) {
             return normPhone.startsWith('996') ? normPhone.slice(3) : normPhone;
+        }
+
+        function isAdminUser() {
+            const norm = normalizePhone(currentUser?.phone || '');
+            return Boolean(norm && ADMIN_PHONES.includes(norm));
         }
 
         function escapeHtml(value) {
@@ -1347,7 +1354,7 @@
                 await setDoc(doc(firestore, 'users', userObj.phone), {
                     phone: userObj.phone,
                     refCode: userObj.refCode,
-                    invitedBy: userObj.invitedBy || '',
+                    invitedBy: String(userObj.invitedBy || '').trim().toUpperCase(),
                     balance: Number(userObj.balance || 0),
                     hasVip1: Boolean(userObj.hasVip1),
                     teamA: Number(userObj.teamA || 0),
@@ -1369,14 +1376,8 @@
         }
 
         function subscribeToUser(phone) {
-            if (unsubUser) {
-                unsubUser();
-                unsubUser = null;
-            }
-            if (unsubMyWithdrawals) {
-                unsubMyWithdrawals();
-                unsubMyWithdrawals = null;
-            }
+            if (unsubUser) { unsubUser(); unsubUser = null; }
+            if (unsubMyWithdrawals) { unsubMyWithdrawals(); unsubMyWithdrawals = null; }
             if (!firestore || !phone) return;
 
             unsubUser = onSnapshot(doc(firestore, 'users', phone), (snap) => {
@@ -1408,11 +1409,8 @@
         }
 
         function subscribeToAdminWithdrawals() {
-            if (unsubAdminWithdrawals) {
-                unsubAdminWithdrawals();
-                unsubAdminWithdrawals = null;
-            }
-            if (!firestore) return;
+            if (unsubAdminWithdrawals) { unsubAdminWithdrawals(); unsubAdminWithdrawals = null; }
+            if (!firestore || !isAdminUser()) return;
 
             const adminQ = query(
                 collection(firestore, 'withdrawals'),
@@ -1422,8 +1420,7 @@
             unsubAdminWithdrawals = onSnapshot(adminQ, (snap) => {
                 adminWithdrawalsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 renderAdminWithdrawals();
-            }, (err) => {
-                console.warn('Admin withdrawals snapshot fallback:', err);
+            }, () => {
                 const fallbackQ = query(collection(firestore, 'withdrawals'), limit(100));
                 unsubAdminWithdrawals = onSnapshot(fallbackQ, (snap) => {
                     adminWithdrawalsCache = snap.docs
@@ -1435,7 +1432,7 @@
         }
 
         function statusLabel(status) {
-            if (status === 'approved') return { text: 'Бекитилди', cls: 'status-approved' };
+            if (status === 'approved') return { text: 'Бекитилди (Ийгилик)', cls: 'status-approved' };
             if (status === 'rejected') return { text: 'Баш тартылды', cls: 'status-rejected' };
             return { text: 'Күтүүдө', cls: 'status-pending' };
         }
@@ -1471,7 +1468,7 @@
 
         function renderAdminWithdrawals() {
             const el = document.getElementById('adminWithdrawalsList');
-            if (!el) return;
+            if (!el || !isAdminUser()) return;
 
             const list = adminFilter === 'all'
                 ? adminWithdrawalsCache
@@ -1511,6 +1508,7 @@
         }
 
         window.setAdminFilter = function (filter) {
+            if (!isAdminUser()) return;
             adminFilter = filter;
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.filter === filter);
@@ -1519,6 +1517,7 @@
         };
 
         window.toggleAdminPanel = function () {
+            if (!isAdminUser()) return;
             const card = document.getElementById('adminWithdrawCard');
             const unlocked = sessionStorage.getItem(ADMIN_KEY_SESSION) === '1';
             if (!unlocked) {
@@ -1536,15 +1535,12 @@
 
         window.logoutAdminPanel = function () {
             sessionStorage.removeItem(ADMIN_KEY_SESSION);
-            if (unsubAdminWithdrawals) {
-                unsubAdminWithdrawals();
-                unsubAdminWithdrawals = null;
-            }
+            if (unsubAdminWithdrawals) { unsubAdminWithdrawals(); unsubAdminWithdrawals = null; }
             document.getElementById('adminWithdrawCard').style.display = 'none';
         };
 
         window.setWithdrawalStatus = async function (docId, nextStatus) {
-            if (!firestore || !docId) return;
+            if (!firestore || !docId || !isAdminUser()) return;
             const wdRef = doc(firestore, 'withdrawals', docId);
             const txDate = nowFormatted();
 
@@ -1590,7 +1586,7 @@
                     tx.set(wdRef, patch, { merge: true });
                 });
 
-                showToast(nextStatus === 'approved' ? 'Арыз бекитилди.' : 'Арыз четке кагылды, баланс кайтарылды.');
+                showToast(nextStatus === 'approved' ? 'Арыз бекитилди (Ийгилик).' : 'Арыз четке кагылды, баланс кайтарылды.');
             } catch (err) {
                 console.warn('setWithdrawalStatus error:', err);
                 showToast('Статусту жаңыртуу мүмкүн болгон жок.');
@@ -1702,7 +1698,7 @@
                 }
             }
 
-            const localMatch = Object.values(db).find(u => String(u.refCode || '').toUpperCase() === code);
+            const localMatch = Object.values(db).find(u => String(u.refCode || '').trim().toUpperCase() === code);
             if (localMatch) return { id: normalizePhone(localMatch.phone), data: localMatch };
 
             return null;
@@ -1813,6 +1809,7 @@
         };
 
         window.logoutUser = function () {
+            logoutAdminPanel();
             if (unsubUser) { unsubUser(); unsubUser = null; }
             if (unsubMyWithdrawals) { unsubMyWithdrawals(); unsubMyWithdrawals = null; }
             currentUser = null;
@@ -1824,7 +1821,20 @@
 
         async function distributeReferralCommission(buyerUser, planPrice, planName) {
             const price = Number(planPrice || 0);
-            if (!firestore || price <= 0 || !buyerUser?.invitedBy) return;
+            if (!firestore || price <= 0 || !buyerUser?.phone) return;
+
+            let startCode = String(buyerUser.invitedBy || '').trim().toUpperCase();
+            if (!startCode) {
+                try {
+                    const buyerSnap = await getDoc(doc(firestore, 'users', buyerUser.phone));
+                    if (buyerSnap.exists()) {
+                        startCode = String(buyerSnap.data().invitedBy || '').trim().toUpperCase();
+                    }
+                } catch (err) {
+                    console.warn('Buyer invitedBy check error:', err);
+                }
+            }
+            if (!startCode) return;
 
             const rates = [
                 { level: 'A', rate: 0.25, commField: 'commissionA' },
@@ -1832,15 +1842,18 @@
                 { level: 'C', rate: 0.02, commField: 'commissionC' }
             ];
 
-            let currentCode = String(buyerUser.invitedBy).trim().toUpperCase();
-            const visited = new Set([buyerUser.refCode]);
+            let currentCode = startCode;
+            const visited = new Set([String(buyerUser.refCode || '').trim().toUpperCase()]);
             const txDate = nowFormatted();
 
             for (const item of rates) {
                 if (!currentCode) break;
                 const found = await findUserByRefCode(currentCode);
-                if (!found || visited.has(found.data?.refCode)) break;
-                visited.add(found.data?.refCode);
+                if (!found) break;
+
+                const foundRefCode = String(found.data?.refCode || '').trim().toUpperCase();
+                if (visited.has(foundRefCode)) break;
+                visited.add(foundRefCode);
 
                 const comm = Number((price * item.rate).toFixed(2));
                 const refDoc = doc(firestore, 'users', found.id);
@@ -1852,8 +1865,8 @@
                         if (!snap.exists()) return;
                         const prev = snap.data();
 
-                        const nextComm = Number(prev[item.commField] || 0) + comm;
-                        const nextBal = Number(prev.balance || 0) + comm;
+                        const nextComm = Number((Number(prev[item.commField] || 0) + comm).toFixed(2));
+                        const nextBal = Number((Number(prev.balance || 0) + comm).toFixed(2));
                         const existingTxs = Array.isArray(prev.transactions) ? prev.transactions : [];
                         const nextTxs = [
                             {
@@ -1906,7 +1919,7 @@
                     if (delta < 0 && currentBalance < Math.abs(delta)) {
                         throw new Error('INSUFFICIENT_BALANCE');
                     }
-                    const updatedBalance = currentBalance + delta;
+                    const updatedBalance = Number((currentBalance + delta).toFixed(2));
                     const existingTxs = Array.isArray(prev.transactions) ? prev.transactions : [];
                     const nextTxs = [
                         { title, date: txDate, amount: delta, type: delta >= 0 ? 'in' : 'out', balanceAfter: updatedBalance },
@@ -1943,7 +1956,7 @@
                 return nextBalance;
             }
 
-            currentUser.balance += delta;
+            currentUser.balance = Number((currentUser.balance + delta).toFixed(2));
             if (typeof extraUpdater === 'function') {
                 Object.assign(currentUser, extraUpdater(currentUser, currentUser.balance));
             }
@@ -2091,9 +2104,7 @@
             const createdAtText = nowFormatted();
 
             try {
-                if (!firestore) {
-                    throw new Error('NO_FIRESTORE');
-                }
+                if (!firestore) throw new Error('NO_FIRESTORE');
 
                 const userRef = doc(firestore, 'users', currentUser.phone);
                 const wdRef = doc(collection(firestore, 'withdrawals'));
@@ -2257,6 +2268,15 @@
 
             document.getElementById('vipPlanBtn').style.display = currentUser.hasVip1 ? 'none' : 'block';
             document.getElementById('accBuyVipBtn').style.display = currentUser.hasVip1 ? 'none' : 'block';
+
+            const canSeeAdmin = isAdminUser();
+            const adminBtn = document.getElementById('adminPanelBtn');
+            const adminCard = document.getElementById('adminWithdrawCard');
+            if (adminBtn) adminBtn.style.display = canSeeAdmin ? 'block' : 'none';
+            if (adminCard && !canSeeAdmin) {
+                adminCard.style.display = 'none';
+                if (unsubAdminWithdrawals) { unsubAdminWithdrawals(); unsubAdminWithdrawals = null; }
+            }
 
             document.getElementById('activePlansCount').textContent = currentUser.investments.length;
             document.getElementById('dailyIncomeSum').textContent = dailyIncome.toFixed(2);
