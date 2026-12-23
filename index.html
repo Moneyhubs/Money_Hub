@@ -658,7 +658,7 @@
     </div>
 
     <!-- Модалка авторизации / регистрации -->
-    <div id="authModal" class="modal-backdrop">
+    <div id="authModal" class="modal-backdrop show">
         <div class="auth-shell">
             <div class="auth-hero">
                 <h3 class="auth-hero-brand">MoneyHub</h3>
@@ -680,26 +680,26 @@
                     <label class="field-label">Телефон номери</label>
                     <div class="input-group">
                         <span class="prefix">📞 +996</span>
-                        <input type="tel" id="authPhone" placeholder="Номериңизди киргизиңиз (556117318)">
+                        <input type="tel" id="authPhone" autocomplete="off" placeholder="Номериңизди киргизиңиз">
                     </div>
 
                     <label class="field-label">Сырсөз</label>
                     <div class="input-group">
                         <span class="prefix">🔒</span>
-                        <input type="password" id="authPassword" placeholder="Сырсөзүңүздү киргизиңиз">
+                        <input type="password" id="authPassword" autocomplete="new-password" placeholder="Сырсөзүңүздү киргизиңиз">
                     </div>
 
                     <div id="inviteCodeField" style="display:none;">
                         <label class="field-label">Чакыруу коду (милдеттүү эмес)</label>
                         <div class="input-group">
                             <span class="prefix">🎟️</span>
-                            <input type="text" id="authInviteCode" placeholder="Мисалы: MH5409">
+                            <input type="text" id="authInviteCode" autocomplete="off" placeholder="Мисалы: MH5409">
                         </div>
                     </div>
 
-                    <label class="auth-remember">
-                        <input type="checkbox" id="rememberPassword" checked>
-                        <span>Сырсөздү эстеп калуу</span>
+                    <label id="rememberPasswordWrap" class="auth-remember">
+                        <input type="checkbox" id="rememberPassword">
+                        <span>Номерди эстеп калуу</span>
                     </label>
 
                     <button type="button" id="authSubmitBtn" class="btn btn-primary auth-submit-btn" onclick="submitAuth()">
@@ -1100,6 +1100,15 @@
             return normPhone.startsWith('996') ? normPhone.slice(3) : normPhone;
         }
 
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function nowFormatted() {
             const d = new Date();
             const pad = (n) => String(n).padStart(2, '0');
@@ -1256,20 +1265,29 @@
         };
 
         function fillRememberedAuth() {
+            document.getElementById('authPhone').value = '';
+            document.getElementById('authPassword').value = '';
+            if (authMode === 'register') {
+                document.getElementById('rememberPassword').checked = false;
+                return;
+            }
             try {
                 const saved = JSON.parse(localStorage.getItem(REMEMBER_KEY) || 'null');
                 if (saved?.phone) {
                     document.getElementById('authPhone').value = shortPhone(normalizePhone(saved.phone));
-                    document.getElementById('authPassword').value = saved.password || '';
                     document.getElementById('rememberPassword').checked = true;
+                } else {
+                    document.getElementById('rememberPassword').checked = false;
                 }
-            } catch (_) {}
+            } catch (_) {
+                document.getElementById('rememberPassword').checked = false;
+            }
         }
 
         function openAuthModal() {
-            fillRememberedAuth();
             document.body.style.overflow = 'hidden';
             document.getElementById('authModal').classList.add('show');
+            fillRememberedAuth();
         }
 
         function closeAuthModal() {
@@ -1283,19 +1301,29 @@
             document.getElementById('authTabLogin').classList.toggle('active', !isRegister);
             document.getElementById('authTabRegister').classList.toggle('active', isRegister);
             document.getElementById('inviteCodeField').style.display = isRegister ? 'block' : 'none';
+
+            const remWrap = document.getElementById('rememberPasswordWrap');
+            if (remWrap) remWrap.style.display = isRegister ? 'none' : 'flex';
+
             document.getElementById('authHeading').textContent = isRegister ? '✨ Жаңы аккаунт түзүү' : '👤 Кайра кош келиңиз';
             document.getElementById('authSubmitBtn').textContent = isRegister ? '✓ Каттоо' : '➔ Кирүү';
             document.getElementById('authSwitchHint').innerHTML = isRegister
                 ? 'Аккаунтуңуз барбы? <button type="button" onclick="setAuthMode(\'login\')">Кирүү</button>'
                 : 'Аккаунтуңуз жокпу? <button type="button" onclick="setAuthMode(\'register\')">Каттоо</button>';
+
+            document.getElementById('authPassword').value = '';
+            if (isRegister) {
+                document.getElementById('authPhone').value = '';
+                const urlInvite = (new URLSearchParams(window.location.search).get('invite') || '').trim().toUpperCase();
+                if (urlInvite) document.getElementById('authInviteCode').value = urlInvite;
+            } else {
+                fillRememberedAuth();
+            }
         };
 
         async function findUserByRefCode(refCode) {
             const code = String(refCode || '').trim().toUpperCase();
             if (!code) return null;
-
-            const localMatch = Object.values(db).find(u => String(u.refCode || '').toUpperCase() === code);
-            if (localMatch) return { id: normalizePhone(localMatch.phone), data: localMatch };
 
             if (firestore) {
                 const q = query(collection(firestore, 'users'), where('refCode', '==', code));
@@ -1305,6 +1333,10 @@
                     return { id: docSnap.id, data: docSnap.data() };
                 }
             }
+
+            const localMatch = Object.values(db).find(u => String(u.refCode || '').toUpperCase() === code);
+            if (localMatch) return { id: normalizePhone(localMatch.phone), data: localMatch };
+
             return null;
         }
 
@@ -1327,7 +1359,7 @@
             const password = document.getElementById('authPassword').value.trim();
             const urlInvite = new URLSearchParams(window.location.search).get('invite') || '';
             const inviteCode = (document.getElementById('authInviteCode').value.trim() || urlInvite).toUpperCase();
-            const remember = document.getElementById('rememberPassword').checked;
+            const remember = authMode !== 'register' && document.getElementById('rememberPassword').checked;
 
             if (phone.length < 9 || password.length < 4) {
                 alert('Телефонду жана сырсөздү туура киргизиңиз.');
@@ -1375,9 +1407,7 @@
 
                 saveDb();
                 localStorage.setItem(SESSION_KEY, phone);
-                if (remember) {
-                    localStorage.setItem(REMEMBER_KEY, JSON.stringify({ phone, password }));
-                }
+                localStorage.removeItem(REMEMBER_KEY);
                 currentUser = acc;
                 await syncUserToCloud(acc, { password });
                 subscribeToUser(phone);
@@ -1403,7 +1433,7 @@
             saveDb();
             localStorage.setItem(SESSION_KEY, phone);
             if (remember) {
-                localStorage.setItem(REMEMBER_KEY, JSON.stringify({ phone, password }));
+                localStorage.setItem(REMEMBER_KEY, JSON.stringify({ phone }));
             } else {
                 localStorage.removeItem(REMEMBER_KEY);
             }
@@ -1421,6 +1451,7 @@
             }
             currentUser = null;
             localStorage.removeItem(SESSION_KEY);
+            setAuthMode('login');
             openAuthModal();
         };
 
@@ -1782,11 +1813,11 @@
                 listEl.innerHTML = currentUser.investments.map(inv => `
                     <div class="invest-item">
                         <div style="display:flex;justify-content:space-between;font-weight:700;">
-                            <span>${inv.name}</span>
-                            <span style="color:#006d87;">+${inv.daily} сом/күн</span>
+                            <span>${escapeHtml(inv.name)}</span>
+                            <span style="color:#006d87;">+${Number(inv.daily || 0)} сом/күн</span>
                         </div>
                         <div style="font-size:12px;color:#6c7a89;margin-top:4px;">
-                            Жалпы киреше: ${inv.total ? inv.total.toLocaleString('en-US') + ' KGS • ' : ''}Мөөнөт: ${inv.days} күн • Алынган: ${inv.boughtAt}
+                            Жалпы киреше: ${inv.total ? Number(inv.total).toLocaleString('en-US') + ' KGS • ' : ''}Мөөнөт: ${escapeHtml(inv.days)} күн • Алынган: ${escapeHtml(inv.boughtAt)}
                         </div>
                     </div>
                 `).join('');
@@ -1807,6 +1838,7 @@
             setAuthMode(urlInvite ? 'register' : 'login');
             openAuthModal();
         } else {
+            closeAuthModal();
             await checkUrlReferral();
             updateUI();
             subscribeToUser(currentUser.phone);
