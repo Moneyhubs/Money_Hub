@@ -4,17 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>MoneyHub — Акылдуу инвестициялык платформа</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
                     colors: {
                         tealDeep: '#025A73',
                         tealMid: '#047B9C',
@@ -35,47 +31,51 @@
             color: #0F172A;
             margin: 0;
         }
-        .app-shell {
-            max-width: 430px;
+        .site-shell {
+            width: 100%;
+            max-width: 1120px;
             margin: 0 auto;
             min-height: 100vh;
             background-color: #F2F6F8;
             position: relative;
-            box-shadow: 0 0 36px rgba(2, 90, 115, 0.16);
+            box-shadow: 0 12px 48px rgba(2, 90, 115, 0.14);
             display: flex;
             flex-direction: column;
-            overflow-x: hidden;
+        }
+        @media (max-width: 640px) {
+            body { background-color: #F2F6F8; }
+            .site-shell {
+                max-width: 480px;
+                box-shadow: none;
+            }
         }
         .teal-gradient {
             background: linear-gradient(135deg, #025A73 0%, #047B9C 100%);
         }
         .fade-in {
-            animation: fadeIn 0.22s ease-out;
+            animation: fadeIn 0.2s ease-out;
         }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        ::-webkit-scrollbar {
-            width: 0px;
-            background: transparent;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(2, 90, 115, 0.22); border-radius: 999px; }
     </style>
 </head>
 <body class="antialiased">
 
-    <div class="app-shell">
+    <div class="site-shell">
 
         <!-- ========================================================= -->
-        <!-- AUTHENTICATION SCREEN (Кирүү / Каттоо)                     -->
+        <!-- AUTHENTICATION SCREEN                                     -->
         <!-- ========================================================= -->
-        <div id="auth-screen" class="flex-1 flex flex-col bg-white min-h-screen">
-            <div class="teal-gradient text-white px-6 pt-12 pb-10 rounded-b-[2rem] shadow-lg relative overflow-hidden">
-                <div class="absolute -right-10 -top-10 w-44 h-44 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="absolute -left-10 bottom-0 w-32 h-32 bg-cyan-300/10 rounded-full blur-xl pointer-events-none"></div>
-                <div class="relative z-10 flex flex-col items-start">
-                    <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center mb-4 shadow-sm">
-                        <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <div id="auth-screen" class="flex-1 flex flex-col md:flex-row bg-white min-h-screen">
+            <div class="teal-gradient text-white px-6 py-10 md:w-5/12 md:flex md:flex-col md:justify-between rounded-b-[2rem] md:rounded-none md:rounded-r-[2rem] shadow-lg relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="relative z-10">
+                    <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center mb-4">
+                        <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M12 2L2 7l10 5 10-5-10-5z"/>
                             <path d="M2 17l10 5 10-5"/>
                             <path d="M2 12l10 5 10-5"/>
@@ -83,10 +83,18 @@
                     </div>
                     <h1 class="text-3xl font-extrabold tracking-tight">MoneyHub</h1>
                     <p class="text-sm text-cyan-100 mt-1.5 font-medium">Акылдуу инвестициялык платформа</p>
+                    <p class="hidden md:block text-xs text-cyan-50/90 mt-6 leading-relaxed">
+                        Ар бир аккаунт өзүнчө сакталат: баланс, активдүү пландар, банк эсеби жана транзакциялар башка колдонуучулар менен аралашпайт.
+                    </p>
+                </div>
+                <div class="hidden md:flex items-center justify-between text-xs text-cyan-100 pt-8 border-t border-white/15">
+                    <span>🔒 Сырсөз текшерүү</span>
+                    <span>⚡ Тез синхрондоо</span>
+                    <span>💎 7 VIP план</span>
                 </div>
             </div>
 
-            <div class="px-5 pt-6 pb-8 flex-1 flex flex-col">
+            <div class="px-5 py-7 md:px-10 md:py-12 md:w-7/12 flex-1 flex flex-col justify-center max-w-md w-full mx-auto">
                 <div class="flex border-b border-cardBorder mb-6">
                     <button id="tab-btn-login" onclick="switchAuthTab('login')" class="flex-1 pb-3 text-sm font-bold border-b-2 border-tealDeep text-tealDeep transition">
                         Кирүү
@@ -98,12 +106,8 @@
 
                 <!-- Login Form -->
                 <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4 fade-in">
-                    <div class="flex items-center gap-2 mb-1">
-                        <div class="w-8 h-8 rounded-full bg-tealSoft text-tealDeep flex items-center justify-center">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                        </div>
-                        <h2 class="text-lg font-extrabold text-slateDark">Кайра кош келиңиз</h2>
-                    </div>
+                    <h2 class="text-xl font-extrabold text-slateDark">Кайра кош келиңиз</h2>
+                    <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-600 text-xs font-semibold rounded-xl px-3.5 py-2.5"></div>
 
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1.5">Телефон номери</label>
@@ -116,28 +120,23 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1.5">Сырсөз</label>
                         <div class="flex items-center border border-cardBorder rounded-xl bg-slate-50 px-3.5 py-3 focus-within:border-tealMid focus-within:bg-white transition">
-                            <svg class="w-4 h-4 text-slate-400 mr-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                             <input id="login-password" type="password" required placeholder="••••••••" class="w-full bg-transparent text-sm font-semibold text-slateDark outline-none">
                         </div>
                     </div>
 
-                    <button type="submit" class="w-full teal-gradient text-white font-bold text-sm py-3.5 rounded-xl shadow-md hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2 mt-2">
+                    <button type="submit" class="w-full teal-gradient text-white font-bold text-sm py-3.5 rounded-xl shadow-md hover:opacity-95 active:scale-[0.99] transition">
                         Кирүү
                     </button>
 
-                    <p class="text-center text-xs text-slate-500 pt-2">
+                    <p class="text-center text-xs text-slate-500 pt-1">
                         Аккаунтуңуз жокпу? <button type="button" onclick="switchAuthTab('register')" class="font-bold text-tealDeep hover:underline">Каттоо</button>
                     </p>
                 </form>
 
                 <!-- Register Form -->
                 <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-4 fade-in">
-                    <div class="flex items-center gap-2 mb-1">
-                        <div class="w-8 h-8 rounded-full bg-tealSoft text-tealDeep flex items-center justify-center">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
-                        </div>
-                        <h2 class="text-lg font-extrabold text-slateDark">Аккаунт түзүү</h2>
-                    </div>
+                    <h2 class="text-xl font-extrabold text-slateDark">Аккаунт түзүү</h2>
+                    <div id="register-error" class="hidden bg-red-50 border border-red-200 text-red-600 text-xs font-semibold rounded-xl px-3.5 py-2.5"></div>
 
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1.5">Телефон номери</label>
@@ -150,7 +149,6 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1.5">Сырсөз</label>
                         <div class="flex items-center border border-cardBorder rounded-xl bg-slate-50 px-3.5 py-3 focus-within:border-tealMid focus-within:bg-white transition">
-                            <svg class="w-4 h-4 text-slate-400 mr-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                             <input id="reg-password" type="password" minlength="6" required placeholder="Кеминде 6 белги" class="w-full bg-transparent text-sm font-semibold text-slateDark outline-none">
                         </div>
                     </div>
@@ -158,7 +156,6 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1.5">Чакыруу коду</label>
                         <div class="flex items-center border border-cardBorder rounded-xl bg-slate-50 px-3.5 py-3 focus-within:border-tealMid focus-within:bg-white transition">
-                            <svg class="w-4 h-4 text-slate-400 mr-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
                             <input id="reg-invite" type="text" placeholder="Милдеттүү эмес" class="w-full bg-transparent text-sm font-semibold text-slateDark outline-none">
                         </div>
                     </div>
@@ -176,12 +173,6 @@
                         Аккаунтуңуз барбы? <button type="button" onclick="switchAuthTab('login')" class="font-bold text-tealDeep hover:underline">Кирүү</button>
                     </p>
                 </form>
-
-                <div class="mt-auto pt-8 flex items-center justify-between text-[11px] font-semibold text-slate-400">
-                    <span>🔒 Коопсуз</span>
-                    <span>⚡ Тез</span>
-                    <span>💎 Күнүмдүк киреше</span>
-                </div>
             </div>
         </div>
 
@@ -190,394 +181,221 @@
         <!-- ========================================================= -->
         <div id="main-app" class="hidden flex-1 flex flex-col min-h-screen">
 
-            <main id="app-content" class="flex-1 pb-24 overflow-y-auto">
+            <!-- Desktop / Tablet Top Header -->
+            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-cardBorder px-4 md:px-6 py-3 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl teal-gradient text-white flex items-center justify-center font-extrabold">M</div>
+                    <div>
+                        <div class="text-sm font-extrabold text-slateDark leading-none">MoneyHub</div>
+                        <div id="header-phone" class="text-[11px] text-slate-500 mt-0.5">+996</div>
+                    </div>
+                </div>
 
-                <!-- ================= TAB 1: HOME (БАШКЫ БЕТ) ================= -->
+                <nav class="hidden sm:flex items-center gap-1">
+                    <button onclick="switchTab('home')" data-tab="home" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-bold text-tealDeep bg-tealSoft transition">Башкы бет</button>
+                    <button onclick="switchTab('income')" data-tab="income" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 transition">Кирешелер</button>
+                    <button onclick="switchTab('account')" data-tab="account" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 transition">Аккаунт</button>
+                </nav>
+
+                <div class="flex items-center gap-2">
+                    <span class="hidden md:inline-flex items-center px-3 py-1.5 rounded-xl bg-tealSoft text-tealDeep text-xs font-extrabold">
+                        <span class="js-balance-fixed">0.00</span> сом
+                    </span>
+                    <button onclick="openTelegram(event)" class="teal-gradient text-white text-xs font-bold px-3 py-2 rounded-xl">Колдоо</button>
+                    <button onclick="handleLogout()" class="border border-red-300 text-red-500 hover:bg-red-50 text-xs font-bold px-3 py-2 rounded-xl transition">Чыгуу</button>
+                </div>
+            </header>
+
+            <main id="app-content" class="flex-1 pb-24 sm:pb-8 overflow-y-auto">
+
+                <!-- TAB 1: HOME -->
                 <section id="view-home" class="fade-in">
-                    <div class="teal-gradient text-white px-4 pt-5 pb-6 rounded-b-[1.75rem] shadow-md relative overflow-hidden">
-                        <div class="absolute -right-8 -top-8 w-36 h-36 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-                        <div class="relative z-10 flex items-center justify-between mb-5">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center">
-                                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                                        <path d="M2 17l10 5 10-5"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h1 class="text-base font-extrabold tracking-tight leading-none">MoneyHub</h1>
-                                    <p class="text-[10px] text-cyan-100 mt-0.5">Акылдуу инвестициялык платформа</p>
-                                </div>
+                    <div class="teal-gradient text-white px-4 md:px-6 pt-6 pb-7 md:rounded-b-[1.75rem] shadow-md">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                            <div class="md:col-span-2">
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-cyan-100">ЖАЛПЫ БАЛАНС</p>
+                                <p class="text-4xl font-extrabold tracking-tight mt-0.5"><span class="js-balance-fixed">0.00</span> <span class="text-lg font-bold">сом</span></p>
                             </div>
-                            <button onclick="openTelegram(event)" class="bg-white/15 hover:bg-white/25 border border-white/25 text-[11px] font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 transition">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                Колдоо
-                            </button>
-                        </div>
-
-                        <div class="relative z-10">
-                            <p class="text-[11px] font-semibold uppercase tracking-wider text-cyan-100">ЖАЛПЫ БАЛАНС</p>
-                            <p class="text-4xl font-extrabold tracking-tight mt-0.5"><span class="js-balance-fixed">350.00</span> <span class="text-lg font-bold">сом</span></p>
-                        </div>
-
-                        <div class="relative z-10 grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/15">
-                            <div>
-                                <p class="text-[10px] text-cyan-100">Менин буйрутмаларым</p>
-                                <p class="text-base font-extrabold js-orders-count">0</p>
-                            </div>
-                            <div>
-                                <p class="text-[10px] text-cyan-100">Жалпы пайда</p>
-                                <p class="text-base font-extrabold"><span class="js-total-profit">0.00</span> сом</p>
+                            <div class="grid grid-cols-2 gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-white/15">
+                                <div class="bg-white/10 rounded-xl p-3">
+                                    <p class="text-[10px] text-cyan-100">Буйрутмалар</p>
+                                    <p class="text-lg font-extrabold js-orders-count">0</p>
+                                </div>
+                                <div class="bg-white/10 rounded-xl p-3">
+                                    <p class="text-[10px] text-cyan-100">Жалпы пайда</p>
+                                    <p class="text-lg font-extrabold"><span class="js-total-profit">0.00</span> сом</p>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="px-3.5 pt-4 space-y-4">
-                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-cardBorder flex items-start gap-3">
-                            <div class="w-9 h-9 rounded-xl bg-tealSoft text-tealDeep flex items-center justify-center shrink-0">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                            </div>
-                            <div>
-                                <h2 class="text-sm font-extrabold text-slateDark">MoneyHub'га кош келиңиз</h2>
-                                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Балансыңыз, инвестициялык пландарыңыз жана эсеп активдүүлүгүңүз — баары бир жерде.</p>
-                            </div>
+                    <div class="px-3.5 md:px-6 pt-5 space-y-5">
+                        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-cardBorder grid grid-cols-4 gap-2 text-center">
+                            <a href="#" onclick="openTelegram(event)" class="flex flex-col items-center gap-1.5 py-1 rounded-xl hover:bg-slate-50">
+                                <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center font-bold">+</div>
+                                <span class="text-[11px] font-bold text-slateDark">Толуктоо</span>
+                            </a>
+                            <button onclick="openWithdrawModal()" class="flex flex-col items-center gap-1.5 py-1 rounded-xl hover:bg-slate-50">
+                                <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center font-bold">↓</div>
+                                <span class="text-[11px] font-bold text-slateDark">Чыгаруу</span>
+                            </button>
+                            <button id="checkin-btn" onclick="claimDailyCheckin()" class="flex flex-col items-center gap-1.5 py-1 rounded-xl hover:bg-slate-50">
+                                <div id="checkin-icon" class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center font-bold">✓</div>
+                                <span id="checkin-label" class="text-[11px] font-bold text-slateDark">Кирүү</span>
+                            </button>
+                            <button onclick="openSubpage('treasure')" class="flex flex-col items-center gap-1.5 py-1 rounded-xl hover:bg-slate-50">
+                                <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center font-bold">🎁</div>
+                                <span class="text-[11px] font-bold text-slateDark">Кенч</span>
+                            </button>
                         </div>
 
-                        <div class="space-y-2">
-                            <h3 class="text-sm font-extrabold text-slateDark px-0.5">Тез жетүү</h3>
-                            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-cardBorder grid grid-cols-4 gap-2 text-center">
-                                <a href="#" onclick="openTelegram(event)" class="flex flex-col items-center gap-1.5 group">
-                                    <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center group-active:scale-95 transition">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                                    </div>
-                                    <span class="text-[11px] font-bold text-slateDark">Толуктоо</span>
-                                </a>
-
-                                <button onclick="openWithdrawModal()" class="flex flex-col items-center gap-1.5 group">
-                                    <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center group-active:scale-95 transition">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                    </div>
-                                    <span class="text-[11px] font-bold text-slateDark">Чыгаруу</span>
-                                </button>
-
-                                <button id="checkin-btn" onclick="claimDailyCheckin()" class="flex flex-col items-center gap-1.5 group">
-                                    <div id="checkin-icon" class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center group-active:scale-95 transition">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                    </div>
-                                    <span id="checkin-label" class="text-[11px] font-bold text-slateDark">Кирүү</span>
-                                </button>
-
-                                <button onclick="openSubpage('treasure')" class="flex flex-col items-center gap-1.5 group">
-                                    <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center group-active:scale-95 transition">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                                    </div>
-                                    <span class="text-[11px] font-bold text-slateDark">Кенч</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="space-y-2.5 pt-1">
+                        <div class="space-y-3">
                             <div class="flex items-center justify-between px-0.5">
-                                <h3 class="text-sm font-extrabold text-slateDark">Инвестициялык пландар</h3>
-                                <span class="text-[10px] font-bold text-tealDeep bg-tealSoft px-2.5 py-0.5 rounded-full">7 план</span>
+                                <h3 class="text-base font-extrabold text-slateDark">Инвестициялык пландар</h3>
+                                <span class="text-xs font-bold text-tealDeep bg-tealSoft px-3 py-1 rounded-full">7 план</span>
                             </div>
-                            <div id="plans-grid" class="grid grid-cols-2 gap-3"></div>
+                            <div id="plans-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
                         </div>
                     </div>
                 </section>
 
-                <!-- ================= TAB 2: INCOME (КИРЕШЕЛЕР) ================= -->
-                <section id="view-income" class="hidden fade-in px-3.5 pt-4 space-y-4">
-                    <h2 class="text-lg font-extrabold text-slateDark px-0.5">Менин инвестицияларым</h2>
-
-                    <div class="teal-gradient text-white rounded-2xl p-5 shadow-md space-y-4">
+                <!-- TAB 2: INCOME -->
+                <section id="view-income" class="hidden fade-in px-3.5 md:px-6 pt-5 space-y-4">
+                    <h2 class="text-xl font-extrabold text-slateDark">Менин инвестицияларым</h2>
+                    <div class="teal-gradient text-white rounded-2xl p-5 shadow-md grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                            <p class="text-[10px] font-bold uppercase tracking-wider text-cyan-100">ИНВЕСТИЦИЯЛАРДАН ЖАЛПЫ КИРЕШЕ</p>
-                            <p class="text-3xl font-extrabold mt-0.5"><span class="js-total-profit">0.00</span> <span class="text-base font-bold">сом</span></p>
+                            <p class="text-[10px] font-bold uppercase text-cyan-100">ЖАЛПЫ КИРЕШЕ</p>
+                            <p class="text-3xl font-extrabold mt-0.5"><span class="js-total-profit">0.00</span> сом</p>
                         </div>
-                        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-white/15">
-                            <div>
-                                <p class="text-[10px] text-cyan-100">Активдүү пландар</p>
-                                <p class="text-lg font-extrabold js-orders-count">0</p>
-                            </div>
-                            <div>
-                                <p class="text-[10px] text-cyan-100">Жеткиликтүү баланс</p>
-                                <p class="text-lg font-extrabold"><span class="js-balance">350</span> сом</p>
-                            </div>
+                        <div>
+                            <p class="text-[10px] text-cyan-100">Активдүү пландар</p>
+                            <p class="text-2xl font-extrabold js-orders-count">0</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] text-cyan-100">Жеткиликтүү баланс</p>
+                            <p class="text-2xl font-extrabold"><span class="js-balance">0</span> сом</p>
                         </div>
                     </div>
-
-                    <h3 class="text-sm font-extrabold text-slateDark px-0.5">Инвестициялардын тизмеси</h3>
-                    <div id="active-plans-list" class="space-y-3"></div>
+                    <div id="active-plans-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
                 </section>
 
-                <!-- ================= TAB 3: ACCOUNT (МЕНИН АККАУНТ) ================= -->
-                <section id="view-account" class="hidden fade-in">
-                    <div class="teal-gradient text-white px-4 pt-6 pb-6 rounded-b-[1.75rem] shadow-md space-y-4">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="w-11 h-11 rounded-full bg-white text-tealDeep flex items-center justify-center shadow-sm">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                </div>
-                                <div>
-                                    <h2 class="text-base font-extrabold">Менин Аккаунт</h2>
-                                    <p id="account-phone-display" class="text-xs text-cyan-100">+996 555 123 456</p>
-                                </div>
-                            </div>
-                            <button onclick="openTelegram(event)" class="bg-white/15 hover:bg-white/25 border border-white/25 text-[11px] font-bold px-3 py-1.5 rounded-full">
-                                + Текшерүүгө эсеп
-                            </button>
+                <!-- TAB 3: ACCOUNT -->
+                <section id="view-account" class="hidden fade-in px-3.5 md:px-6 pt-5 space-y-4">
+                    <div class="teal-gradient text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-extrabold">Менин Аккаунт</h2>
+                            <p id="account-phone-display" class="text-xs text-cyan-100">+996</p>
                         </div>
-
-                        <div class="bg-white/10 border border-white/15 rounded-2xl p-3.5">
-                            <p class="text-[10px] font-bold uppercase tracking-wider text-cyan-100">МЕНИН БАЛАНСЫМ</p>
-                            <p class="text-3xl font-extrabold mt-0.5"><span class="js-balance-fixed">350.00</span> <span class="text-base font-bold">сом</span></p>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3 pt-1">
-                            <div>
-                                <p class="text-[10px] text-cyan-100">Жеткиликтүү баланс</p>
-                                <p class="text-sm font-extrabold"><span class="js-balance-fixed">350.00</span> сом</p>
-                            </div>
-                            <div>
-                                <p class="text-[10px] text-cyan-100">Менин буйрутмаларым</p>
-                                <p class="text-sm font-extrabold js-orders-count">0</p>
-                            </div>
+                        <div class="text-left sm:text-right">
+                            <p class="text-[10px] uppercase text-cyan-100">БАЛАНС</p>
+                            <p class="text-3xl font-extrabold"><span class="js-balance-fixed">0.00</span> сом</p>
                         </div>
                     </div>
 
-                    <div class="px-3.5 pt-4 space-y-4">
-                        <h3 class="text-sm font-extrabold text-slateDark px-0.5">Жалпы категориялар</h3>
-
-                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-cardBorder grid grid-cols-3 gap-y-5 gap-x-2 text-center">
-                            <button onclick="openSubpage('treasure')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
-                                <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-                                </div>
-                                <span class="text-[11px] font-bold text-slateDark leading-tight">Кенч</span>
-                            </button>
-
-                            <button onclick="openSubpage('bank')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
-                                <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
-                                </div>
-                                <span class="text-[11px] font-bold text-slateDark leading-tight">Банк эсеби</span>
-                            </button>
-
-                            <button onclick="openSubpage('transactions')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
-                                <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                </div>
-                                <span class="text-[11px] font-bold text-slateDark leading-tight">Менин жазууларым</span>
-                            </button>
-
-                            <button onclick="openSubpage('recharge-history')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
-                                <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                </div>
-                                <span class="text-[11px] font-bold text-slateDark leading-tight">Төлөпгөн тарыхы</span>
-                            </button>
-
-                            <button onclick="openSubpage('withdraw-history')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
-                                <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                </div>
-                                <span class="text-[11px] font-bold text-slateDark leading-tight">Чыгаруу тарыхы</span>
-                            </button>
-
-                            <button onclick="openModal('password-modal')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
-                                <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                </div>
-                                <span class="text-[11px] font-bold text-slateDark leading-tight">Сырсөздү өзгөртүү</span>
-                            </button>
-
-                            <button onclick="openModal('download-modal')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
-                                <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                </div>
-                                <span class="text-[11px] font-bold text-slateDark leading-tight">Колдонмону жүктөө</span>
-                            </button>
-                        </div>
-
-                        <button onclick="handleLogout()" class="w-full bg-white border-2 border-red-400 text-red-500 font-extrabold text-sm py-3.5 rounded-2xl shadow-sm flex items-center justify-center gap-2 hover:bg-red-50 active:scale-[0.99] transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                            Чыгуу
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-cardBorder grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                        <button onclick="openSubpage('treasure')" class="p-3.5 rounded-xl bg-slate-50 hover:bg-tealSoft text-left transition">
+                            <div class="text-lg mb-1">🎁</div>
+                            <div class="text-xs font-extrabold text-slateDark">Кенч</div>
+                        </button>
+                        <button onclick="openSubpage('bank')" class="p-3.5 rounded-xl bg-slate-50 hover:bg-tealSoft text-left transition">
+                            <div class="text-lg mb-1">🏦</div>
+                            <div class="text-xs font-extrabold text-slateDark">Банк эсеби</div>
+                        </button>
+                        <button onclick="openSubpage('transactions')" class="p-3.5 rounded-xl bg-slate-50 hover:bg-tealSoft text-left transition">
+                            <div class="text-lg mb-1">📄</div>
+                            <div class="text-xs font-extrabold text-slateDark">Менин жазууларым</div>
+                        </button>
+                        <button onclick="openSubpage('withdraw-history')" class="p-3.5 rounded-xl bg-slate-50 hover:bg-tealSoft text-left transition">
+                            <div class="text-lg mb-1">💸</div>
+                            <div class="text-xs font-extrabold text-slateDark">Чыгаруу тарыхы</div>
+                        </button>
+                        <button onclick="openModal('password-modal')" class="p-3.5 rounded-xl bg-slate-50 hover:bg-tealSoft text-left transition">
+                            <div class="text-lg mb-1">🔐</div>
+                            <div class="text-xs font-extrabold text-slateDark">Сырсөздү өзгөртүү</div>
+                        </button>
+                        <button onclick="openModal('download-modal')" class="p-3.5 rounded-xl bg-slate-50 hover:bg-tealSoft text-left transition">
+                            <div class="text-lg mb-1">📲</div>
+                            <div class="text-xs font-extrabold text-slateDark">Колдонмону жүктөө</div>
                         </button>
                     </div>
                 </section>
 
-                <!-- ================= SUBPAGES ================= -->
-                <section id="subpage-bank" class="hidden fade-in min-h-screen bg-appBg">
-                    <div class="teal-gradient text-white px-4 py-4 flex items-center gap-3 shadow-sm">
-                        <button onclick="closeSubpage()" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                        </button>
+                <!-- SUBPAGES -->
+                <section id="subpage-bank" class="hidden fade-in px-4 md:px-6 pt-5 max-w-xl">
+                    <button onclick="closeSubpage()" class="mb-4 text-xs font-bold text-tealDeep">← Артка</button>
+                    <form onsubmit="saveBankCard(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-cardBorder space-y-4">
                         <h2 class="text-base font-extrabold">Банк картасы</h2>
-                    </div>
-                    <form onsubmit="saveBankCard(event)" class="p-4 space-y-4">
-                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-cardBorder space-y-4">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1.5">Чыныгы аты</label>
-                                <input id="bank-name" type="text" required placeholder="Чыныгы атыңызды киргизиңиз" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm font-semibold text-slateDark bg-slate-50 focus:bg-white focus:border-tealMid outline-none transition">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1.5">Банк коду</label>
-                                <select id="bank-code" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm font-semibold text-slateDark bg-slate-50 focus:bg-white focus:border-tealMid outline-none transition">
-                                    <option value="Kompanion Bank">Kompanion Bank</option>
-                                    <option value="O!Bank">O!Bank</option>
-                                    <option value="Bakai Bank">Bakai Bank</option>
-                                    <option value="M Bank">M Bank</option>
-                                    <option value="Optima Bank">Optima Bank</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1.5">Банк эсеби</label>
-                                <input id="bank-account" type="text" required placeholder="Банк эсеп номериңизди киргизиңиз" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm font-semibold text-slateDark bg-slate-50 focus:bg-white focus:border-tealMid outline-none transition">
-                            </div>
-                            <button type="submit" class="w-full teal-gradient text-white font-bold text-sm py-3.5 rounded-xl shadow-md active:scale-[0.99] transition">
-                                Ырастоо
-                            </button>
-                        </div>
-                        <div id="saved-bank-info" class="hidden bg-tealSoft border border-tealMid/20 rounded-2xl p-4 text-xs text-tealDeep space-y-1">
-                            <p class="font-extrabold">Сакталган банк эсеби:</p>
-                            <p id="saved-bank-text" class="font-semibold"></p>
+                        <input id="bank-name" type="text" required placeholder="Чыныгы атыңыз" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm bg-slate-50 outline-none focus:border-tealMid">
+                        <select id="bank-code" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm bg-slate-50 outline-none focus:border-tealMid">
+                            <option value="Kompanion Bank">Kompanion Bank</option>
+                            <option value="O!Bank">O!Bank</option>
+                            <option value="Bakai Bank">Bakai Bank</option>
+                            <option value="M Bank">M Bank</option>
+                            <option value="Optima Bank">Optima Bank</option>
+                        </select>
+                        <input id="bank-account" type="text" required placeholder="Эсеп номери" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm bg-slate-50 outline-none focus:border-tealMid">
+                        <button type="submit" class="w-full teal-gradient text-white font-bold text-sm py-3.5 rounded-xl">Ырастоо</button>
+                        <div id="saved-bank-info" class="hidden bg-tealSoft text-tealDeep rounded-xl p-3 text-xs font-semibold">
+                            <span id="saved-bank-text"></span>
                         </div>
                     </form>
                 </section>
 
-                <section id="subpage-transactions" class="hidden fade-in min-h-screen bg-appBg">
-                    <div class="teal-gradient text-white px-4 py-4 flex items-center gap-3 shadow-sm">
-                        <button onclick="closeSubpage()" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                        </button>
-                        <div>
-                            <h2 class="text-base font-extrabold leading-tight">Баланс жазуусу</h2>
-                            <p class="text-[10px] text-cyan-100">Транзакция жазуулары</p>
-                        </div>
-                    </div>
-                    <div id="transactions-list" class="p-4 space-y-3"></div>
+                <section id="subpage-transactions" class="hidden fade-in px-4 md:px-6 pt-5">
+                    <button onclick="closeSubpage()" class="mb-4 text-xs font-bold text-tealDeep">← Артка</button>
+                    <h2 class="text-base font-extrabold mb-3">Баланс жазуусу</h2>
+                    <div id="transactions-list" class="space-y-3"></div>
                 </section>
 
-                <section id="subpage-recharge-history" class="hidden fade-in min-h-screen bg-appBg">
-                    <div class="teal-gradient text-white px-4 py-4 flex items-center gap-3 shadow-sm">
-                        <button onclick="closeSubpage()" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                        </button>
-                        <h2 class="text-base font-extrabold">Төлөпгөн тарыхы</h2>
-                    </div>
-                    <div class="p-4 space-y-3">
-                        <div class="bg-white rounded-2xl p-8 text-center border border-cardBorder shadow-sm">
-                            <p class="text-sm font-bold text-slate-400">Башка маалымат жок</p>
-                            <button onclick="openTelegram(event)" class="mt-4 teal-gradient text-white text-xs font-bold px-5 py-2.5 rounded-full">
-                                Telegram аркылуу толуктоо
-                            </button>
-                        </div>
-                    </div>
+                <section id="subpage-withdraw-history" class="hidden fade-in px-4 md:px-6 pt-5">
+                    <button onclick="closeSubpage()" class="mb-4 text-xs font-bold text-tealDeep">← Артка</button>
+                    <h2 class="text-base font-extrabold mb-3">Чыгаруу тарыхы</h2>
+                    <div id="withdraw-history-list" class="space-y-3"></div>
                 </section>
 
-                <section id="subpage-withdraw-history" class="hidden fade-in min-h-screen bg-appBg">
-                    <div class="teal-gradient text-white px-4 py-4 flex items-center gap-3 shadow-sm">
-                        <button onclick="closeSubpage()" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                        </button>
-                        <div>
-                            <p class="text-[10px] font-bold uppercase tracking-wider text-cyan-100">ЖАЗУУЛАР БОРБОРУ</p>
-                            <h2 class="text-base font-extrabold leading-tight">Транзакциялар хронологиясы</h2>
-                        </div>
-                    </div>
-                    <div class="px-4 pt-4">
-                        <p class="text-xs font-extrabold text-slate-600 mb-3">Транзакция жазуулары</p>
-                        <div id="withdraw-history-list" class="space-y-3"></div>
+                <section id="subpage-treasure" class="hidden fade-in px-4 md:px-6 pt-5 max-w-md">
+                    <button onclick="closeSubpage()" class="mb-4 text-xs font-bold text-tealDeep">← Артка</button>
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-cardBorder text-center space-y-3">
+                        <div class="text-4xl">🎁</div>
+                        <h3 class="text-base font-extrabold">Күнүмдүк белек коду</h3>
+                        <input id="treasure-code" type="text" placeholder="Белек кодун киргизиңиз" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm bg-slate-50 outline-none focus:border-tealMid">
+                        <button onclick="claimTreasure()" class="w-full teal-gradient text-white font-bold text-sm py-3 rounded-xl">Сыйлык алуу</button>
                     </div>
                 </section>
-
-                <section id="subpage-treasure" class="hidden fade-in min-h-screen bg-appBg">
-                    <div class="teal-gradient text-white px-4 py-4 flex items-center gap-3 shadow-sm">
-                        <button onclick="closeSubpage()" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                        </button>
-                        <h2 class="text-base font-extrabold">Кенч</h2>
-                    </div>
-                    <div class="p-4 space-y-4">
-                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-cardBorder text-center space-y-3">
-                            <div class="text-4xl">🎁</div>
-                            <h3 class="text-base font-extrabold text-slateDark">Күнүмдүк белек коду</h3>
-                            <p class="text-xs text-slate-500">Белек кодуңузду киргизип, сыйлык алыңыз:</p>
-                            <input id="treasure-code" type="text" placeholder="Белек кодун киргизиңиз" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm bg-slate-50 outline-none focus:border-tealMid">
-                            <button onclick="claimTreasure()" class="w-full teal-gradient text-white font-bold text-sm py-3 rounded-xl">Сыйлык алуу</button>
-                        </div>
-                    </div>
-                </section>
-
             </main>
 
-            <!-- Fixed Bottom Navigation Bar -->
-            <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white border-t border-cardBorder px-2 py-2 flex items-center justify-around z-30 shadow-[0_-4px_15px_rgba(2,90,115,0.06)]">
-                <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 flex-1 py-1 text-tealDeep transition">
-                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
-                    <span class="text-[10px] font-bold">Башкы бет</span>
+            <!-- Mobile Bottom Navigation -->
+            <nav id="bottom-nav" class="sm:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-cardBorder px-2 py-2 flex items-center justify-around z-30">
+                <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-0.5 flex-1 py-1 text-tealDeep">
+                    <span class="text-[11px] font-bold">Башкы бет</span>
                 </button>
-                <button onclick="switchTab('income')" data-tab="income" class="nav-btn flex flex-col items-center gap-1 flex-1 py-1 text-slate-400 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                    <span class="text-[10px] font-bold">Кирешелер</span>
+                <button onclick="switchTab('income')" data-tab="income" class="nav-btn flex flex-col items-center gap-0.5 flex-1 py-1 text-slate-400">
+                    <span class="text-[11px] font-bold">Кирешелер</span>
                 </button>
-                <button onclick="switchTab('account')" data-tab="account" class="nav-btn flex flex-col items-center gap-1 flex-1 py-1 text-slate-400 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                    <span class="text-[10px] font-bold">Аккаунт</span>
+                <button onclick="switchTab('account')" data-tab="account" class="nav-btn flex flex-col items-center gap-0.5 flex-1 py-1 text-slate-400">
+                    <span class="text-[11px] font-bold">Аккаунт</span>
                 </button>
             </nav>
         </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- MODALS                                                    -->
-    <!-- ========================================================= -->
-    <div id="welcome-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-5 backdrop-blur-[2px]">
-        <div class="bg-white w-full max-w-[350px] rounded-3xl overflow-hidden shadow-2xl fade-in">
-            <div class="teal-gradient text-white p-5 text-center">
-                <span class="text-2xl">🎉</span>
-                <h3 class="text-lg font-extrabold mt-1">MoneyHub'га кош келиңиз</h3>
-            </div>
-            <div class="p-5 space-y-3 text-sm text-slate-700">
-                <div class="bg-tealSoft rounded-xl p-3 flex items-center justify-between">
-                    <span class="font-semibold">Катталуу бонусу:</span>
-                    <span class="font-extrabold text-tealDeep">+350.00 сом</span>
-                </div>
-                <div class="bg-slate-50 rounded-xl p-3 flex items-center justify-between">
-                    <span class="font-semibold">Минималдуу депозит:</span>
-                    <span class="font-extrabold text-slateDark">1 000 сом</span>
-                </div>
-                <div class="bg-slate-50 rounded-xl p-3 flex items-center justify-between">
-                    <span class="font-semibold">Минималдуу чыгаруу:</span>
-                    <span class="font-extrabold text-slateDark">350 сом</span>
-                </div>
-                <button onclick="openTelegram(event)" class="w-full border border-tealMid text-tealDeep font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-tealSoft transition">
-                    Telegram аркылуу байланышуу
-                </button>
-                <button onclick="closeModal('welcome-modal')" class="w-full teal-gradient text-white font-bold text-sm py-3.5 rounded-xl shadow-md">
-                    Баштоо
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <div id="withdraw-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-5 backdrop-blur-[2px]">
-        <div class="bg-white w-full max-w-[340px] rounded-2xl p-5 shadow-2xl space-y-4 fade-in">
+    <!-- MODALS -->
+    <div id="withdraw-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-5">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slateDark">Каражатты чыгаруу</h3>
+                <h3 class="text-base font-extrabold">Каражатты чыгаруу</h3>
                 <button onclick="closeModal('withdraw-modal')" class="text-slate-400 text-2xl leading-none">&times;</button>
             </div>
-            <p class="text-xs text-slate-500">Жеткиликтүү баланс: <span class="font-bold text-tealDeep js-balance-fixed">350.00</span> сом (мин. 350 сом)</p>
+            <p class="text-xs text-slate-500">Баланс: <span class="font-bold text-tealDeep js-balance-fixed">0.00</span> сом (мин. 350 сом)</p>
             <input id="withdraw-amount" type="number" placeholder="Сумманы киргизиңиз" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm bg-slate-50 outline-none focus:border-tealMid">
             <button onclick="submitWithdraw()" class="w-full teal-gradient text-white font-bold text-sm py-3.5 rounded-xl">Чыгарууга өтүнүч берүү</button>
         </div>
     </div>
 
-    <div id="password-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-5 backdrop-blur-[2px]">
-        <div class="bg-white w-full max-w-[340px] rounded-2xl p-5 shadow-2xl space-y-3.5 fade-in">
+    <div id="password-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-5">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-3.5">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slateDark">Сырсөздү өзгөртүү</h3>
+                <h3 class="text-base font-extrabold">Сырсөздү өзгөртүү</h3>
                 <button onclick="closeModal('password-modal')" class="text-slate-400 text-2xl leading-none">&times;</button>
             </div>
             <input id="old-pass" type="password" placeholder="Учурдагы сырсөз" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm bg-slate-50 outline-none focus:border-tealMid">
@@ -586,19 +404,16 @@
         </div>
     </div>
 
-    <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-5 backdrop-blur-[2px]">
-        <div class="bg-white w-full max-w-[340px] rounded-2xl p-5 shadow-2xl text-center space-y-3.5 fade-in">
-            <div class="w-12 h-12 mx-auto rounded-2xl teal-gradient text-white flex items-center justify-center shadow-sm">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            </div>
-            <h3 class="text-base font-extrabold text-slateDark">MoneyHub тиркемеси</h3>
-            <p class="text-xs text-slate-500">Браузердин менюсунан «Башкы экранга кошуу» баскычын басып, тиркеме катары колдонуңуз.</p>
+    <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-5">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl text-center space-y-3.5">
+            <h3 class="text-base font-extrabold">MoneyHub тиркемеси</h3>
+            <p class="text-xs text-slate-500">Браузердин менюсунан «Башкы экранга кошуу» баскычын басыңыз.</p>
             <button onclick="closeModal('download-modal')" class="w-full teal-gradient text-white font-bold text-sm py-3 rounded-xl">Түшүнүктүү</button>
         </div>
     </div>
 
-    <div id="alert-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-6 backdrop-blur-[2px]">
-        <div class="bg-white w-full max-w-[310px] rounded-2xl overflow-hidden shadow-2xl fade-in text-center">
+    <div id="alert-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-6">
+        <div class="bg-white w-full max-w-xs rounded-2xl overflow-hidden shadow-2xl text-center">
             <div class="p-5">
                 <h3 id="alert-title" class="text-sm font-extrabold text-slateDark mb-1"></h3>
                 <p id="alert-message" class="text-xs text-slate-600 leading-relaxed"></p>
@@ -617,20 +432,35 @@
         const TELEGRAM_USER = "MoneyHub_help";
         const TELEGRAM_URL = "https://t.me/" + TELEGRAM_USER;
         const CHECKIN_REWARD = 10;
+        const SESSION_KEY = "moneyhub_session_phone_v2";
+        const USERS_CACHE_KEY = "moneyhub_users_v2";
 
-        const STORAGE_KEY = 'moneyhub_state_v1';
-        let appState = {
-            loggedIn: false,
-            phone: '555123456',
-            balance: 350,
-            orders: [],
-            totalProfit: 0,
-            transactions: [],
-            withdrawals: [],
-            bankCard: null,
-            lastCheckinDate: ''
-        };
-        window.appState = appState;
+        const plans = [
+            { id: 'vip1', name: 'VIP-1', sub: 'Air Purifier Pro', days: 180, rate: '8%', daily: 80, total: 14400, price: 1000, btn: '1000 сом' },
+            { id: 'vip2', name: 'VIP-2', sub: 'Eco Power Station', days: 180, rate: '9%', daily: 270, total: 48600, price: 3000, btn: '3000 сом' },
+            { id: 'vip3', name: 'VIP-3', sub: 'Smart Mesh Hub', days: 180, rate: '10%', daily: 500, total: 90000, price: 5000, btn: '5000 сом' },
+            { id: 'vip4', name: 'VIP-4', sub: 'Solar Panel Array', days: 180, rate: '13%', daily: 1350, total: 243000, price: 10000, btn: '10000 сом' },
+            { id: 'vip5', name: 'VIP-5', sub: 'Home Battery Pack', days: 180, rate: '14%', daily: 4300, total: 774000, price: 30000, btn: '30000 сом' },
+            { id: 'vip6', name: 'VIP-6', sub: 'Smart EV Charger', days: 180, rate: '15%', daily: 7500, total: 1350000, price: 50000, btn: '50000 сом' },
+            { id: 'vip7', name: 'VIP-7', sub: 'Drone Dock Station', days: 180, rate: '15%', daily: 15500, total: 2790000, price: 100000, btn: '100000 сом' },
+        ];
+
+        function emptyUserState(phoneKey = "", passwordHash = "") {
+            return {
+                phone: phoneKey,
+                passwordHash,
+                balance: 350,
+                orders: [],
+                totalProfit: 0,
+                transactions: [],
+                withdrawals: [],
+                bankCard: null,
+                lastCheckinDate: ""
+            };
+        }
+
+        let appState = null;
+        window.appState = null;
 
         function normalizePhoneKey(value) {
             const digits = String(value || "").replace(/\D/g, "");
@@ -643,30 +473,23 @@
             return digits.startsWith("996") ? digits.slice(3) : digits;
         }
 
-        function getTodayKey() {
-            const d = new Date();
-            const pad = n => String(n).padStart(2, '0');
-            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        async function hashPassword(password) {
+            const data = new TextEncoder().encode(String(password));
+            const digest = await crypto.subtle.digest("SHA-256", data);
+            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
         }
 
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    appState = Object.assign(appState, parsed);
-                    window.appState = appState;
-                }
-            } catch (e) {}
+        function getUsersCache() {
+            try { return JSON.parse(localStorage.getItem(USERS_CACHE_KEY) || "{}"); }
+            catch { return {}; }
         }
 
-        function saveState() {
-            window.appState = appState;
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            } catch (e) {}
+        function saveUserToCache(state) {
+            if (!state?.phone) return;
+            const cache = getUsersCache();
+            cache[state.phone] = state;
+            localStorage.setItem(USERS_CACHE_KEY, JSON.stringify(cache));
         }
-        window.saveState = saveState;
 
         function nowFormatted() {
             const d = new Date();
@@ -674,33 +497,29 @@
             return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
         }
 
-        const plans = [
-            { id: 'vip1', name: 'VIP-1', sub: 'Air Purifier Pro', days: 180, rate: '8%', daily: 80, total: 14400, price: 1000, btn: '1000 сом', svg: 'purifier' },
-            { id: 'vip2', name: 'VIP-2', sub: 'Eco Power Station', days: 180, rate: '9%', daily: 270, total: 48600, price: 3000, btn: '3000 сом', svg: 'power' },
-            { id: 'vip3', name: 'VIP-3', sub: 'Smart Mesh Hub', days: 180, rate: '10%', daily: 500, total: 90000, price: 5000, btn: '5000 сом', svg: 'hub' },
-            { id: 'vip4', name: 'VIP-4', sub: 'Solar Panel Array', days: 180, rate: '13%', daily: 1350, total: 243000, price: 10000, btn: '10000 сом', svg: 'solar' },
-            { id: 'vip5', name: 'VIP-5', sub: 'Home Battery Pack', days: 180, rate: '14%', daily: 4300, total: 774000, price: 30000, btn: '30000 сом', svg: 'battery' },
-            { id: 'vip6', name: 'VIP-6', sub: 'Smart EV Charger', days: 180, rate: '15%', daily: 7500, total: 1350000, price: 50000, btn: '50000 сом', svg: 'ev' },
-            { id: 'vip7', name: 'VIP-7', sub: 'Drone Dock Station', days: 180, rate: '15%', daily: 15500, total: 2790000, price: 100000, btn: '100000 сом', svg: 'drone' },
-        ];
-
-        function hasPlanOrder(planId) {
-            return (appState.orders || []).some(o => o.id === planId);
+        function getTodayKey() {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
         }
 
-        function getProductSVG(type) {
-            const svgs = {
-                sensor: `<svg viewBox="0 0 100 80" class="w-full h-full"><ellipse cx="50" cy="66" rx="28" ry="6" fill="#CBD5E1"/><rect x="28" y="24" width="44" height="38" rx="14" fill="#FFFFFF" stroke="#025A73" stroke-width="2"/><circle cx="50" cy="43" r="10" fill="#E6F2F6" stroke="#047B9C" stroke-width="2"/><circle cx="50" cy="43" r="4" fill="#025A73"/><path d="M40 16c5-5 15-5 20 0" stroke="#047B9C" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
-                purifier: `<svg viewBox="0 0 100 80" class="w-full h-full"><ellipse cx="50" cy="70" rx="22" ry="5" fill="#CBD5E1"/><rect x="33" y="14" width="34" height="54" rx="8" fill="#FFFFFF" stroke="#025A73" stroke-width="2"/><line x1="39" y1="26" x2="61" y2="26" stroke="#047B9C" stroke-width="2" stroke-linecap="round"/><line x1="39" y1="33" x2="61" y2="33" stroke="#047B9C" stroke-width="2" stroke-linecap="round"/><line x1="39" y1="40" x2="61" y2="40" stroke="#047B9C" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="56" r="5" fill="#E6F2F6" stroke="#025A73" stroke-width="1.8"/></svg>`,
-                power: `<svg viewBox="0 0 100 80" class="w-full h-full"><ellipse cx="50" cy="68" rx="30" ry="5" fill="#CBD5E1"/><rect x="24" y="24" width="52" height="40" rx="6" fill="#025A73"/><path d="M36 24v-6a4 4 0 014-4h20a4 4 0 014 4v6" stroke="#0F172A" stroke-width="3" fill="none"/><rect x="32" y="32" width="36" height="14" rx="3" fill="#E6F2F6"/><path d="M51 35l-4 5h3l-1 4 4-5h-3l1-4z" fill="#025A73"/><circle cx="38" cy="54" r="3" fill="#38BDF8"/><circle cx="48" cy="54" r="3" fill="#FFFFFF"/></svg>`,
-                hub: `<svg viewBox="0 0 100 80" class="w-full h-full"><ellipse cx="50" cy="66" rx="28" ry="6" fill="#CBD5E1"/><path d="M26 52c0-18 48-18 48 0v8c0 4-48 4-48 0v-8z" fill="#FFFFFF" stroke="#025A73" stroke-width="2"/><circle cx="50" cy="36" r="7" fill="#047B9C"/><path d="M38 22a18 18 0 0124 0" stroke="#025A73" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M43 27a10 10 0 0114 0" stroke="#047B9C" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
-                solar: `<svg viewBox="0 0 100 80" class="w-full h-full"><line x1="50" y1="50" x2="50" y2="68" stroke="#0F172A" stroke-width="4"/><line x1="36" y1="68" x2="64" y2="68" stroke="#025A73" stroke-width="3" stroke-linecap="round"/><polygon points="22,50 32,20 78,20 68,50" fill="#025A73" stroke="#0F172A" stroke-width="1.5"/><line x1="40" y1="20" x2="32" y2="50" stroke="#E6F2F6" stroke-width="1.2"/><line x1="58" y1="20" x2="50" y2="50" stroke="#E6F2F6" stroke-width="1.2"/><line x1="27" y1="35" x2="73" y2="35" stroke="#E6F2F6" stroke-width="1.2"/></svg>`,
-                battery: `<svg viewBox="0 0 100 80" class="w-full h-full"><rect x="28" y="12" width="44" height="58" rx="6" fill="#FFFFFF" stroke="#025A73" stroke-width="2.5"/><rect x="38" y="22" width="24" height="36" rx="3" fill="#E6F2F6"/><rect x="42" y="44" width="16" height="10" rx="1.5" fill="#025A73"/><rect x="42" y="31" width="16" height="10" rx="1.5" fill="#047B9C"/><circle cx="50" cy="64" r="2.5" fill="#047B9C"/></svg>`,
-                ev: `<svg viewBox="0 0 100 80" class="w-full h-full"><rect x="30" y="12" width="32" height="56" rx="6" fill="#025A73"/><rect x="36" y="20" width="20" height="16" rx="3" fill="#E6F2F6"/><path d="M46 23l-3 5h2.5l-1 4 3.5-5H45.5l.5-4z" fill="#025A73"/><path d="M62 34c10 0 12 10 12 20s-6 10-8 10" stroke="#0F172A" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="24" y="66" width="44" height="4" rx="2" fill="#0F172A"/></svg>`,
-                drone: `<svg viewBox="0 0 100 80" class="w-full h-full"><ellipse cx="50" cy="66" rx="32" ry="6" fill="#E6F2F6" stroke="#025A73" stroke-width="2"/><line x1="28" y1="36" x2="72" y2="36" stroke="#0F172A" stroke-width="3"/><rect x="38" y="30" width="24" height="12" rx="5" fill="#025A73"/><circle cx="50" cy="36" r="3" fill="#38BDF8"/><line x1="28" y1="36" x2="28" y2="28" stroke="#025A73" stroke-width="2.5"/><line x1="72" y1="36" x2="72" y2="28" stroke="#025A73" stroke-width="2.5"/><line x1="18" y1="28" x2="38" y2="28" stroke="#047B9C" stroke-width="2.5" stroke-linecap="round"/><line x1="62" y1="28" x2="82" y2="28" stroke="#047B9C" stroke-width="2.5" stroke-linecap="round"/></svg>`
-            };
-            return svgs[type] || svgs.sensor;
+        function setFormError(id, msg) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+            el.textContent = msg;
+            el.classList.remove("hidden");
         }
+
+        function saveState() {
+            if (!appState?.phone) return;
+            window.appState = appState;
+            saveUserToCache(appState);
+            if (window.MH_CLOUD?.syncUserState) {
+                window.MH_CLOUD.syncUserState(appState);
+            }
+        }
+        window.saveState = saveState;
 
         function openTelegram(e) {
             if (e) e.preventDefault();
@@ -709,6 +528,8 @@
         }
 
         function switchAuthTab(tab) {
+            setFormError("login-error", "");
+            setFormError("register-error", "");
             const loginBtn = document.getElementById('tab-btn-login');
             const regBtn = document.getElementById('tab-btn-register');
             const loginForm = document.getElementById('form-login');
@@ -726,85 +547,107 @@
             }
         }
 
-        function handleLogin(e) {
+        async function handleRegister(e) {
             e.preventDefault();
-            const phoneKey = normalizePhoneKey(document.getElementById('login-phone').value);
-            if (!phoneKey) return;
-            appState.loggedIn = true;
-            appState.phone = phoneKey;
-            if (!appState.transactions.length) {
-                appState.transactions = [{
-                    title: 'Катталуу бонусу',
-                    date: nowFormatted(),
-                    amount: 350,
-                    type: 'in',
-                    balanceAfter: appState.balance
-                }];
-            }
-            saveState();
-            enterApp(false);
-            if (window.MH_CLOUD?.bindUserToFirestore) {
-                window.MH_CLOUD.bindUserToFirestore(phoneKey, appState);
-            }
-        }
-
-        function handleRegister(e) {
-            e.preventDefault();
+            setFormError("register-error", "");
             const phoneKey = normalizePhoneKey(document.getElementById('reg-phone').value);
-            if (!phoneKey) return;
-            appState.loggedIn = true;
-            appState.phone = phoneKey;
-            appState.balance = 350;
-            appState.orders = [];
-            appState.totalProfit = 0;
-            appState.withdrawals = [];
-            appState.lastCheckinDate = '';
-            appState.transactions = [{
+            const pass = document.getElementById('reg-password').value;
+            if (!phoneKey || pass.length < 6) return;
+
+            const cache = getUsersCache();
+            let remoteUser = null;
+            if (window.MH_CLOUD?.fetchUserDoc) {
+                remoteUser = await window.MH_CLOUD.fetchUserDoc(phoneKey);
+            }
+            if (cache[phoneKey]?.passwordHash || remoteUser?.passwordHash) {
+                setFormError("register-error", "Бул номер менен аккаунт бар. «Кирүү» бөлүмүн колдонуңуз.");
+                return;
+            }
+
+            const pwHash = await hashPassword(pass);
+            const fresh = emptyUserState(phoneKey, pwHash);
+            fresh.transactions = [{
                 title: 'Катталуу бонусу',
                 date: nowFormatted(),
                 amount: 350,
                 type: 'in',
                 balanceAfter: 350
             }];
+
+            appState = fresh;
+            window.appState = fresh;
+            localStorage.setItem(SESSION_KEY, phoneKey);
             saveState();
-            enterApp(true);
+
             if (window.MH_CLOUD?.bindUserToFirestore) {
-                window.MH_CLOUD.bindUserToFirestore(phoneKey, appState);
+                await window.MH_CLOUD.bindUserToFirestore(phoneKey, fresh);
             }
+            enterApp();
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            setFormError("login-error", "");
+            const phoneKey = normalizePhoneKey(document.getElementById('login-phone').value);
+            const pass = document.getElementById('login-password').value;
+            if (!phoneKey) return;
+
+            const cache = getUsersCache();
+            let record = cache[phoneKey] || null;
+            if (window.MH_CLOUD?.fetchUserDoc) {
+                const remote = await window.MH_CLOUD.fetchUserDoc(phoneKey);
+                if (remote) record = Object.assign({}, record, remote);
+            }
+
+            if (!record || !record.passwordHash) {
+                setFormError("login-error", "Аккаунт табылган жок же сырсөз орнотулган эмес. Алгач катталыңыз.");
+                return;
+            }
+
+            const inputHash = await hashPassword(pass);
+            if (inputHash !== record.passwordHash) {
+                setFormError("login-error", "Телефон номери же сырсөз туура эмес.");
+                return;
+            }
+
+            appState = Object.assign(emptyUserState(phoneKey, record.passwordHash), record);
+            window.appState = appState;
+            localStorage.setItem(SESSION_KEY, phoneKey);
+            saveUserToCache(appState);
+
+            if (window.MH_CLOUD?.bindUserToFirestore) {
+                await window.MH_CLOUD.bindUserToFirestore(phoneKey, appState);
+            }
+            enterApp();
         }
 
         function handleLogout() {
-            appState.loggedIn = false;
-            saveState();
+            if (window.MH_CLOUD?.unbindFirestore) {
+                window.MH_CLOUD.unbindFirestore();
+            }
+            appState = null;
+            window.appState = null;
+            localStorage.removeItem(SESSION_KEY);
+            document.getElementById('login-password').value = '';
+            document.getElementById('bank-name').value = '';
+            document.getElementById('bank-account').value = '';
             document.getElementById('main-app').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
+            switchAuthTab('login');
         }
 
-        function enterApp(showWelcome) {
+        function enterApp() {
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('main-app').classList.remove('hidden');
             switchTab('home');
             syncUI();
-            if (showWelcome) openModal('welcome-modal');
-        }
-
-        function updateCheckinUI() {
-            const today = getTodayKey();
-            const claimed = appState.lastCheckinDate === today;
-            const label = document.getElementById('checkin-label');
-            const icon = document.getElementById('checkin-icon');
-            if (label) label.textContent = claimed ? 'Алынды' : 'Кирүү';
-            if (icon) {
-                icon.className = claimed
-                    ? 'w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center transition'
-                    : 'w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center group-active:scale-95 transition';
-            }
         }
 
         function claimDailyCheckin() {
+            if (!appState) return;
             const today = getTodayKey();
             if (appState.lastCheckinDate === today) {
-                showAlert('Кирүү', 'Бүгүнкү 10.00 сом бонус алынган. Кийинкиси 00:00дөн кийин жеткиликтүү болот.');
+                showAlert('Кирүү', 'Бүгүнкү 10.00 сом бонус алынган.');
                 return;
             }
             appState.lastCheckinDate = today;
@@ -819,17 +662,21 @@
             });
             saveState();
             syncUI();
-            showAlert('Ийгиликтүү!', `Күнүмдүк кирүү үчүн +${CHECKIN_REWARD.toFixed(2)} сом чегерилди.`);
+            showAlert('Ийгиликтүү!', '+10.00 сом чегерилди.');
         }
 
         function syncUI() {
-            appState = window.appState || appState;
+            if (!appState) return;
             document.querySelectorAll('.js-balance').forEach(el => el.textContent = appState.balance);
-            document.querySelectorAll('.js-balance-fixed').forEach(el => el.textContent = Number(appState.balance).toFixed(2));
+            document.querySelectorAll('.js-balance-fixed').forEach(el => el.textContent = Number(appState.balance || 0).toFixed(2));
             document.querySelectorAll('.js-orders-count').forEach(el => el.textContent = (appState.orders || []).length);
             document.querySelectorAll('.js-total-profit').forEach(el => el.textContent = Number(appState.totalProfit || 0).toFixed(2));
-            document.getElementById('account-phone-display').textContent = '+996 ' + formatShortPhone(appState.phone);
-            updateCheckinUI();
+            const shortPhone = '+996 ' + formatShortPhone(appState.phone);
+            document.getElementById('account-phone-display').textContent = shortPhone;
+            document.getElementById('header-phone').textContent = shortPhone;
+
+            const claimed = appState.lastCheckinDate === getTodayKey();
+            document.getElementById('checkin-label').textContent = claimed ? 'Алынды' : 'Кирүү';
             renderPlans();
             renderActiveOrders();
             renderTransactions();
@@ -840,44 +687,32 @@
 
         function renderPlans() {
             const grid = document.getElementById('plans-grid');
-            grid.innerHTML = plans.map(p => {
-                const alreadyClaimed = p.oneTime && hasPlanOrder(p.id);
-                const btnClass = alreadyClaimed
-                    ? 'w-full bg-slate-200 text-slate-500 text-xs font-extrabold py-2.5 rounded-xl cursor-not-allowed'
-                    : 'w-full teal-gradient text-white text-xs font-extrabold py-2.5 rounded-xl shadow-sm active:scale-95 transition';
-                const btnLabel = alreadyClaimed ? 'Алынды' : p.btn;
-                return `
-                    <div class="bg-white rounded-2xl p-3 shadow-sm border border-cardBorder flex flex-col justify-between">
-                        <div>
-                            <div class="h-24 bg-slate-50 rounded-xl border border-slate-100 p-2 mb-2.5 flex items-center justify-center">
-                                ${getProductSVG(p.svg)}
-                            </div>
-                            <h4 class="text-sm font-extrabold text-slateDark leading-tight">${p.name}</h4>
-                            <p class="text-[10px] font-medium text-slate-400 mb-2">${p.sub}</p>
-                            <div class="space-y-1 text-[11px] mb-3">
-                                <div class="flex justify-between"><span class="text-slate-400">Мөөнөт</span><span class="font-bold text-slateDark">${p.days} Күн</span></div>
-                                <div class="flex justify-between"><span class="text-slate-400">Кайтарым</span><span class="font-bold text-tealDeep">${p.rate}</span></div>
-                                <div class="flex justify-between"><span class="text-slate-400">Күнүмдүк</span><span class="font-bold text-slateDark">${p.daily} сом</span></div>
-                                <div class="flex justify-between"><span class="text-slate-400">Жалпы</span><span class="font-bold text-tealDeep">${p.total} сом</span></div>
-                            </div>
+            grid.innerHTML = plans.map(p => `
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-cardBorder flex flex-col justify-between">
+                    <div>
+                        <div class="h-20 bg-tealSoft rounded-xl mb-3 flex items-center justify-center text-tealDeep font-extrabold text-sm">${p.name}</div>
+                        <h4 class="text-sm font-extrabold text-slateDark">${p.name}</h4>
+                        <p class="text-[11px] text-slate-400 mb-2.5">${p.sub}</p>
+                        <div class="space-y-1 text-xs mb-3.5">
+                            <div class="flex justify-between"><span class="text-slate-400">Мөөнөт</span><span class="font-bold">${p.days} күн</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Кайтарым</span><span class="font-bold text-tealDeep">${p.rate}</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Күнүмдүк</span><span class="font-bold">${p.daily} сом</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Жалпы</span><span class="font-bold text-tealDeep">${p.total} сом</span></div>
                         </div>
-                        <button onclick="buyPlan('${p.id}')" ${alreadyClaimed ? 'disabled' : ''} class="${btnClass}">
-                            ${btnLabel}
-                        </button>
                     </div>
-                `;
-            }).join('');
+                    <button onclick="buyPlan('${p.id}')" class="w-full teal-gradient text-white text-xs font-extrabold py-2.5 rounded-xl shadow-sm active:scale-95 transition">
+                        ${p.btn}
+                    </button>
+                </div>
+            `).join('');
         }
 
         function buyPlan(planId) {
+            if (!appState) return;
             const plan = plans.find(p => p.id === planId);
             if (!plan) return;
-            if (plan.oneTime && hasPlanOrder(plan.id)) {
-                showAlert('Чектөө', `${plan.name} планын 1 жолу гана алууга болот.`);
-                return;
-            }
             if (appState.balance < plan.price) {
-                showAlert('Баланс жетишсиз', `Балансыңыз ${Number(appState.balance).toFixed(2)} сом. ${plan.name} (${plan.price} сом) планын сатып алуу үчүн Telegram (@${TELEGRAM_USER}) аркылуу толуктаңыз.`);
+                showAlert('Баланс жетишсиз', `${plan.name} (${plan.price} сом) планын алуу үчүн балансты толуктаңыз.`);
                 return;
             }
             appState.balance -= plan.price;
@@ -889,39 +724,30 @@
                 total: plan.total,
                 date: nowFormatted()
             });
-            if (plan.price > 0) {
-                appState.transactions.unshift({
-                    title: `${plan.name} сатып алуу`,
-                    date: nowFormatted(),
-                    amount: -plan.price,
-                    type: 'out',
-                    balanceAfter: appState.balance
-                });
-            }
+            appState.transactions.unshift({
+                title: `${plan.name} сатып алуу`,
+                date: nowFormatted(),
+                amount: -plan.price,
+                type: 'out',
+                balanceAfter: appState.balance
+            });
             saveState();
             syncUI();
-            showAlert('Ийгиликтүү!', `${plan.name} планы ийгиликтүү сатып алынды.`);
+            showAlert('Ийгиликтүү!', `${plan.name} планы сатып алынды.`);
         }
 
         function renderActiveOrders() {
             const container = document.getElementById('active-plans-list');
-            if (!appState.orders.length) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-2xl p-7 text-center border border-cardBorder shadow-sm">
-                        <p class="text-sm font-bold text-slate-500">Азырынча активдүү пландар жок</p>
-                        <button onclick="switchTab('home')" class="mt-4 teal-gradient text-white text-xs font-bold px-5 py-2.5 rounded-full">Пландарды көрүү</button>
-                    </div>`;
+            if (!appState?.orders?.length) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-7 text-center border border-cardBorder text-sm font-bold text-slate-400">Активдүү пландар жок</div>`;
                 return;
             }
             container.innerHTML = appState.orders.map(o => `
                 <div class="bg-white rounded-2xl p-4 border border-cardBorder shadow-sm flex items-center justify-between">
                     <div>
-                        <div class="flex items-center gap-2">
-                            <h4 class="text-sm font-extrabold text-slateDark">${o.name}</h4>
-                            <span class="text-[10px] font-bold bg-tealSoft text-tealDeep px-2 py-0.5 rounded-full">Иштеп жатат</span>
-                        </div>
+                        <h4 class="text-sm font-extrabold text-slateDark">${o.name} <span class="text-[10px] bg-tealSoft text-tealDeep px-2 py-0.5 rounded-full ml-1">Иштеп жатат</span></h4>
                         <p class="text-[11px] text-slate-400 mt-0.5">${o.date}</p>
-                        <p class="text-xs font-semibold text-slate-600 mt-1">Күнүмдүк: <span class="text-tealDeep font-bold">${o.daily} сом</span></p>
+                        <p class="text-xs text-slate-600 mt-1">Күнүмдүк: <span class="font-bold text-tealDeep">${o.daily} сом</span></p>
                     </div>
                     <div class="text-right">
                         <p class="text-[10px] text-slate-400">Жалпы</p>
@@ -933,44 +759,39 @@
 
         function renderTransactions() {
             const el = document.getElementById('transactions-list');
-            if (!appState.transactions.length) {
-                el.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-cardBorder text-sm font-bold text-slate-400">Башка маалымат жок</div>`;
+            if (!appState?.transactions?.length) {
+                el.innerHTML = `<div class="bg-white rounded-2xl p-7 text-center border border-cardBorder text-sm font-bold text-slate-400">Маалымат жок</div>`;
                 return;
             }
-            el.innerHTML = appState.transactions.map(t => {
-                const isPos = t.amount >= 0;
-                const sign = isPos ? '+' : '';
-                const color = isPos ? 'text-emerald-600' : 'text-red-500';
-                return `
-                    <div class="bg-white rounded-2xl p-4 border border-cardBorder shadow-sm flex items-center justify-between">
-                        <div>
-                            <p class="text-sm font-extrabold text-slateDark">${t.title}</p>
-                            <p class="text-[11px] text-slate-400 mt-0.5">${t.date}</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-sm font-extrabold ${color}">${sign}${Number(t.amount).toFixed(2)} сом</p>
-                            <p class="text-[10px] text-slate-400 mt-0.5">Калдык: ${Number(t.balanceAfter).toFixed(2)} сом</p>
-                        </div>
+            el.innerHTML = appState.transactions.map(t => `
+                <div class="bg-white rounded-2xl p-4 border border-cardBorder flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-extrabold">${t.title}</p>
+                        <p class="text-[11px] text-slate-400">${t.date}</p>
                     </div>
-                `;
-            }).join('');
+                    <div class="text-right">
+                        <p class="text-sm font-extrabold ${t.amount >= 0 ? 'text-emerald-600' : 'text-red-500'}">${t.amount >= 0 ? '+' : ''}${Number(t.amount).toFixed(2)} сом</p>
+                        <p class="text-[10px] text-slate-400">Калдык: ${Number(t.balanceAfter).toFixed(2)} сом</p>
+                    </div>
+                </div>
+            `).join('');
         }
 
         function renderWithdrawHistory() {
             const el = document.getElementById('withdraw-history-list');
-            if (!appState.withdrawals.length) {
-                el.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-cardBorder text-sm font-bold text-slate-400">Башка маалымат жок</div>`;
+            if (!appState?.withdrawals?.length) {
+                el.innerHTML = `<div class="bg-white rounded-2xl p-7 text-center border border-cardBorder text-sm font-bold text-slate-400">Маалымат жок</div>`;
                 return;
             }
             el.innerHTML = appState.withdrawals.map(w => `
-                <div class="bg-white rounded-2xl p-4 border border-cardBorder shadow-sm flex items-center justify-between">
+                <div class="bg-white rounded-2xl p-4 border border-cardBorder flex items-center justify-between">
                     <div>
-                        <p class="text-sm font-extrabold text-slateDark">Каражатты чыгаруу</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">${w.date}</p>
+                        <p class="text-sm font-extrabold">Каражатты чыгаруу</p>
+                        <p class="text-[11px] text-slate-400">${w.date}</p>
                     </div>
                     <div class="text-right">
                         <p class="text-sm font-extrabold text-red-500">-${Number(w.amount).toFixed(2)} сом</p>
-                        <span class="inline-block text-[10px] font-bold bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full mt-0.5">${w.status}</span>
+                        <span class="text-[10px] font-bold bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full">${w.status}</span>
                     </div>
                 </div>
             `).join('');
@@ -979,7 +800,7 @@
         function renderSavedBank() {
             const box = document.getElementById('saved-bank-info');
             const text = document.getElementById('saved-bank-text');
-            if (appState.bankCard) {
+            if (appState?.bankCard) {
                 box.classList.remove('hidden');
                 text.textContent = `${appState.bankCard.name} • ${appState.bankCard.bank} • ${appState.bankCard.account}`;
                 document.getElementById('bank-name').value = appState.bankCard.name;
@@ -992,11 +813,12 @@
 
         function saveBankCard(e) {
             e.preventDefault();
-            const name = document.getElementById('bank-name').value.trim();
-            const bank = document.getElementById('bank-code').value;
-            const account = document.getElementById('bank-account').value.trim();
-            if (!name || !account) return;
-            appState.bankCard = { name, bank, account };
+            if (!appState) return;
+            appState.bankCard = {
+                name: document.getElementById('bank-name').value.trim(),
+                bank: document.getElementById('bank-code').value,
+                account: document.getElementById('bank-account').value.trim()
+            };
             saveState();
             renderSavedBank();
             showToast('Банк картасы сакталды!');
@@ -1004,17 +826,13 @@
 
         function switchTab(tab) {
             document.querySelectorAll('#app-content > section').forEach(s => s.classList.add('hidden'));
-            const target = document.getElementById('view-' + tab) || document.getElementById('view-home');
-            target.classList.remove('hidden');
-            document.getElementById('bottom-nav').classList.remove('hidden');
+            (document.getElementById('view-' + tab) || document.getElementById('view-home')).classList.remove('hidden');
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                if (btn.dataset.tab === tab) {
-                    btn.classList.remove('text-slate-400');
-                    btn.classList.add('text-tealDeep');
-                } else {
-                    btn.classList.remove('text-tealDeep');
-                    btn.classList.add('text-slate-400');
-                }
+                const active = btn.dataset.tab === tab;
+                btn.classList.toggle('text-tealDeep', active);
+                btn.classList.toggle('bg-tealSoft', active && btn.closest('header'));
+                btn.classList.toggle('text-slate-400', !active && btn.closest('nav'));
+                btn.classList.toggle('text-slate-500', !active && btn.closest('header'));
             });
             document.getElementById('app-content').scrollTop = 0;
         }
@@ -1022,37 +840,26 @@
         function openSubpage(name) {
             document.querySelectorAll('#app-content > section').forEach(s => s.classList.add('hidden'));
             document.getElementById('subpage-' + name).classList.remove('hidden');
-            document.getElementById('bottom-nav').classList.add('hidden');
             syncUI();
         }
 
-        function closeSubpage() {
-            switchTab('account');
-        }
-
-        function openWithdrawModal() {
-            openModal('withdraw-modal');
-        }
+        function closeSubpage() { switchTab('account'); }
+        function openWithdrawModal() { openModal('withdraw-modal'); }
 
         function submitWithdraw() {
+            if (!appState) return;
             const val = Number(document.getElementById('withdraw-amount').value);
             if (!val || val < 350) { showToast('Минималдуу сумма: 350 сом'); return; }
             if (val > appState.balance) { showToast('Баланс жетишсиз'); return; }
             appState.balance -= val;
             const date = nowFormatted();
             appState.withdrawals.unshift({ amount: val, date, status: 'Күтүүдө' });
-            appState.transactions.unshift({
-                title: 'Каражатты чыгаруу',
-                date,
-                amount: -val,
-                type: 'out',
-                balanceAfter: appState.balance
-            });
+            appState.transactions.unshift({ title: 'Каражатты чыгаруу', date, amount: -val, type: 'out', balanceAfter: appState.balance });
             saveState();
             syncUI();
             document.getElementById('withdraw-amount').value = '';
             closeModal('withdraw-modal');
-            showAlert('Өтүнүч кабыл алынды', `${val.toFixed(2)} сом чыгаруу боюнча өтүнүчүңүз иштетилүүдө.`);
+            showAlert('Өтүнүч кабыл алынды', `${val.toFixed(2)} сом чыгарууга берилди.`);
         }
 
         function claimTreasure() {
@@ -1061,32 +868,26 @@
             showAlert('Текшерүү', 'Белек коду жараксыз же мөөнөтү бүткөн.');
         }
 
-        function changePassword() {
-            const np = document.getElementById('new-pass').value;
-            if (np.length < 6) { showToast('Кеминде 6 белги киргизиңиз'); return; }
+        async function changePassword() {
+            if (!appState) return;
+            const oldP = document.getElementById('old-pass').value;
+            const newP = document.getElementById('new-pass').value;
+            if (newP.length < 6) { showToast('Кеминде 6 белги киргизиңиз'); return; }
+            if (appState.passwordHash && (await hashPassword(oldP)) !== appState.passwordHash) {
+                showToast('Учурдагы сырсөз туура эмес');
+                return;
+            }
+            appState.passwordHash = await hashPassword(newP);
+            saveState();
             document.getElementById('old-pass').value = '';
             document.getElementById('new-pass').value = '';
             closeModal('password-modal');
-            showToast('Сырсөз ийгиликтүү өзгөртүлдү!');
+            showToast('Сырсөз өзгөртүлдү!');
         }
 
-        function openModal(id) {
-            const m = document.getElementById(id);
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-
-        function closeModal(id) {
-            const m = document.getElementById(id);
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
-
-        function showAlert(title, message) {
-            document.getElementById('alert-title').textContent = title;
-            document.getElementById('alert-message').textContent = message;
-            openModal('alert-modal');
-        }
+        function openModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
+        function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function showAlert(t, msg) { document.getElementById('alert-title').textContent = t; document.getElementById('alert-message').textContent = msg; openModal('alert-modal'); }
 
         let toastTimer;
         function showToast(msg) {
@@ -1097,27 +898,20 @@
             toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
         }
 
-        window.onload = function() {
-            loadState();
-            if (appState.loggedIn) {
-                enterApp(false);
-                if (window.MH_CLOUD?.bindUserToFirestore) {
-                    window.MH_CLOUD.bindUserToFirestore(appState.phone, appState);
-                }
+        window.addEventListener("DOMContentLoaded", () => {
+            const sessionPhone = normalizePhoneKey(localStorage.getItem(SESSION_KEY));
+            const cached = getUsersCache()[sessionPhone];
+            if (sessionPhone && cached?.passwordHash) {
+                appState = Object.assign(emptyUserState(sessionPhone, cached.passwordHash), cached);
+                window.appState = appState;
+                enterApp();
             }
-        };
+        });
     </script>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-        import {
-            getFirestore,
-            doc,
-            getDoc,
-            setDoc,
-            onSnapshot,
-            serverTimestamp
-        } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
@@ -1131,88 +925,98 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
+        let unsubscribeUser = null;
+        let activeBoundPhone = null;
 
-        const SUPPORT_HANDLE = "MoneyHub_help";
         const normalizePhone = (value) => {
             const digits = String(value || "").replace(/\D/g, "");
             if (!digits) return "";
             return digits.startsWith("996") ? digits : "996" + digits;
         };
-        let unsubscribeUser = null;
 
-        document.querySelectorAll('a[href*="t.me/"]').forEach((link) => {
-            link.href = `https://t.me/${SUPPORT_HANDLE}`;
-        });
+        function unbindFirestore() {
+            activeBoundPhone = null;
+            if (unsubscribeUser) {
+                unsubscribeUser();
+                unsubscribeUser = null;
+            }
+        }
+
+        async function fetchUserDoc(rawPhone) {
+            const phoneKey = normalizePhone(rawPhone);
+            if (!phoneKey) return null;
+            const snap = await getDoc(doc(db, "users", phoneKey));
+            return snap.exists() ? snap.data() : null;
+        }
+
+        function syncUserState(state) {
+            const phoneKey = normalizePhone(state?.phone);
+            if (!phoneKey || phoneKey !== activeBoundPhone) return;
+            setDoc(doc(db, "users", phoneKey), {
+                phone: phoneKey,
+                passwordHash: state.passwordHash || "",
+                balance: Number(state.balance ?? 0),
+                totalProfit: Number(state.totalProfit ?? 0),
+                orders: Array.isArray(state.orders) ? state.orders : [],
+                transactions: Array.isArray(state.transactions) ? state.transactions : [],
+                withdrawals: Array.isArray(state.withdrawals) ? state.withdrawals : [],
+                bankCard: state.bankCard || null,
+                lastCheckinDate: String(state.lastCheckinDate || ""),
+                updatedAt: serverTimestamp()
+            }, { merge: true }).catch(err => console.error("Firestore sync error:", err));
+        }
 
         async function bindUserToFirestore(rawPhone, initialState = {}) {
             const phoneKey = normalizePhone(rawPhone);
             if (!phoneKey) return;
+            unbindFirestore();
+            activeBoundPhone = phoneKey;
 
             const userRef = doc(db, "users", phoneKey);
             const snap = await getDoc(userRef);
-
             if (!snap.exists()) {
-                const seed = {
+                await setDoc(userRef, {
                     phone: phoneKey,
+                    passwordHash: initialState.passwordHash || "",
                     balance: Number(initialState.balance ?? 350),
                     totalProfit: Number(initialState.totalProfit ?? 0),
                     orders: Array.isArray(initialState.orders) ? initialState.orders : [],
                     transactions: Array.isArray(initialState.transactions) ? initialState.transactions : [],
                     withdrawals: Array.isArray(initialState.withdrawals) ? initialState.withdrawals : [],
+                    bankCard: initialState.bankCard || null,
                     lastCheckinDate: String(initialState.lastCheckinDate || ""),
                     updatedAt: serverTimestamp()
-                };
-                await setDoc(userRef, seed);
+                });
             }
 
-            if (unsubscribeUser) unsubscribeUser();
-
             unsubscribeUser = onSnapshot(userRef, (docSnap) => {
-                if (!docSnap.exists() || !window.appState) return;
+                if (!docSnap.exists() || activeBoundPhone !== phoneKey || !window.appState) return;
+                if (normalizePhone(window.appState.phone) !== phoneKey) return;
                 const remote = docSnap.data();
-
-                window.appState.phone = phoneKey;
-                window.appState.balance = Number(remote.balance ?? window.appState.balance ?? 0);
-                window.appState.totalProfit = Number(remote.totalProfit ?? window.appState.totalProfit ?? 0);
-                window.appState.orders = Array.isArray(remote.orders) ? remote.orders : window.appState.orders;
-                window.appState.transactions = Array.isArray(remote.transactions) ? remote.transactions : window.appState.transactions;
-                window.appState.withdrawals = Array.isArray(remote.withdrawals) ? remote.withdrawals : window.appState.withdrawals;
-                window.appState.lastCheckinDate = remote.lastCheckinDate || window.appState.lastCheckinDate || "";
-
-                localStorage.setItem("moneyhub_state_v1", JSON.stringify(window.appState));
+                if (remote.passwordHash && window.appState.passwordHash && remote.passwordHash !== window.appState.passwordHash) {
+                    return;
+                }
+                Object.assign(window.appState, {
+                    balance: Number(remote.balance ?? window.appState.balance ?? 0),
+                    totalProfit: Number(remote.totalProfit ?? window.appState.totalProfit ?? 0),
+                    orders: Array.isArray(remote.orders) ? remote.orders : [],
+                    transactions: Array.isArray(remote.transactions) ? remote.transactions : [],
+                    withdrawals: Array.isArray(remote.withdrawals) ? remote.withdrawals : [],
+                    bankCard: remote.bankCard ?? null,
+                    lastCheckinDate: remote.lastCheckinDate || ""
+                });
+                const cache = JSON.parse(localStorage.getItem("moneyhub_users_v2") || "{}");
+                cache[phoneKey] = window.appState;
+                localStorage.setItem("moneyhub_users_v2", JSON.stringify(cache));
                 if (typeof window.syncUI === "function") window.syncUI();
             });
         }
 
-        const originalSaveState = window.saveState;
-        window.saveState = function wrappedSaveState(...args) {
-            if (typeof originalSaveState === "function") {
-                originalSaveState.apply(this, args);
-            }
-            const state = window.appState;
-            const phoneKey = normalizePhone(state?.phone);
-            if (!phoneKey) return;
+        window.MH_CLOUD = { fetchUserDoc, syncUserState, bindUserToFirestore, unbindFirestore };
 
-            setDoc(
-                doc(db, "users", phoneKey),
-                {
-                    phone: phoneKey,
-                    balance: Number(state.balance ?? 0),
-                    totalProfit: Number(state.totalProfit ?? 0),
-                    orders: Array.isArray(state.orders) ? state.orders : [],
-                    transactions: Array.isArray(state.transactions) ? state.transactions : [],
-                    withdrawals: Array.isArray(state.withdrawals) ? state.withdrawals : [],
-                    lastCheckinDate: String(state.lastCheckinDate || ""),
-                    updatedAt: serverTimestamp()
-                },
-                { merge: true }
-            ).catch((err) => console.error("Firestore sync error:", err));
-        };
-
-        window.MH_CLOUD = { db, doc, getDoc, setDoc, onSnapshot, serverTimestamp, bindUserToFirestore };
-
-        if (window.appState?.loggedIn && normalizePhone(window.appState?.phone)) {
-            bindUserToFirestore(window.appState.phone, window.appState);
+        const sessionPhone = normalizePhone(localStorage.getItem("moneyhub_session_phone_v2"));
+        if (sessionPhone && window.appState?.phone === sessionPhone) {
+            bindUserToFirestore(sessionPhone, window.appState);
         }
     </script>
 </body>
