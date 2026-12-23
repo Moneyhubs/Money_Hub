@@ -1167,5 +1167,107 @@
             }
         };
     </script>
+    <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    setDoc,
+    onSnapshot,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
+    authDomain: "money-hub-d450c.firebaseapp.com",
+    projectId: "money-hub-d450c",
+    storageBucket: "money-hub-d450c.firebasestorage.app",
+    messagingSenderId: "421565229276",
+    appId: "1:421565229276:web:3a5150df8cbe1aee3d6c19",
+    measurementId: "G-L07Y309V7X"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const SUPPORT_HANDLE = "MoneyHub_help";
+  const normalizePhone = (value) => String(value || "").replace(/\D/g, "");
+  let unsubscribeUser = null;
+
+  document.querySelectorAll('a[href*="t.me/"]').forEach((link) => {
+    link.href = `https://t.me/${SUPPORT_HANDLE}`;
+  });
+
+  async function bindUserToFirestore(rawPhone, initialState = {}) {
+    const phoneKey = normalizePhone(rawPhone);
+    if (!phoneKey) return;
+
+    const userRef = doc(db, "users", phoneKey);
+    const snap = await getDoc(userRef);
+
+    if (!snap.exists()) {
+      const seed = {
+        phone: phoneKey,
+        balance: Number(initialState.balance ?? 350),
+        totalProfit: Number(initialState.totalProfit ?? 0),
+        orders: Array.isArray(initialState.orders) ? initialState.orders : [],
+        transactions: Array.isArray(initialState.transactions) ? initialState.transactions : [],
+        withdrawals: Array.isArray(initialState.withdrawals) ? initialState.withdrawals : [],
+        updatedAt: serverTimestamp()
+      };
+      await setDoc(userRef, seed);
+    }
+
+    if (unsubscribeUser) unsubscribeUser();
+
+    unsubscribeUser = onSnapshot(userRef, (docSnap) => {
+      if (!docSnap.exists() || !window.appState) return;
+      const remote = docSnap.data();
+
+      window.appState.phone = phoneKey;
+      window.appState.balance = Number(remote.balance ?? window.appState.balance ?? 0);
+      window.appState.totalProfit = Number(remote.totalProfit ?? window.appState.totalProfit ?? 0);
+      window.appState.orders = Array.isArray(remote.orders) ? remote.orders : window.appState.orders;
+      window.appState.transactions = Array.isArray(remote.transactions) ? remote.transactions : window.appState.transactions;
+      window.appState.withdrawals = Array.isArray(remote.withdrawals) ? remote.withdrawals : window.appState.withdrawals;
+
+      localStorage.setItem("moneyhub_state_v1", JSON.stringify(window.appState));
+      if (typeof window.syncUI === "function") window.syncUI();
+    });
+  }
+
+  const originalSaveState = window.saveState;
+  window.saveState = function wrappedSaveState(...args) {
+    if (typeof originalSaveState === "function") {
+      originalSaveState.apply(this, args);
+    }
+    const state = window.appState;
+    const phoneKey = normalizePhone(state?.phone);
+    if (!phoneKey) return;
+
+    setDoc(
+      doc(db, "users", phoneKey),
+      {
+        phone: phoneKey,
+        balance: Number(state.balance ?? 0),
+        totalProfit: Number(state.totalProfit ?? 0),
+        orders: Array.isArray(state.orders) ? state.orders : [],
+        transactions: Array.isArray(state.transactions) ? state.transactions : [],
+        withdrawals: Array.isArray(state.withdrawals) ? state.withdrawals : [],
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    ).catch((err) => console.error("Firestore sync error:", err));
+  };
+
+  window.MH_CLOUD = { db, doc, getDoc, setDoc, onSnapshot, serverTimestamp, bindUserToFirestore };
+
+  const currentPhone = normalizePhone(window.appState?.phone);
+  if (currentPhone) {
+    bindUserToFirestore(currentPhone, window.appState);
+  }
+</script>
+
 </body>
 </html>
