@@ -463,13 +463,14 @@
         window.appState = null;
 
         function normalizePhoneKey(value) {
-            const digits = String(value || "").replace(/\D/g, "");
+            let digits = String(value || "").replace(/\D/g, "");
             if (!digits) return "";
+            if (digits.startsWith("0")) digits = digits.slice(1);
             return digits.startsWith("996") ? digits : "996" + digits;
         }
 
         function formatShortPhone(value) {
-            const digits = String(value || "").replace(/\D/g, "");
+            const digits = normalizePhoneKey(value);
             return digits.startsWith("996") ? digits.slice(3) : digits;
         }
 
@@ -520,6 +521,20 @@
             }
         }
         window.saveState = saveState;
+
+        function bindCloudWhenReady(state = appState) {
+            if (!state?.phone) return;
+            const runBind = () => {
+                if (window.MH_CLOUD?.bindUserToFirestore && appState?.phone) {
+                    window.MH_CLOUD.bindUserToFirestore(appState.phone, appState);
+                }
+            };
+            if (window.MH_CLOUD?.bindUserToFirestore) {
+                runBind();
+            } else {
+                window.addEventListener("mh-cloud-ready", runBind, { once: true });
+            }
+        }
 
         function openTelegram(e) {
             if (e) e.preventDefault();
@@ -577,7 +592,7 @@
             appState = fresh;
             window.appState = fresh;
             localStorage.setItem(SESSION_KEY, phoneKey);
-            saveState();
+            saveUserToCache(appState);
 
             if (window.MH_CLOUD?.bindUserToFirestore) {
                 await window.MH_CLOUD.bindUserToFirestore(phoneKey, fresh);
@@ -610,7 +625,7 @@
                 return;
             }
 
-            appState = Object.assign(emptyUserState(phoneKey, record.passwordHash), record);
+            appState = Object.assign(emptyUserState(phoneKey, record.passwordHash), record, { phone: phoneKey });
             window.appState = appState;
             localStorage.setItem(SESSION_KEY, phoneKey);
             saveUserToCache(appState);
@@ -641,6 +656,7 @@
             document.getElementById('main-app').classList.remove('hidden');
             switchTab('home');
             syncUI();
+            bindCloudWhenReady(appState);
         }
 
         function claimDailyCheckin() {
@@ -902,7 +918,7 @@
             const sessionPhone = normalizePhoneKey(localStorage.getItem(SESSION_KEY));
             const cached = getUsersCache()[sessionPhone];
             if (sessionPhone && cached?.passwordHash) {
-                appState = Object.assign(emptyUserState(sessionPhone, cached.passwordHash), cached);
+                appState = Object.assign(emptyUserState(sessionPhone, cached.passwordHash), cached, { phone: sessionPhone });
                 window.appState = appState;
                 enterApp();
             }
@@ -911,7 +927,15 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-        import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            onSnapshot,
+            runTransaction,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
@@ -929,8 +953,9 @@
         let activeBoundPhone = null;
 
         const normalizePhone = (value) => {
-            const digits = String(value || "").replace(/\D/g, "");
+            let digits = String(value || "").replace(/\D/g, "");
             if (!digits) return "";
+            if (digits.startsWith("0")) digits = digits.slice(1);
             return digits.startsWith("996") ? digits : "996" + digits;
         };
 
@@ -952,18 +977,28 @@
         function syncUserState(state) {
             const phoneKey = normalizePhone(state?.phone);
             if (!phoneKey || phoneKey !== activeBoundPhone) return;
-            setDoc(doc(db, "users", phoneKey), {
-                phone: phoneKey,
-                passwordHash: state.passwordHash || "",
-                balance: Number(state.balance ?? 0),
-                totalProfit: Number(state.totalProfit ?? 0),
-                orders: Array.isArray(state.orders) ? state.orders : [],
-                transactions: Array.isArray(state.transactions) ? state.transactions : [],
-                withdrawals: Array.isArray(state.withdrawals) ? state.withdrawals : [],
-                bankCard: state.bankCard || null,
-                lastCheckinDate: String(state.lastCheckinDate || ""),
-                updatedAt: serverTimestamp()
-            }, { merge: true }).catch(err => console.error("Firestore sync error:", err));
+            const userRef = doc(db, "users", phoneKey);
+
+            runTransaction(db, async (tx) => {
+                const snap = await tx.get(userRef);
+                const remote = snap.exists() ? snap.data() : {};
+                tx.set(
+                    userRef,
+                    {
+                        phone: phoneKey,
+                        passwordHash: state.passwordHash || remote.passwordHash || "",
+                        balance: Number(state.balance ?? remote.balance ?? 0),
+                        totalProfit: Number(state.totalProfit ?? remote.totalProfit ?? 0),
+                        orders: Array.isArray(state.orders) ? state.orders : (remote.orders || []),
+                        transactions: Array.isArray(state.transactions) ? state.transactions : (remote.transactions || []),
+                        withdrawals: Array.isArray(state.withdrawals) ? state.withdrawals : (remote.withdrawals || []),
+                        bankCard: state.bankCard ?? remote.bankCard ?? null,
+                        lastCheckinDate: String(state.lastCheckinDate ?? remote.lastCheckinDate ?? ""),
+                        updatedAt: serverTimestamp()
+                    },
+                    { merge: true }
+                );
+            }).catch((err) => console.error("Firestore sync error:", err));
         }
 
         async function bindUserToFirestore(rawPhone, initialState = {}) {
@@ -989,33 +1024,39 @@
                 });
             }
 
-            unsubscribeUser = onSnapshot(userRef, (docSnap) => {
-                if (!docSnap.exists() || activeBoundPhone !== phoneKey || !window.appState) return;
-                if (normalizePhone(window.appState.phone) !== phoneKey) return;
-                const remote = docSnap.data();
-                if (remote.passwordHash && window.appState.passwordHash && remote.passwordHash !== window.appState.passwordHash) {
-                    return;
+            unsubscribeUser = onSnapshot(
+                userRef,
+                (docSnap) => {
+                    if (!docSnap.exists() || activeBoundPhone !== phoneKey || !window.appState) return;
+                    if (normalizePhone(window.appState.phone) !== phoneKey) return;
+
+                    const remote = docSnap.data();
+                    Object.assign(window.appState, {
+                        balance: Number(remote.balance ?? window.appState.balance ?? 0),
+                        totalProfit: Number(remote.totalProfit ?? window.appState.totalProfit ?? 0),
+                        orders: Array.isArray(remote.orders) ? remote.orders : [],
+                        transactions: Array.isArray(remote.transactions) ? remote.transactions : [],
+                        withdrawals: Array.isArray(remote.withdrawals) ? remote.withdrawals : [],
+                        bankCard: remote.bankCard ?? null,
+                        lastCheckinDate: remote.lastCheckinDate || ""
+                    });
+
+                    const cache = JSON.parse(localStorage.getItem("moneyhub_users_v2") || "{}");
+                    cache[phoneKey] = window.appState;
+                    localStorage.setItem("moneyhub_users_v2", JSON.stringify(cache));
+                    if (typeof window.syncUI === "function") window.syncUI();
+                },
+                (err) => {
+                    console.error("Firestore onSnapshot error:", err?.code || "", err?.message || err);
                 }
-                Object.assign(window.appState, {
-                    balance: Number(remote.balance ?? window.appState.balance ?? 0),
-                    totalProfit: Number(remote.totalProfit ?? window.appState.totalProfit ?? 0),
-                    orders: Array.isArray(remote.orders) ? remote.orders : [],
-                    transactions: Array.isArray(remote.transactions) ? remote.transactions : [],
-                    withdrawals: Array.isArray(remote.withdrawals) ? remote.withdrawals : [],
-                    bankCard: remote.bankCard ?? null,
-                    lastCheckinDate: remote.lastCheckinDate || ""
-                });
-                const cache = JSON.parse(localStorage.getItem("moneyhub_users_v2") || "{}");
-                cache[phoneKey] = window.appState;
-                localStorage.setItem("moneyhub_users_v2", JSON.stringify(cache));
-                if (typeof window.syncUI === "function") window.syncUI();
-            });
+            );
         }
 
         window.MH_CLOUD = { fetchUserDoc, syncUserState, bindUserToFirestore, unbindFirestore };
+        window.dispatchEvent(new Event("mh-cloud-ready"));
 
         const sessionPhone = normalizePhone(localStorage.getItem("moneyhub_session_phone_v2"));
-        if (sessionPhone && window.appState?.phone === sessionPhone) {
+        if (sessionPhone && window.appState && normalizePhone(window.appState.phone) === sessionPhone) {
             bindUserToFirestore(sessionPhone, window.appState);
         }
     </script>
