@@ -439,7 +439,6 @@
             display: flex;
         }
 
-        /* Кирүү/каттоо терезеси толук экранды жаап, артындагы барак көрүнбөйт */
         #authModal.show {
             background: #f4f7fa;
             padding: 0;
@@ -735,7 +734,7 @@
         <div id="tab-home" class="tab-content active">
             <div class="balance-banner">
                 <div style="font-size:12px;opacity:0.9;">ЖАЛПЫ БАЛАНС</div>
-                <div class="balance-main"><span id="homeBalance">350.00</span> сом</div>
+                <div class="balance-main"><span id="homeBalance">0.00</span> сом</div>
                 <div class="balance-meta">
                     <span>Мүчөлөр: <strong id="homeMembers">0</strong></span>
                     <span>VIP: <strong id="homeVip">VIP 0</strong></span>
@@ -893,7 +892,7 @@
                 <div style="font-size:13px;color:#6c7a89;">КҮНҮМДҮК БОНУС</div>
                 <div style="font-size:32px;font-weight:800;color:#006d87;margin:6px 0;">5 сом</div>
                 <div style="font-size:13px;color:#4b5563;margin-bottom:14px;">
-                    Баланс: <strong id="checkinBalance">350.00</strong> сом
+                    Баланс: <strong id="checkinBalance">0.00</strong> сом
                 </div>
                 <button type="button" id="checkinBtn" class="btn btn-primary" onclick="claimDailyCheckin()">
                     Азыр кирүү
@@ -963,7 +962,7 @@
                     <input type="number" id="withdrawAmount" placeholder="Чыгаруу суммасы (мин. 350)" min="350" max="500000">
                 </div>
                 <div style="font-size:12px;color:#6c7a89;">
-                    Баланс: <strong id="withdrawBalance">350.00</strong> сом | Статус: <strong id="withdrawVipBadge" style="color:#e63946;">VIP 0</strong>
+                    Баланс: <strong id="withdrawBalance">0.00</strong> сом | Статус: <strong id="withdrawVipBadge" style="color:#e63946;">VIP 0</strong>
                 </div>
             </div>
 
@@ -1015,7 +1014,7 @@
             <div class="card">
                 <div class="section-title">Менин аккаунтум</div>
                 <p style="margin:4px 0;">Телефон: <strong id="accPhone">—</strong></p>
-                <p style="margin:4px 0;">Баланс: <strong id="accBalance">350.00</strong> сом</p>
+                <p style="margin:4px 0;">Баланс: <strong id="accBalance">0.00</strong> сом</p>
                 <p style="margin:4px 0;">Статус: <strong id="accVip" style="color:#e63946;">VIP 0</strong></p>
                 <p style="margin:4px 0;">Чакыруу коду: <strong id="accRefCode">—</strong></p>
                 <p style="margin:4px 0;">Банк: <strong id="accBank">Киргизиле элек</strong></p>
@@ -1133,7 +1132,7 @@
         }
 
         function createAccount(phone, password = '', invitedBy = '') {
-            const norm = normalizePhone(phone) || '996556117318';
+            const norm = normalizePhone(phone);
             return {
                 phone: norm,
                 password,
@@ -1184,20 +1183,15 @@
         function ensureSession() {
             const activeRaw = localStorage.getItem(SESSION_KEY);
             const activePhone = normalizePhone(activeRaw);
-            if (activePhone) {
-                const found = db[activePhone] || db[shortPhone(activePhone)];
-                if (found) {
-                    found.phone = activePhone;
-                    db[activePhone] = found;
-                    saveDb();
-                    return found;
-                }
-            }
-            const demo = createAccount('996556117318', '123456');
-            db[demo.phone] = demo;
+            if (!activePhone) return null;
+
+            const found = db[activePhone] || db[shortPhone(activePhone)];
+            if (!found) return null;
+
+            found.phone = activePhone;
+            db[activePhone] = found;
             saveDb();
-            localStorage.setItem(SESSION_KEY, demo.phone);
-            return demo;
+            return found;
         }
 
         async function syncUserToCloud(userObj, extra = {}) {
@@ -1425,6 +1419,7 @@
                 unsubUser();
                 unsubUser = null;
             }
+            currentUser = null;
             localStorage.removeItem(SESSION_KEY);
             openAuthModal();
         };
@@ -1434,9 +1429,9 @@
             if (!firestore || price <= 0 || !buyerUser?.invitedBy) return;
 
             const rates = [
-                { level: 'A', rate: 0.25, commField: 'commissionA', balanceBonus: true },
-                { level: 'B', rate: 0.03, commField: 'commissionB', balanceBonus: true },
-                { level: 'C', rate: 0.02, commField: 'commissionC', balanceBonus: true }
+                { level: 'A', rate: 0.25, commField: 'commissionA' },
+                { level: 'B', rate: 0.03, commField: 'commissionB' },
+                { level: 'C', rate: 0.02, commField: 'commissionC' }
             ];
 
             let currentCode = String(buyerUser.invitedBy).trim().toUpperCase();
@@ -1560,6 +1555,7 @@
         }
 
         window.buyPlan = async function (planId) {
+            if (!currentUser) return openAuthModal();
             const plan = PLANS[planId];
             if (!plan) return;
 
@@ -1617,6 +1613,7 @@
         };
 
         window.claimDailyCheckin = async function () {
+            if (!currentUser) return openAuthModal();
             const today = new Date().toISOString().slice(0, 10);
             if (currentUser.lastCheckinDate === today) {
                 showToast('Бүгүн мурунтан киргенсиз.');
@@ -1639,6 +1636,7 @@
         };
 
         function getBankLabel() {
+            if (!currentUser) return 'Киргизиле элек';
             const b = currentUser.bank;
             const title = b.preset === 'Башка' ? (b.customName || 'Башка банк') : b.preset;
             if (!b.holder && !b.number) return 'Киргизиле элек';
@@ -1646,6 +1644,7 @@
         }
 
         window.saveBankDetails = async function (showMsg = false) {
+            if (!currentUser) return openAuthModal();
             currentUser.bank = {
                 preset: document.getElementById('bankName').value,
                 customName: document.getElementById('customBankName').value.trim(),
@@ -1659,6 +1658,7 @@
         };
 
         window.confirmWithdraw = async function () {
+            if (!currentUser) return openAuthModal();
             await window.saveBankDetails(false);
             if (!currentUser.hasVip1) {
                 alert('Акча чыгаруу үчүн VIP 1 сатып алыңыз!');
@@ -1691,6 +1691,7 @@
         };
 
         async function checkUrlReferral() {
+            if (!currentUser) return;
             const code = new URLSearchParams(window.location.search).get('invite');
             if (!code || code === currentUser.refCode) return;
             if (!currentUser.invitedBy) {
@@ -1722,6 +1723,8 @@
         };
 
         function updateUI() {
+            if (!currentUser) return;
+
             const baseUrl = window.location.origin + window.location.pathname;
             const totalMembers = currentUser.teamA + currentUser.teamB + currentUser.teamC;
             const totalCommission = currentUser.commissionA + currentUser.commissionB + currentUser.commissionC;
@@ -1794,11 +1797,22 @@
             a.href = TG_SUPPORT_URL;
         });
 
-        await checkUrlReferral();
-        updateUI();
-        subscribeToUser(currentUser.phone);
-        if (!localStorage.getItem(WELCOME_KEY)) {
-            document.getElementById('welcomeModal').classList.add('show');
+        const urlInvite = (new URLSearchParams(window.location.search).get('invite') || '').trim().toUpperCase();
+        if (urlInvite) {
+            const inviteInput = document.getElementById('authInviteCode');
+            if (inviteInput) inviteInput.value = urlInvite;
+        }
+
+        if (!currentUser) {
+            setAuthMode(urlInvite ? 'register' : 'login');
+            openAuthModal();
+        } else {
+            await checkUrlReferral();
+            updateUI();
+            subscribeToUser(currentUser.phone);
+            if (!localStorage.getItem(WELCOME_KEY)) {
+                document.getElementById('welcomeModal').classList.add('show');
+            }
         }
     </script>
 </body>
