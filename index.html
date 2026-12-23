@@ -675,7 +675,7 @@
         }
 
         const plans = [
-            { id: 'free', name: 'Акысыз продукт', sub: 'Smart Solar Sensor', days: 365, rate: '100%', daily: 10, total: 3650, price: 0, btn: 'Сатып алуу', svg: 'sensor' },
+            { id: 'free', name: 'Акысыз продукт', sub: 'Smart Solar Sensor', days: 365, rate: '100%', daily: 10, total: 3650, price: 0, btn: 'Сатып алуу', svg: 'sensor', oneTime: true },
             { id: 'vip1', name: 'VIP-1', sub: 'Air Purifier Pro', days: 180, rate: '8%', daily: 80, total: 14400, price: 1000, btn: '1000 сом', svg: 'purifier' },
             { id: 'vip2', name: 'VIP-2', sub: 'Eco Power Station', days: 180, rate: '9%', daily: 270, total: 48600, price: 3000, btn: '3000 сом', svg: 'power' },
             { id: 'vip3', name: 'VIP-3', sub: 'Smart Mesh Hub', days: 180, rate: '10%', daily: 500, total: 90000, price: 5000, btn: '5000 сом', svg: 'hub' },
@@ -684,6 +684,10 @@
             { id: 'vip6', name: 'VIP-6', sub: 'Smart EV Charger', days: 180, rate: '15%', daily: 7500, total: 1350000, price: 50000, btn: '50000 сом', svg: 'ev' },
             { id: 'vip7', name: 'VIP-7', sub: 'Drone Dock Station', days: 180, rate: '15%', daily: 15500, total: 2790000, price: 100000, btn: '100000 сом', svg: 'drone' },
         ];
+
+        function hasPlanOrder(planId) {
+            return (appState.orders || []).some(o => o.id === planId || (planId === 'free' && o.name === 'Акысыз продукт'));
+        }
 
         function getProductSVG(type) {
             const svgs = {
@@ -837,37 +841,49 @@
 
         function renderPlans() {
             const grid = document.getElementById('plans-grid');
-            grid.innerHTML = plans.map(p => `
-                <div class="bg-white rounded-2xl p-3 shadow-sm border border-cardBorder flex flex-col justify-between">
-                    <div>
-                        <div class="h-24 bg-slate-50 rounded-xl border border-slate-100 p-2 mb-2.5 flex items-center justify-center">
-                            ${getProductSVG(p.svg)}
+            grid.innerHTML = plans.map(p => {
+                const alreadyClaimed = p.oneTime && hasPlanOrder(p.id);
+                const btnClass = alreadyClaimed
+                    ? 'w-full bg-slate-200 text-slate-500 text-xs font-extrabold py-2.5 rounded-xl cursor-not-allowed'
+                    : 'w-full teal-gradient text-white text-xs font-extrabold py-2.5 rounded-xl shadow-sm active:scale-95 transition';
+                const btnLabel = alreadyClaimed ? 'Алынды' : p.btn;
+                return `
+                    <div class="bg-white rounded-2xl p-3 shadow-sm border border-cardBorder flex flex-col justify-between">
+                        <div>
+                            <div class="h-24 bg-slate-50 rounded-xl border border-slate-100 p-2 mb-2.5 flex items-center justify-center">
+                                ${getProductSVG(p.svg)}
+                            </div>
+                            <h4 class="text-sm font-extrabold text-slateDark leading-tight">${p.name}</h4>
+                            <p class="text-[10px] font-medium text-slate-400 mb-2">${p.sub}</p>
+                            <div class="space-y-1 text-[11px] mb-3">
+                                <div class="flex justify-between"><span class="text-slate-400">Мөөнөт</span><span class="font-bold text-slateDark">${p.days} Күн</span></div>
+                                <div class="flex justify-between"><span class="text-slate-400">Кайтарым</span><span class="font-bold text-tealDeep">${p.rate}</span></div>
+                                <div class="flex justify-between"><span class="text-slate-400">Күнүмдүк</span><span class="font-bold text-slateDark">${p.daily} сом</span></div>
+                                <div class="flex justify-between"><span class="text-slate-400">Жалпы</span><span class="font-bold text-tealDeep">${p.total} сом</span></div>
+                            </div>
                         </div>
-                        <h4 class="text-sm font-extrabold text-slateDark leading-tight">${p.name}</h4>
-                        <p class="text-[10px] font-medium text-slate-400 mb-2">${p.sub}</p>
-                        <div class="space-y-1 text-[11px] mb-3">
-                            <div class="flex justify-between"><span class="text-slate-400">Мөөнөт</span><span class="font-bold text-slateDark">${p.days} Күн</span></div>
-                            <div class="flex justify-between"><span class="text-slate-400">Кайтарым</span><span class="font-bold text-tealDeep">${p.rate}</span></div>
-                            <div class="flex justify-between"><span class="text-slate-400">Күнүмдүк</span><span class="font-bold text-slateDark">${p.daily} сом</span></div>
-                            <div class="flex justify-between"><span class="text-slate-400">Жалпы</span><span class="font-bold text-tealDeep">${p.total} сом</span></div>
-                        </div>
+                        <button onclick="buyPlan('${p.id}')" ${alreadyClaimed ? 'disabled' : ''} class="${btnClass}">
+                            ${btnLabel}
+                        </button>
                     </div>
-                    <button onclick="buyPlan('${p.id}')" class="w-full teal-gradient text-white text-xs font-extrabold py-2.5 rounded-xl shadow-sm active:scale-95 transition">
-                        ${p.btn}
-                    </button>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function buyPlan(planId) {
             const plan = plans.find(p => p.id === planId);
             if (!plan) return;
+            if (plan.oneTime && hasPlanOrder(plan.id)) {
+                showAlert('Чектөө', `${plan.name} планын 1 жолу гана алууга болот.`);
+                return;
+            }
             if (appState.balance < plan.price) {
                 showAlert('Баланс жетишсиз', `Балансыңыз ${Number(appState.balance).toFixed(2)} сом. ${plan.name} (${plan.price} сом) планын сатып алуу үчүн Telegram (@${TELEGRAM_USER}) аркылуу толуктаңыз.`);
                 return;
             }
             appState.balance -= plan.price;
             appState.orders.unshift({
+                id: plan.id,
                 name: plan.name,
                 sub: plan.sub,
                 daily: plan.daily,
