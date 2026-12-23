@@ -309,26 +309,27 @@
 
         .field-label {
             display: block;
-            font-size: 12px;
-            color: #6c7a89;
-            margin: 8px 0 4px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            margin: 12px 0 6px;
         }
 
         .input-group {
             display: flex;
             align-items: center;
-            border: 1px solid #dce5eb;
-            border-radius: 12px;
-            padding: 10px 12px;
+            border: 1.5px solid #dce5eb;
+            border-radius: 14px;
+            padding: 12px 14px;
             background: #fafcfd;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
 
         .input-group .prefix {
             font-weight: 700;
             color: #006d87;
-            margin-right: 8px;
-            font-size: 14px;
+            margin-right: 10px;
+            font-size: 15px;
         }
 
         .input-group input,
@@ -336,7 +337,7 @@
             border: none;
             background: transparent;
             width: 100%;
-            font-size: 14px;
+            font-size: 15px;
             outline: none;
             color: #1c2b33;
         }
@@ -367,16 +368,17 @@
         .auth-tabs {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 12px;
+            gap: 10px;
+            margin-bottom: 16px;
         }
 
         .auth-tab {
-            padding: 10px;
-            border-radius: 10px;
-            border: 1px solid #006d87;
+            padding: 13px;
+            border-radius: 12px;
+            border: 1.5px solid #006d87;
             background: #fff;
             color: #006d87;
+            font-size: 15px;
             font-weight: 700;
             cursor: pointer;
         }
@@ -444,11 +446,11 @@
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.55);
+            background: rgba(15, 23, 42, 0.6);
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: 14px;
             z-index: 200;
         }
 
@@ -458,10 +460,36 @@
 
         .modal-card {
             background: #fff;
-            border-radius: 18px;
-            padding: 20px;
+            border-radius: 22px;
+            padding: 22px;
             max-width: 420px;
             width: 100%;
+        }
+
+        .auth-modal-card {
+            max-width: 460px;
+            padding: 26px 22px;
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.25);
+        }
+
+        .auth-modal-title {
+            margin: 0 0 6px;
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .auth-modal-sub {
+            margin: 0 0 16px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .auth-submit-btn {
+            padding: 15px 16px;
+            font-size: 16px;
+            border-radius: 14px;
+            margin-top: 14px;
         }
 
         .toast {
@@ -510,8 +538,9 @@
 
     <!-- Модалка авторизации / регистрации -->
     <div id="authModal" class="modal-backdrop">
-        <div class="modal-card">
-            <h3 style="margin:0 0 12px;">MoneyHub аккаунт</h3>
+        <div class="modal-card auth-modal-card">
+            <h3 class="auth-modal-title">MoneyHub аккаунт</h3>
+            <p class="auth-modal-sub">Аккаунтка кириңиз же жаңы аккаунт ачыңыз</p>
             <div class="auth-tabs">
                 <button type="button" id="authTabLogin" class="auth-tab active" onclick="setAuthMode('login')">Кирүү</button>
                 <button type="button" id="authTabRegister" class="auth-tab" onclick="setAuthMode('register')">Каттоо</button>
@@ -535,7 +564,7 @@
                 </div>
             </div>
 
-            <button type="button" id="authSubmitBtn" class="btn btn-primary" onclick="submitAuth()">Кирүү</button>
+            <button type="button" id="authSubmitBtn" class="btn btn-primary auth-submit-btn" onclick="submitAuth()">Кирүү</button>
         </div>
     </div>
 
@@ -726,9 +755,6 @@
                     <input type="text" id="refLinkInput" readonly>
                     <button type="button" class="btn-copy" onclick="copyRefLink()">Көчүрүү</button>
                 </div>
-                <button type="button" class="btn btn-soft" style="color:#fff;background:rgba(255,255,255,0.2);border-style:dashed;" onclick="simulateInvite()">
-                    + Тест: Дос чакыруу (+1)
-                </button>
             </div>
 
             <div class="card stats-row">
@@ -1121,13 +1147,6 @@
                 localStorage.setItem(flag, '1');
                 saveDb();
             }
-        }
-
-        function simulateInvite() {
-            currentUser.teamA += 1;
-            saveDb();
-            updateUI();
-            showToast('Командага +1 мүчө кошулду.');
         }
 
         async function copyRefLink() {
