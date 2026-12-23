@@ -18,7 +18,7 @@
       <input id="amount" type="number" step="0.01" placeholder="Сумма (например 1000 или -350)" class="w-full border rounded-xl px-3 py-2.5 text-sm" />
       <input id="title" type="text" placeholder="Комментарий (например Пополнение админом)" class="w-full border rounded-xl px-3 py-2.5 text-sm" />
       <button id="btn-apply" type="button" class="w-full bg-teal-700 text-white font-semibold py-2.5 rounded-xl text-sm">Применить к балансу</button>
-      <p id="status" class="text-xs text-slate-600"></p>
+      <p id="status" class="text-xs text-slate-700 break-words"></p>
     </div>
   </div>
 
@@ -28,7 +28,7 @@
       getFirestore,
       doc,
       getDoc,
-      updateDoc,
+      setDoc,
       collection,
       addDoc,
       serverTimestamp
@@ -44,32 +44,45 @@
       measurementId: "G-L07Y309V7X"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
     const statusEl = document.getElementById("status");
     const infoEl = document.getElementById("user-info");
     const normalizePhone = (v) => String(v || "").replace(/\D/g, "");
 
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      statusEl.textContent = "Firebase готов";
+    } catch (err) {
+      statusEl.textContent = "Ошибка инициализации: " + (err?.message || err);
+    }
+
     document.getElementById("btn-load").onclick = async () => {
+      if (!db) return;
       const phone = normalizePhone(document.getElementById("user-phone").value);
       if (!phone) {
         statusEl.textContent = "Введите номер телефона";
         return;
       }
-      const snap = await getDoc(doc(db, "users", phone));
-      if (!snap.exists()) {
-        infoEl.classList.add("hidden");
-        statusEl.textContent = "Пользователь не найден в Firestore";
-        return;
+      statusEl.textContent = "Поиск...";
+      try {
+        const snap = await getDoc(doc(db, "users", phone));
+        if (!snap.exists()) {
+          infoEl.classList.add("hidden");
+          statusEl.textContent = "Пользователь не найден в Firestore (нажмите «Применить к балансу», чтобы создать и начислить)";
+          return;
+        }
+        const data = snap.data();
+        infoEl.classList.remove("hidden");
+        infoEl.textContent = `Номер: ${phone} | Текущий баланс: ${Number(data.balance || 0).toFixed(2)} сом`;
+        statusEl.textContent = "Найдено";
+      } catch (err) {
+        statusEl.textContent = "Ошибка чтения: " + (err?.code || "") + " " + (err?.message || err);
       }
-      const data = snap.data();
-      infoEl.classList.remove("hidden");
-      infoEl.textContent = `Номер: ${phone} | Текущий баланс: ${Number(data.balance || 0).toFixed(2)} сом`;
-      statusEl.textContent = "";
     };
 
     document.getElementById("btn-apply").onclick = async () => {
+      if (!db) return;
       const phone = normalizePhone(document.getElementById("user-phone").value);
       const delta = Number(document.getElementById("amount").value);
       const title = document.getElementById("title").value.trim() || "Пополнение баланса";
@@ -79,29 +92,38 @@
         return;
       }
 
-      const userRef = doc(db, "users", phone);
-      const snap = await getDoc(userRef);
-      if (!snap.exists()) {
-        statusEl.textContent = "Пользователь не найден в Firestore";
-        return;
+      statusEl.textContent = "Сохранение...";
+      try {
+        const userRef = doc(db, "users", phone);
+        const snap = await getDoc(userRef);
+        const currentBalance = snap.exists() ? Number(snap.data().balance || 0) : 0;
+        const nextBalance = currentBalance + delta;
+
+        await setDoc(
+          userRef,
+          {
+            phone,
+            balance: nextBalance,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+
+        await addDoc(collection(db, "transactions"), {
+          userPhone: phone,
+          title,
+          amount: delta,
+          type: delta >= 0 ? "in" : "out",
+          balanceAfter: nextBalance,
+          createdAt: serverTimestamp()
+        });
+
+        infoEl.classList.remove("hidden");
+        infoEl.textContent = `Номер: ${phone} | Новый баланс: ${nextBalance.toFixed(2)} сом`;
+        statusEl.textContent = snap.exists() ? "Баланс обновлён" : "Пользователь создан и баланс начислен";
+      } catch (err) {
+        statusEl.textContent = "Ошибка записи: " + (err?.code || "") + " " + (err?.message || err);
       }
-
-      const currentBalance = Number(snap.data().balance || 0);
-      const nextBalance = currentBalance + delta;
-
-      await updateDoc(userRef, { balance: nextBalance });
-      await addDoc(collection(db, "transactions"), {
-        userPhone: phone,
-        title,
-        amount: delta,
-        type: delta >= 0 ? "in" : "out",
-        balanceAfter: nextBalance,
-        createdAt: serverTimestamp()
-      });
-
-      infoEl.classList.remove("hidden");
-      infoEl.textContent = `Номер: ${phone} | Новый баланс: ${nextBalance.toFixed(2)} сом`;
-      statusEl.textContent = "Баланс обновлён";
     };
   </script>
 </body>
