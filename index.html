@@ -376,6 +376,40 @@
             color: #1c2b33;
         }
 
+        .qr-upload-box {
+            border: 1.5px dashed #94b8c6;
+            border-radius: 12px;
+            padding: 12px;
+            background: #f4f9fb;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .qr-preview-img {
+            max-width: 180px;
+            max-height: 180px;
+            width: auto;
+            height: auto;
+            border-radius: 10px;
+            border: 1px solid #dce5eb;
+            background: #fff;
+            padding: 6px;
+            display: block;
+            margin: 8px auto 0;
+        }
+
+        .qr-thumb {
+            width: 96px;
+            height: 96px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid #dce5eb;
+            background: #fff;
+            padding: 4px;
+            margin-top: 8px;
+            display: block;
+        }
+
         .account-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -737,7 +771,7 @@
             <h3 style="margin:0 0 8px;">MoneyHub’га кош келиңиз</h3>
             <p style="font-size:13px;color:#4b5563;line-height:1.5;margin:0 0 12px;">
                 1. Катталуу бонусу: 350 сом<br>
-                2. Минималдуу чыгаруу суммасы: 350 сом<br>
+                2. Минималдуу чыгаруу суммасы: 500 сом<br>
                 3. Комиссия: 15% | Статус: VIP 1 талап кылынат
             </p>
             <a class="btn btn-tg" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer">
@@ -1051,7 +1085,7 @@
                 <div class="section-title">💲 Сумманы киргизүү</div>
                 <div class="input-group">
                     <span class="prefix">сом</span>
-                    <input type="number" id="withdrawAmount" placeholder="Чыгаруу суммасы (мин. 350)" min="350" max="500000">
+                    <input type="number" id="withdrawAmount" placeholder="Чыгаруу суммасы (мин. 500)" min="500" max="500000">
                 </div>
                 <div style="font-size:12px;color:#6c7a89;">
                     Баланс: <strong id="withdrawBalance">0.00</strong> сом | Статус: <strong id="withdrawVipBadge" style="color:#e63946;">VIP 0</strong>
@@ -1060,7 +1094,7 @@
 
             <div id="bankCardBlock" class="card">
                 <div class="section-title">💳 Банк эсеби (Өзүңүздүн банкыңыз)</div>
-                <label class="field-label" for="bankName">Банк</label>
+                <label class="field-label" for="bankName">Банктын аты</label>
                 <div class="input-group">
                     <select id="bankName" onchange="toggleCustomBank()">
                         <option value="MBANK">MBANK</option>
@@ -1073,7 +1107,7 @@
                     </select>
                 </div>
                 <div id="customBankWrap" style="display:none;">
-                    <label class="field-label" for="customBankName">Банктын аты</label>
+                    <label class="field-label" for="customBankName">Башка банктын аты</label>
                     <div class="input-group">
                         <input type="text" id="customBankName" placeholder="Мисалы: Айыл Банк">
                     </div>
@@ -1086,6 +1120,15 @@
                 <div class="input-group">
                     <input type="text" id="accountNumber" placeholder="+996...">
                 </div>
+
+                <label class="field-label" for="qrCodeInput">QR код (сүрөт)</label>
+                <div class="qr-upload-box">
+                    <input type="file" id="qrCodeInput" accept="image/*" onchange="handleQrFileChange(event)">
+                    <div style="font-size:12px;color:#64748b;margin-top:6px;">PNG, JPG же WEBP (макс. 1.5 МБ)</div>
+                    <img id="qrPreviewImg" class="qr-preview-img" style="display:none;" alt="QR код">
+                    <button type="button" id="removeQrBtn" class="btn btn-sm btn-danger-outline" style="display:none;margin:8px auto 0;" onclick="clearQrCode()">QR кодду өчүрүү</button>
+                </div>
+
                 <button type="button" class="btn btn-soft" onclick="saveBankDetails(true)">Реквизиттерди сактоо</button>
             </div>
 
@@ -1101,7 +1144,7 @@
             <div class="card">
                 <div class="section-title">Акча чыгаруу эрежелери</div>
                 <ol class="rules-list">
-                    <li>Минималдуу сумма — 350 сом, максималдуу — 500 000 сом.</li>
+                    <li>Минималдуу сумма — 500 сом, максималдуу — 500 000 сом.</li>
                     <li>Бардык операциялардан 15% комиссия кармалат.</li>
                     <li>Чыгаруу үчүн VIP 1 сатып алуу керек.</li>
                 </ol>
@@ -1117,6 +1160,10 @@
                 <p style="margin:4px 0;">Статус: <strong id="accVip" style="color:#e63946;">VIP 0</strong></p>
                 <p style="margin:4px 0;">Чакыруу коду: <strong id="accRefCode">—</strong></p>
                 <p style="margin:4px 0;">Банк: <strong id="accBank">Киргизиле элек</strong></p>
+                <div id="accQrWrap" style="display:none;margin-top:8px;">
+                    <span style="font-size:13px;">QR код:</span>
+                    <img id="accQrImg" class="qr-thumb" alt="Аккаунт QR коду">
+                </div>
 
                 <div class="account-grid" style="margin-top:12px;">
                     <a class="account-tile" style="text-decoration:none;color:inherit;" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer">
@@ -1189,8 +1236,10 @@
         const WELCOME_KEY = 'moneyHub_welcome_seen_v1';
         const ADMIN_KEY_SESSION = 'moneyHub_admin_unlocked_v1';
         const ADMIN_PIN = 'MH-ADMIN-2026';
-        // Админ панель көрүнө турган бир гана номер (996 менен)
         const ADMIN_PHONES = ['996501875834'];
+        const MIN_WITHDRAW = 500;
+        const MAX_WITHDRAW = 500000;
+        const MAX_QR_BYTES = 1.5 * 1024 * 1024;
 
         const firebaseConfig = {
             apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
@@ -1239,6 +1288,10 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function isSafeImageSrc(src) {
+            return typeof src === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(src.trim());
+        }
+
         function nowFormatted() {
             const d = new Date();
             const pad = (n) => String(n).padStart(2, '0');
@@ -1261,6 +1314,7 @@
         let adminWithdrawalsCache = [];
         let adminFilter = 'all';
         let lastReceiptNumber = '';
+        let draftQrCode = '';
 
         try {
             const app = initializeApp(firebaseConfig);
@@ -1282,7 +1336,11 @@
         }
 
         function saveDb() {
-            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            try {
+                localStorage.setItem(DB_KEY, JSON.stringify(db));
+            } catch (err) {
+                console.warn('localStorage save warning:', err);
+            }
         }
 
         function createAccount(phone, password = '', invitedBy = '') {
@@ -1304,7 +1362,7 @@
                 lastCheckinDate: '',
                 investments: [],
                 transactions: [],
-                bank: { preset: 'MBANK', customName: '', holder: '', number: '' }
+                bank: { preset: 'MBANK', customName: '', holder: '', number: '', qrCode: '' }
             };
         }
 
@@ -1329,7 +1387,8 @@
                     preset: remote?.bank?.preset || base.bank?.preset || 'MBANK',
                     customName: remote?.bank?.customName || base.bank?.customName || '',
                     holder: remote?.bank?.holder || base.bank?.holder || '',
-                    number: remote?.bank?.number || base.bank?.number || ''
+                    number: remote?.bank?.number || base.bank?.number || '',
+                    qrCode: isSafeImageSrc(remote?.bank?.qrCode) ? remote.bank.qrCode : (base.bank?.qrCode || '')
                 }
             };
         }
@@ -1366,7 +1425,7 @@
                     deposits: Number(userObj.deposits || 0),
                     lastCheckinDate: userObj.lastCheckinDate || '',
                     investments: userObj.investments || [],
-                    bank: userObj.bank || { preset: 'MBANK', customName: '', holder: '', number: '' },
+                    bank: userObj.bank || { preset: 'MBANK', customName: '', holder: '', number: '', qrCode: '' },
                     ...extra,
                     updatedAt: serverTimestamp()
                 }, { merge: true });
@@ -1437,6 +1496,56 @@
             return { text: 'Күтүүдө', cls: 'status-pending' };
         }
 
+        function renderQrPreview() {
+            const img = document.getElementById('qrPreviewImg');
+            const remBtn = document.getElementById('removeQrBtn');
+            if (!img || !remBtn) return;
+            if (isSafeImageSrc(draftQrCode)) {
+                img.src = draftQrCode;
+                img.style.display = 'block';
+                remBtn.style.display = 'inline-block';
+            } else {
+                img.removeAttribute('src');
+                img.style.display = 'none';
+                remBtn.style.display = 'none';
+            }
+        }
+
+        window.handleQrFileChange = function (event) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                alert('Сураныч, сүрөт форматындагы файл тандаңыз.');
+                event.target.value = '';
+                return;
+            }
+            if (file.size > MAX_QR_BYTES) {
+                alert('QR код сүрөтү 1.5 МБдан кичине болушу керек.');
+                event.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                const res = String(reader.result || '');
+                if (!isSafeImageSrc(res)) {
+                    alert('Бул сүрөт форматы колдоого алынбайт.');
+                    return;
+                }
+                draftQrCode = res;
+                renderQrPreview();
+                showToast('QR код жүктөлдү. «Реквизиттерди сактоо» басыңыз.');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.clearQrCode = function () {
+            draftQrCode = '';
+            const input = document.getElementById('qrCodeInput');
+            if (input) input.value = '';
+            renderQrPreview();
+            showToast('QR код тазаланды.');
+        };
+
         function renderMyWithdrawals() {
             const el = document.getElementById('myWithdrawalsList');
             if (!el) return;
@@ -1449,6 +1558,9 @@
             el.innerHTML = myWithdrawalsCache.map(item => {
                 const st = statusLabel(item.status);
                 const reqNum = item.requestNumber || item.id;
+                const qrHtml = isSafeImageSrc(item.qrCode)
+                    ? `<img class="qr-thumb" src="${item.qrCode}" alt="QR код">`
+                    : '';
                 return `
                     <div class="wd-item">
                         <div class="wd-top">
@@ -1460,6 +1572,7 @@
                             Банк: ${escapeHtml(item.bank || '')} • ${escapeHtml(item.accountHolder || '')} (${escapeHtml(item.accountNumber || '')})<br>
                             Дата: ${escapeHtml(item.createdAtText || '')}
                         </div>
+                        ${qrHtml}
                         <button type="button" class="btn btn-sm btn-soft" onclick="copyTextValue('${escapeHtml(reqNum)}')">Номерин көчүрүү</button>
                     </div>
                 `;
@@ -1483,6 +1596,9 @@
                 const st = statusLabel(item.status);
                 const reqNum = item.requestNumber || item.id;
                 const isPending = (item.status || 'pending') === 'pending';
+                const qrHtml = isSafeImageSrc(item.qrCode)
+                    ? `<img class="qr-thumb" src="${item.qrCode}" alt="QR код">`
+                    : '';
                 return `
                     <div class="wd-item">
                         <div class="wd-top">
@@ -1496,6 +1612,7 @@
                             Аты: ${escapeHtml(item.accountHolder || '')} • Эсеп: ${escapeHtml(item.accountNumber || '')}<br>
                             Дата: ${escapeHtml(item.createdAtText || '')}
                         </div>
+                        ${qrHtml}
                         ${isPending ? `
                             <div class="wd-actions">
                                 <button type="button" class="btn btn-sm btn-green" style="margin:0;flex:1;" onclick="setWithdrawalStatus('${escapeHtml(item.id)}', 'approved')">Бекитүү</button>
@@ -1773,6 +1890,7 @@
                 localStorage.setItem(SESSION_KEY, phone);
                 localStorage.removeItem(REMEMBER_KEY);
                 currentUser = acc;
+                draftQrCode = '';
                 await syncUserToCloud(acc, { password });
                 subscribeToUser(phone);
                 closeAuthModal();
@@ -1793,6 +1911,7 @@
 
             existing.phone = phone;
             currentUser = cloudData ? mergeUserData(existing, cloudData) : existing;
+            draftQrCode = currentUser.bank?.qrCode || '';
             db[phone] = currentUser;
             saveDb();
             localStorage.setItem(SESSION_KEY, phone);
@@ -1813,6 +1932,7 @@
             if (unsubUser) { unsubUser(); unsubUser = null; }
             if (unsubMyWithdrawals) { unsubMyWithdrawals(); unsubMyWithdrawals = null; }
             currentUser = null;
+            draftQrCode = '';
             myWithdrawalsCache = [];
             localStorage.removeItem(SESSION_KEY);
             setAuthMode('login');
@@ -2060,12 +2180,13 @@
                 preset: document.getElementById('bankName').value,
                 customName: document.getElementById('customBankName').value.trim(),
                 holder: document.getElementById('accountHolder').value.trim(),
-                number: document.getElementById('accountNumber').value.trim()
+                number: document.getElementById('accountNumber').value.trim(),
+                qrCode: isSafeImageSrc(draftQrCode) ? draftQrCode : ''
             };
             saveDb();
             await syncUserToCloud(currentUser, { bank: currentUser.bank });
             updateUI();
-            if (showMsg) showToast('Банк реквизиттери сакталды!');
+            if (showMsg) showToast('Банк реквизиттери жана QR код сакталды!');
         };
 
         window.confirmWithdraw = async function () {
@@ -2080,14 +2201,16 @@
             const bankTitle = currentUser.bank.preset === 'Башка' ? currentUser.bank.customName : currentUser.bank.preset;
             const holder = currentUser.bank.holder;
             const accNumber = currentUser.bank.number;
+            const qrCode = isSafeImageSrc(currentUser.bank.qrCode) ? currentUser.bank.qrCode : '';
+
             if (!bankTitle || !holder || !accNumber) {
-                alert('Алгач өзүңүздүн банкыңызды жана реквизиттериңизди толтуруңуз.');
+                alert('Алгач өзүңүздүн банкыңызды, эсептин атын жана номерин толтуруңуз.');
                 return;
             }
 
             const amount = parseFloat(document.getElementById('withdrawAmount').value);
-            if (isNaN(amount) || amount < 350 || amount > 500000) {
-                alert('Сумма 350 сомдон 500 000 сомго чейин болушу керек.');
+            if (isNaN(amount) || amount < MIN_WITHDRAW || amount > MAX_WITHDRAW) {
+                alert(`Сумма ${MIN_WITHDRAW} сомдон ${MAX_WITHDRAW.toLocaleString('ru-RU')} сомго чейин болушу керек.`);
                 return;
             }
             if (amount > currentUser.balance) {
@@ -2148,6 +2271,7 @@
                         bank: bankTitle,
                         accountHolder: holder,
                         accountNumber: accNumber,
+                        qrCode,
                         status: 'pending',
                         createdAtText,
                         createdAt: serverTimestamp()
@@ -2172,6 +2296,7 @@
                 updateUI();
 
                 lastReceiptNumber = requestNumber;
+                const receiptQrHtml = qrCode ? `<img class="qr-thumb" src="${qrCode}" alt="QR код">` : '';
                 document.getElementById('receiptDetails').innerHTML = `
                     Арыз номери: <strong>#${escapeHtml(requestNumber)}</strong><br>
                     Статус: <strong>Күтүүдө</strong><br>
@@ -2179,13 +2304,14 @@
                     Реквизит: ${escapeHtml(holder)} (${escapeHtml(accNumber)})<br>
                     Сумма: ${amount.toFixed(2)} сом (комиссия 15%: ${fee.toFixed(2)} сом)<br>
                     Алууга: <strong>${payoutAmount.toFixed(2)} сом</strong>
+                    ${receiptQrHtml}
                 `;
                 document.getElementById('receiptModal').classList.add('show');
             } catch (err) {
                 if (err?.message === 'INSUFFICIENT_BALANCE') {
                     alert('Баланста каражат жетишсиз.');
                 } else {
-                    alert('Арызды Firebase’га сактоодо ката кетти. Интернетти же Firestore Rules текшериңиз.');
+                    alert('Арызды Firebase’га сактоодо ката кетти. Интернетти, QR көлөмүн же Firestore Rules текшериңиз.');
                     console.warn('Withdraw error:', err);
                 }
             } finally {
@@ -2257,6 +2383,8 @@
             document.getElementById('customBankName').value = currentUser.bank.customName || '';
             document.getElementById('accountHolder').value = currentUser.bank.holder || '';
             document.getElementById('accountNumber').value = currentUser.bank.number || '';
+            draftQrCode = isSafeImageSrc(currentUser.bank.qrCode) ? currentUser.bank.qrCode : '';
+            renderQrPreview();
             window.toggleCustomBank();
 
             document.getElementById('accPhone').textContent = `+${currentUser.phone}`;
@@ -2265,6 +2393,16 @@
             document.getElementById('accVip').style.color = currentUser.hasVip1 ? '#16a34a' : '#e63946';
             document.getElementById('accRefCode').textContent = currentUser.refCode;
             document.getElementById('accBank').textContent = getBankLabel();
+
+            const accQrWrap = document.getElementById('accQrWrap');
+            const accQrImg = document.getElementById('accQrImg');
+            if (isSafeImageSrc(currentUser.bank.qrCode)) {
+                accQrImg.src = currentUser.bank.qrCode;
+                accQrWrap.style.display = 'block';
+            } else {
+                accQrImg.removeAttribute('src');
+                accQrWrap.style.display = 'none';
+            }
 
             document.getElementById('vipPlanBtn').style.display = currentUser.hasVip1 ? 'none' : 'block';
             document.getElementById('accBuyVipBtn').style.display = currentUser.hasVip1 ? 'none' : 'block';
