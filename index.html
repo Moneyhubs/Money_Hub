@@ -2,1062 +2,1149 @@
 <html lang="ky">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MoneyHub — Акылдуу инвестициялык платформа</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        tealDeep: '#025A73',
-                        tealMid: '#047B9C',
-                        tealSoft: '#E6F2F6',
-                        appBg: '#F2F6F8',
-                        slateDark: '#0F172A',
-                        cardBorder: '#E2E8F0',
-                    }
-                }
-            }
-        }
-    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyHub</title>
     <style>
-        body {
-            background-color: #dce6eb;
-            font-family: 'Inter', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-            color: #0F172A;
-            margin: 0;
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
-        .site-shell {
-            width: 100%;
-            max-width: 1120px;
+
+        body {
+            margin: 0;
+            background-color: #f2f5f8;
+            color: #1c2b33;
+            padding-bottom: 86px;
+        }
+
+        .app-container {
+            max-width: 480px;
             margin: 0 auto;
-            min-height: 100vh;
-            background-color: #F2F6F8;
-            position: relative;
-            box-shadow: 0 12px 48px rgba(2, 90, 115, 0.14);
+            padding: 14px;
+        }
+
+        .topbar {
+            background: #006d87;
+            color: #fff;
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .topbar-title {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .topbar-sub {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .tg-chip {
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 11px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .balance-banner {
+            background: linear-gradient(135deg, #006d87, #0284a8);
+            color: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .balance-main {
+            font-size: 28px;
+            font-weight: 800;
+            margin: 4px 0 10px;
+        }
+
+        .balance-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            opacity: 0.95;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .quick-btn {
             display: flex;
             flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            text-decoration: none;
+            background: #f4f8fa;
+            border: 1px solid #e3ecf1;
+            color: #1c2b33;
+            border-radius: 12px;
+            padding: 11px 4px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
         }
-        @media (max-width: 640px) {
-            body { background-color: #F2F6F8; }
-            .site-shell {
-                max-width: 480px;
-                box-shadow: none;
-            }
+
+        .quick-btn span {
+            font-size: 18px;
         }
-        .teal-gradient {
-            background: linear-gradient(135deg, #025A73 0%, #047B9C 100%);
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
         }
-        .fade-in {
-            animation: fadeIn 0.2s ease-out;
+
+        .plan-card {
+            border: 1px solid #e6edf2;
+            border-radius: 14px;
+            padding: 12px;
+            background: #fafcfd;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
+
+        .plan-badge {
+            font-size: 11px;
+            font-weight: 700;
+            color: #006d87;
+            background: #e3f4f8;
+            padding: 3px 8px;
+            border-radius: 999px;
+            align-self: flex-start;
+            margin-bottom: 8px;
         }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-thumb { background: rgba(2, 90, 115, 0.22); border-radius: 999px; }
+
+        .plan-name {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .plan-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #52606d;
+            margin-bottom: 4px;
+        }
+
+        .btn {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #006d87;
+            color: #fff;
+            margin-top: 8px;
+        }
+
+        .btn-warn {
+            background: #f59e0b;
+            color: #fff;
+            margin-top: 8px;
+        }
+
+        .btn-tg {
+            background: #0284c7;
+            color: #fff;
+            margin-top: 8px;
+        }
+
+        .btn-danger-outline {
+            background: #fff;
+            color: #dc2626;
+            border: 1.5px solid #dc2626;
+            margin-top: 10px;
+        }
+
+        .btn-soft {
+            background: #e3f4f8;
+            color: #006d87;
+            border: 1px solid #006d87;
+            margin-top: 8px;
+        }
+
+        .invite-card {
+            background: #006d87;
+            color: #fff;
+            padding: 16px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+        }
+
+        .invite-box {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .invite-box input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.16);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: #fff;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .btn-copy {
+            background: #fff;
+            color: #006d87;
+            border: none;
+            border-radius: 10px;
+            padding: 0 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            text-align: center;
+        }
+
+        .stat-item {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .stat-value-blue {
+            font-size: 16px;
+            font-weight: 700;
+            color: #006d87;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #8c9aa3;
+            margin-top: 3px;
+        }
+
+        .team-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f0f3f5;
+        }
+
+        .badge {
+            background: #e3f4f8;
+            color: #006d87;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 12px;
+            color: #6c7a89;
+            margin: 8px 0 4px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            border: 1px solid #dce5eb;
+            border-radius: 12px;
+            padding: 10px 12px;
+            background: #fafcfd;
+            margin-bottom: 8px;
+        }
+
+        .input-group .prefix {
+            font-weight: 700;
+            color: #006d87;
+            margin-right: 8px;
+            font-size: 14px;
+        }
+
+        .input-group input,
+        .input-group select {
+            border: none;
+            background: transparent;
+            width: 100%;
+            font-size: 14px;
+            outline: none;
+            color: #1c2b33;
+        }
+
+        .account-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .account-tile {
+            background: #f6f9fb;
+            border: 1px solid #e6edf2;
+            border-radius: 12px;
+            padding: 12px 6px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .account-tile span {
+            display: block;
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .auth-tab {
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #006d87;
+            background: #fff;
+            color: #006d87;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .auth-tab.active {
+            background: #006d87;
+            color: #fff;
+        }
+
+        .invest-item {
+            border: 1px solid #e6edf2;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #fafcfd;
+        }
+
+        .rules-list {
+            margin: 0;
+            padding-left: 18px;
+            font-size: 13px;
+            line-height: 1.55;
+            color: #4b5563;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            display: flex;
+            justify-content: space-around;
+            padding: 9px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+            z-index: 50;
+        }
+
+        .nav-item {
+            text-align: center;
+            cursor: pointer;
+            color: #6c7a89;
+            font-size: 11px;
+            flex: 1;
+        }
+
+        .nav-item.active {
+            color: #006d87;
+            font-weight: 700;
+        }
+
+        .nav-item span {
+            font-size: 19px;
+            display: block;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 200;
+        }
+
+        .modal-backdrop.show {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 20px;
+            max-width: 420px;
+            width: 100%;
+        }
+
+        .toast {
+            position: fixed;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c2b33;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            z-index: 300;
+            max-width: 92%;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
     </style>
 </head>
-<body class="antialiased">
+<body>
+    <div id="toast" class="toast"></div>
 
-    <div class="site-shell">
+    <!-- Приветственное окно как на видео -->
+    <div id="welcomeModal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3 style="margin:0 0 8px;">MoneyHub’га кош келиңиз</h3>
+            <p style="font-size:13px;color:#4b5563;line-height:1.5;margin:0 0 12px;">
+                1. Катталуу бонусу: 350 сом<br>
+                2. Минималдуу чыгаруу суммасы: 350 сом<br>
+                3. Комиссия: 15% | Статус: VIP 1 талап кылынат
+            </p>
+            <a class="btn btn-tg" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer">
+                Коомчулукка кошулуу (@MoneyHub_help)
+            </a>
+            <button type="button" class="btn btn-primary" onclick="closeWelcomeModal()">
+                Азыр инвестициялоону баштаңыз →
+            </button>
+        </div>
+    </div>
 
-        <!-- ========================================================= -->
-        <!-- AUTHENTICATION SCREEN                                     -->
-        <!-- ========================================================= -->
-        <div id="auth-screen" class="flex-1 flex flex-col md:flex-row bg-white min-h-screen">
-            <div class="teal-gradient text-white px-6 py-10 md:w-5/12 md:flex md:flex-col md:justify-between rounded-b-[2rem] md:rounded-none md:rounded-r-[2rem] shadow-lg relative overflow-hidden">
-                <div class="absolute -right-10 -top-10 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="relative z-10">
-                    <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center mb-4">
-                        <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                            <path d="M2 17l10 5 10-5"/>
-                            <path d="M2 12l10 5 10-5"/>
-                        </svg>
-                    </div>
-                    <h1 class="text-3xl font-extrabold tracking-tight">MoneyHub</h1>
-                    <p class="text-sm text-cyan-100 mt-1.5 font-medium">Акылдуу инвестициялык платформа</p>
-                    <p class="hidden md:block text-xs text-cyan-50/90 mt-6 leading-relaxed">
-                        Ар бир аккаунт өзүнчө сакталат: баланс, активдүү пландар, банк эсеби жана транзакциялар башка колдонуучулар менен аралашпайт.
-                    </p>
-                </div>
-                <div class="hidden md:flex items-center justify-between text-xs text-cyan-100 pt-8 border-t border-white/15">
-                    <span>🔒 Сырсөз текшерүү</span>
-                    <span>⚡ Тез синхрондоо</span>
-                    <span>💎 7 VIP план</span>
+    <!-- Модалка авторизации / регистрации -->
+    <div id="authModal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3 style="margin:0 0 12px;">MoneyHub аккаунт</h3>
+            <div class="auth-tabs">
+                <button type="button" id="authTabLogin" class="auth-tab active" onclick="setAuthMode('login')">Кирүү</button>
+                <button type="button" id="authTabRegister" class="auth-tab" onclick="setAuthMode('register')">Каттоо</button>
+            </div>
+
+            <label class="field-label">Телефон номери</label>
+            <div class="input-group">
+                <span class="prefix">+996</span>
+                <input type="tel" id="authPhone" placeholder="556117318">
+            </div>
+
+            <label class="field-label">Сырсөз</label>
+            <div class="input-group">
+                <input type="password" id="authPassword" placeholder="Кеминде 6 белги">
+            </div>
+
+            <div id="inviteCodeField" style="display:none;">
+                <label class="field-label">Чакыруу коду (милдеттүү эмес)</label>
+                <div class="input-group">
+                    <input type="text" id="authInviteCode" placeholder="Мисалы: MH4821">
                 </div>
             </div>
 
-            <div class="px-5 py-7 md:px-10 md:py-12 md:w-7/12 flex-1 flex flex-col justify-center max-w-md w-full mx-auto">
-                <div class="flex border-b border-cardBorder mb-6">
-                    <button id="tab-btn-login" onclick="switchAuthTab('login')" class="flex-1 pb-3 text-sm font-bold border-b-2 border-tealDeep text-tealDeep transition">
-                        Кирүү
-                    </button>
-                    <button id="tab-btn-register" onclick="switchAuthTab('register')" class="flex-1 pb-3 text-sm font-bold border-b-2 border-transparent text-slate-400 transition">
-                        Каттоо
-                    </button>
+            <button type="button" id="authSubmitBtn" class="btn btn-primary" onclick="submitAuth()">Кирүү</button>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <div class="topbar">
+            <div>
+                <h2 id="pageTitle" class="topbar-title">Башкы бет</h2>
+                <div id="headerUserMeta" class="topbar-sub">ID: —</div>
+            </div>
+            <a class="tg-chip" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer">@MoneyHub_help</a>
+        </div>
+
+        <!-- БАШКЫ БЕТ -->
+        <div id="tab-home" class="tab-content active">
+            <div class="balance-banner">
+                <div style="font-size:12px;opacity:0.9;">ЖАЛПЫ БАЛАНС</div>
+                <div class="balance-main"><span id="homeBalance">350.00</span> сом</div>
+                <div class="balance-meta">
+                    <span>Мүчөлөр: <strong id="homeMembers">0</strong></span>
+                    <span>VIP: <strong id="homeVip">VIP 0</strong></span>
                 </div>
+            </div>
 
-                <!-- Login Form -->
-                <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4 fade-in">
-                    <h2 class="text-xl font-extrabold text-slateDark">Кайра кош келиңиз</h2>
-                    <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-600 text-xs font-semibold rounded-xl px-3.5 py-2.5"></div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Телефон номери</label>
-                        <div class="flex items-center border border-cardBorder rounded-xl bg-slate-50 px-3.5 py-3 focus-within:border-tealMid focus-within:bg-white transition">
-                            <span class="text-sm font-bold text-slate-500 pr-2.5 border-r border-slate-200">+996</span>
-                            <input id="login-phone" type="tel" required placeholder="555 123 456" class="w-full bg-transparent text-sm font-semibold text-slateDark pl-2.5 outline-none">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Сырсөз</label>
-                        <div class="flex items-center border border-cardBorder rounded-xl bg-slate-50 px-3.5 py-3 focus-within:border-tealMid focus-within:bg-white transition">
-                            <input id="login-password" type="password" required placeholder="••••••••" class="w-full bg-transparent text-sm font-semibold text-slateDark outline-none">
-                        </div>
-                    </div>
-
-                    <button type="submit" class="w-full teal-gradient text-white font-bold text-sm py-3.5 rounded-xl shadow-md hover:opacity-95 active:scale-[0.99] transition">
-                        Кирүү
+            <div class="card">
+                <div class="section-title">⚡ Тез жетүү</div>
+                <div class="quick-grid">
+                    <a class="quick-btn" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer">
+                        <span>💳</span>
+                        <span>Толтуруу</span>
+                    </a>
+                    <button type="button" class="quick-btn" onclick="switchTab('withdraw', 'Чыгаруу')">
+                        <span>💸</span>
+                        <span>Чыгаруу</span>
                     </button>
-
-                    <p class="text-center text-xs text-slate-500 pt-1">
-                        Аккаунтуңуз жокпу? <button type="button" onclick="switchAuthTab('register')" class="font-bold text-tealDeep hover:underline">Каттоо</button>
-                    </p>
-                </form>
-
-                <!-- Register Form -->
-                <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-4 fade-in">
-                    <h2 class="text-xl font-extrabold text-slateDark">Аккаунт түзүү</h2>
-                    <div id="register-error" class="hidden bg-red-50 border border-red-200 text-red-600 text-xs font-semibold rounded-xl px-3.5 py-2.5"></div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Телефон номери</label>
-                        <div class="flex items-center border border-cardBorder rounded-xl bg-slate-50 px-3.5 py-3 focus-within:border-tealMid focus-within:bg-white transition">
-                            <span class="text-sm font-bold text-slate-500 pr-2.5 border-r border-slate-200">+996</span>
-                            <input id="reg-phone" type="tel" required placeholder="Номериңизди киргизиңиз" class="w-full bg-transparent text-sm font-semibold text-slateDark pl-2.5 outline-none">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Сырсөз</label>
-                        <div class="flex items-center border border-cardBorder rounded-xl bg-slate-50 px-3.5 py-3 focus-within:border-tealMid focus-within:bg-white transition">
-                            <input id="reg-password" type="password" minlength="6" required placeholder="Кеминде 6 белги" class="w-full bg-transparent text-sm font-semibold text-slateDark outline-none">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Чакыруу коду</label>
-                        <div class="flex items-center border border-cardBorder rounded-xl bg-slate-50 px-3.5 py-3 focus-within:border-tealMid focus-within:bg-white transition">
-                            <input id="reg-invite" type="text" placeholder="Милдеттүү эмес" class="w-full bg-transparent text-sm font-semibold text-slateDark outline-none">
-                        </div>
-                    </div>
-
-                    <div class="bg-tealSoft border border-tealMid/20 rounded-xl p-3 flex items-center gap-2.5">
-                        <span class="text-lg">🎁</span>
-                        <p class="text-xs font-semibold text-tealDeep">Катталганыңыз үчүн <span class="font-extrabold">350.00 сом</span> бонус берилет!</p>
-                    </div>
-
-                    <button type="submit" class="w-full teal-gradient text-white font-bold text-sm py-3.5 rounded-xl shadow-md hover:opacity-95 active:scale-[0.99] transition">
-                        Аккаунт түзүү
+                    <button type="button" class="quick-btn" onclick="switchTab('checkin', 'Күнүмдүк кирүү')">
+                        <span>🎁</span>
+                        <span>Кирүү</span>
                     </button>
+                    <a class="quick-btn" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer">
+                        <span>🎧</span>
+                        <span>Колдоо</span>
+                    </a>
+                </div>
+            </div>
 
-                    <p class="text-center text-xs text-slate-500 pt-1">
-                        Аккаунтуңуз барбы? <button type="button" onclick="switchAuthTab('login')" class="font-bold text-tealDeep hover:underline">Кирүү</button>
-                    </p>
-                </form>
+            <div class="card">
+                <div class="section-title">📦 Инвестициялык пландар</div>
+                <div class="plans-grid">
+                    <div class="plan-card">
+                        <div>
+                            <div class="plan-badge">Лимит: 1</div>
+                            <div class="plan-name">Акысыз продукт</div>
+                            <div class="plan-row"><span>Мөөнөт</span><strong>365 күн</strong></div>
+                            <div class="plan-row"><span>Күндүк</span><strong>10 сом</strong></div>
+                            <div class="plan-row"><span>Баасы</span><strong>0 сом</strong></div>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="buyPlan('free')">Сатып алуу</button>
+                    </div>
+
+                    <div class="plan-card">
+                        <div>
+                            <div class="plan-badge">VIP 1</div>
+                            <div class="plan-name">VIP-1</div>
+                            <div class="plan-row"><span>Мөөнөт</span><strong>180 күн</strong></div>
+                            <div class="plan-row"><span>Күндүк</span><strong>80 сом</strong></div>
+                            <div class="plan-row"><span>Баасы</span><strong>300 сом</strong></div>
+                        </div>
+                        <button type="button" id="vipPlanBtn" class="btn btn-warn" onclick="buyPlan('vip1')">300 сом</button>
+                    </div>
+
+                    <div class="plan-card">
+                        <div>
+                            <div class="plan-badge">VIP 2</div>
+                            <div class="plan-name">VIP-2</div>
+                            <div class="plan-row"><span>Мөөнөт</span><strong>180 күн</strong></div>
+                            <div class="plan-row"><span>Күндүк</span><strong>350 сом</strong></div>
+                            <div class="plan-row"><span>Баасы</span><strong>1000 сом</strong></div>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="buyPlan('vip2')">1000 сом</button>
+                    </div>
+
+                    <div class="plan-card">
+                        <div>
+                            <div class="plan-badge">VIP 3</div>
+                            <div class="plan-name">VIP-3</div>
+                            <div class="plan-row"><span>Мөөнөт</span><strong>180 күн</strong></div>
+                            <div class="plan-row"><span>Күндүк</span><strong>630 сом</strong></div>
+                            <div class="plan-row"><span>Баасы</span><strong>2000 сом</strong></div>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="buyPlan('vip3')">2000 сом</button>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- MAIN APPLICATION SHELL                                    -->
-        <!-- ========================================================= -->
-        <div id="main-app" class="hidden flex-1 flex flex-col min-h-screen">
-
-            <!-- Desktop / Tablet Top Header -->
-            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-cardBorder px-4 md:px-6 py-3 flex items-center justify-between gap-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl teal-gradient text-white flex items-center justify-center font-extrabold">M</div>
-                    <div>
-                        <div class="text-sm font-extrabold text-slateDark leading-none">MoneyHub</div>
-                        <div id="header-phone" class="text-[11px] text-slate-500 mt-0.5">+996</div>
-                    </div>
+        <!-- КИРЕШЕЛЕР -->
+        <div id="tab-income" class="tab-content">
+            <div class="card stats-row">
+                <div class="stat-item">
+                    <div class="stat-value" id="activePlansCount">0</div>
+                    <div class="stat-label">Активдүү пландар</div>
                 </div>
-
-                <nav class="hidden sm:flex items-center gap-1">
-                    <button onclick="switchTab('home')" data-tab="home" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-bold text-tealDeep bg-tealSoft transition">Башкы бет</button>
-                    <button onclick="switchTab('income')" data-tab="income" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 transition">Кирешелер</button>
-                    <button onclick="switchTab('account')" data-tab="account" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 transition">Аккаунт</button>
-                </nav>
-
-                <div class="flex items-center gap-2">
-                    <span class="hidden md:inline-flex items-center px-3 py-1.5 rounded-xl bg-tealSoft text-tealDeep text-xs font-extrabold">
-                        <span class="js-balance-fixed">0.00</span> сом
-                    </span>
-                    <button onclick="openTelegram(event)" class="teal-gradient text-white text-xs font-bold px-3 py-2 rounded-xl">Колдоо</button>
-                    <button onclick="handleLogout()" class="border border-red-300 text-red-500 hover:bg-red-50 text-xs font-bold px-3 py-2 rounded-xl transition">Чыгуу</button>
+                <div class="stat-item">
+                    <div class="stat-value-blue" id="dailyIncomeSum">0.00</div>
+                    <div class="stat-label">Күндүк киреше</div>
                 </div>
-            </header>
+            </div>
+            <div class="card">
+                <div class="section-title">Менин инвестицияларым</div>
+                <div id="investmentsList"></div>
+            </div>
+        </div>
 
-            <main id="app-content" class="flex-1 pb-24 sm:pb-8 overflow-y-auto">
-
-                <!-- TAB 1: HOME -->
-                <section id="view-home" class="fade-in">
-                    <div class="teal-gradient text-white px-4 md:px-6 pt-6 pb-7 md:rounded-b-[1.75rem] shadow-md">
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-                            <div class="md:col-span-2">
-                                <p class="text-[11px] font-semibold uppercase tracking-wider text-cyan-100">ЖАЛПЫ БАЛАНС</p>
-                                <p class="text-4xl font-extrabold tracking-tight mt-0.5"><span class="js-balance-fixed">0.00</span> <span class="text-lg font-bold">сом</span></p>
-                            </div>
-                            <div class="grid grid-cols-2 gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-white/15">
-                                <div class="bg-white/10 rounded-xl p-3">
-                                    <p class="text-[10px] text-cyan-100">Буйрутмалар</p>
-                                    <p class="text-lg font-extrabold js-orders-count">0</p>
-                                </div>
-                                <div class="bg-white/10 rounded-xl p-3">
-                                    <p class="text-[10px] text-cyan-100">Жалпы пайда</p>
-                                    <p class="text-lg font-extrabold"><span class="js-total-profit">0.00</span> сом</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="px-3.5 md:px-6 pt-5 space-y-5">
-                        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-cardBorder grid grid-cols-4 gap-2 text-center">
-                            <a href="#" onclick="openTelegram(event)" class="flex flex-col items-center gap-1.5 py-1 rounded-xl hover:bg-slate-50">
-                                <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center font-bold">+</div>
-                                <span class="text-[11px] font-bold text-slateDark">Толуктоо</span>
-                            </a>
-                            <button onclick="openWithdrawModal()" class="flex flex-col items-center gap-1.5 py-1 rounded-xl hover:bg-slate-50">
-                                <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center font-bold">↓</div>
-                                <span class="text-[11px] font-bold text-slateDark">Чыгаруу</span>
-                            </button>
-                            <button id="checkin-btn" onclick="claimDailyCheckin()" class="flex flex-col items-center gap-1.5 py-1 rounded-xl hover:bg-slate-50">
-                                <div id="checkin-icon" class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center font-bold">✓</div>
-                                <span id="checkin-label" class="text-[11px] font-bold text-slateDark">Кирүү</span>
-                            </button>
-                            <button onclick="openSubpage('treasure')" class="flex flex-col items-center gap-1.5 py-1 rounded-xl hover:bg-slate-50">
-                                <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center font-bold">🎁</div>
-                                <span class="text-[11px] font-bold text-slateDark">Кенч</span>
-                            </button>
-                        </div>
-
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between px-0.5">
-                                <h3 class="text-base font-extrabold text-slateDark">Инвестициялык пландар</h3>
-                                <span class="text-xs font-bold text-tealDeep bg-tealSoft px-3 py-1 rounded-full">7 план</span>
-                            </div>
-                            <div id="plans-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- TAB 2: INCOME -->
-                <section id="view-income" class="hidden fade-in px-3.5 md:px-6 pt-5 space-y-4">
-                    <h2 class="text-xl font-extrabold text-slateDark">Менин инвестицияларым</h2>
-                    <div class="teal-gradient text-white rounded-2xl p-5 shadow-md grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <p class="text-[10px] font-bold uppercase text-cyan-100">ЖАЛПЫ КИРЕШЕ</p>
-                            <p class="text-3xl font-extrabold mt-0.5"><span class="js-total-profit">0.00</span> сом</p>
-                        </div>
-                        <div>
-                            <p class="text-[10px] text-cyan-100">Активдүү пландар</p>
-                            <p class="text-2xl font-extrabold js-orders-count">0</p>
-                        </div>
-                        <div>
-                            <p class="text-[10px] text-cyan-100">Жеткиликтүү баланс</p>
-                            <p class="text-2xl font-extrabold"><span class="js-balance">0</span> сом</p>
-                        </div>
-                    </div>
-                    <div id="active-plans-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-                </section>
-
-                <!-- TAB 3: ACCOUNT -->
-                <section id="view-account" class="hidden fade-in px-3.5 md:px-6 pt-5 space-y-4">
-                    <div class="teal-gradient text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                        <div>
-                            <h2 class="text-lg font-extrabold">Менин Аккаунт</h2>
-                            <p id="account-phone-display" class="text-xs text-cyan-100">+996</p>
-                        </div>
-                        <div class="text-left sm:text-right">
-                            <p class="text-[10px] uppercase text-cyan-100">БАЛАНС</p>
-                            <p class="text-3xl font-extrabold"><span class="js-balance-fixed">0.00</span> сом</p>
-                        </div>
-                    </div>
-
-                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-cardBorder grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                        <button onclick="openSubpage('treasure')" class="p-3.5 rounded-xl bg-slate-50 hover:bg-tealSoft text-left transition">
-                            <div class="text-lg mb-1">🎁</div>
-                            <div class="text-xs font-extrabold text-slateDark">Кенч</div>
-                        </button>
-                        <button onclick="openSubpage('bank')" class="p-3.5 rounded-xl bg-slate-50 hover:bg-tealSoft text-left transition">
-                            <div class="text-lg mb-1">🏦</div>
-                            <div class="text-xs font-extrabold text-slateDark">Банк эсеби</div>
-                        </button>
-                        <button onclick="openSubpage('transactions')" class="p-3.5 rounded-xl bg-slate-50 hover:bg-tealSoft text-left transition">
-                            <div class="text-lg mb-1">📄</div>
-                            <div class="text-xs font-extrabold text-slateDark">Менин жазууларым</div>
-                        </button>
-                        <button onclick="openSubpage('withdraw-history')" class="p-3.5 rounded-xl bg-slate-50 hover:bg-tealSoft text-left transition">
-                            <div class="text-lg mb-1">💸</div>
-                            <div class="text-xs font-extrabold text-slateDark">Чыгаруу тарыхы</div>
-                        </button>
-                        <button onclick="openModal('password-modal')" class="p-3.5 rounded-xl bg-slate-50 hover:bg-tealSoft text-left transition">
-                            <div class="text-lg mb-1">🔐</div>
-                            <div class="text-xs font-extrabold text-slateDark">Сырсөздү өзгөртүү</div>
-                        </button>
-                        <button onclick="openModal('download-modal')" class="p-3.5 rounded-xl bg-slate-50 hover:bg-tealSoft text-left transition">
-                            <div class="text-lg mb-1">📲</div>
-                            <div class="text-xs font-extrabold text-slateDark">Колдонмону жүктөө</div>
-                        </button>
-                    </div>
-                </section>
-
-                <!-- SUBPAGES -->
-                <section id="subpage-bank" class="hidden fade-in px-4 md:px-6 pt-5 max-w-xl">
-                    <button onclick="closeSubpage()" class="mb-4 text-xs font-bold text-tealDeep">← Артка</button>
-                    <form onsubmit="saveBankCard(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-cardBorder space-y-4">
-                        <h2 class="text-base font-extrabold">Банк картасы</h2>
-                        <input id="bank-name" type="text" required placeholder="Чыныгы атыңыз" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm bg-slate-50 outline-none focus:border-tealMid">
-                        <select id="bank-code" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm bg-slate-50 outline-none focus:border-tealMid">
-                            <option value="Kompanion Bank">Kompanion Bank</option>
-                            <option value="O!Bank">O!Bank</option>
-                            <option value="Bakai Bank">Bakai Bank</option>
-                            <option value="M Bank">M Bank</option>
-                            <option value="Optima Bank">Optima Bank</option>
-                        </select>
-                        <input id="bank-account" type="text" required placeholder="Эсеп номери" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm bg-slate-50 outline-none focus:border-tealMid">
-                        <button type="submit" class="w-full teal-gradient text-white font-bold text-sm py-3.5 rounded-xl">Ырастоо</button>
-                        <div id="saved-bank-info" class="hidden bg-tealSoft text-tealDeep rounded-xl p-3 text-xs font-semibold">
-                            <span id="saved-bank-text"></span>
-                        </div>
-                    </form>
-                </section>
-
-                <section id="subpage-transactions" class="hidden fade-in px-4 md:px-6 pt-5">
-                    <button onclick="closeSubpage()" class="mb-4 text-xs font-bold text-tealDeep">← Артка</button>
-                    <h2 class="text-base font-extrabold mb-3">Баланс жазуусу</h2>
-                    <div id="transactions-list" class="space-y-3"></div>
-                </section>
-
-                <section id="subpage-withdraw-history" class="hidden fade-in px-4 md:px-6 pt-5">
-                    <button onclick="closeSubpage()" class="mb-4 text-xs font-bold text-tealDeep">← Артка</button>
-                    <h2 class="text-base font-extrabold mb-3">Чыгаруу тарыхы</h2>
-                    <div id="withdraw-history-list" class="space-y-3"></div>
-                </section>
-
-                <section id="subpage-treasure" class="hidden fade-in px-4 md:px-6 pt-5 max-w-md">
-                    <button onclick="closeSubpage()" class="mb-4 text-xs font-bold text-tealDeep">← Артка</button>
-                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-cardBorder text-center space-y-3">
-                        <div class="text-4xl">🎁</div>
-                        <h3 class="text-base font-extrabold">Күнүмдүк белек коду</h3>
-                        <input id="treasure-code" type="text" placeholder="Белек кодун киргизиңиз" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm bg-slate-50 outline-none focus:border-tealMid">
-                        <button onclick="claimTreasure()" class="w-full teal-gradient text-white font-bold text-sm py-3 rounded-xl">Сыйлык алуу</button>
-                    </div>
-                </section>
-            </main>
-
-            <!-- Mobile Bottom Navigation -->
-            <nav id="bottom-nav" class="sm:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-cardBorder px-2 py-2 flex items-center justify-around z-30">
-                <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-0.5 flex-1 py-1 text-tealDeep">
-                    <span class="text-[11px] font-bold">Башкы бет</span>
+        <!-- КҮНҮМДҮК КИРҮҮ -->
+        <div id="tab-checkin" class="tab-content">
+            <div class="card" style="text-align:center;">
+                <div style="font-size:13px;color:#6c7a89;">КҮНҮМДҮК БОНУС</div>
+                <div style="font-size:32px;font-weight:800;color:#006d87;margin:6px 0;">5 сом</div>
+                <div style="font-size:13px;color:#4b5563;margin-bottom:14px;">
+                    Баланс: <strong id="checkinBalance">350.00</strong> сом
+                </div>
+                <button type="button" id="checkinBtn" class="btn btn-primary" onclick="claimDailyCheckin()">
+                    Азыр кирүү
                 </button>
-                <button onclick="switchTab('income')" data-tab="income" class="nav-btn flex flex-col items-center gap-0.5 flex-1 py-1 text-slate-400">
-                    <span class="text-[11px] font-bold">Кирешелер</span>
+            </div>
+        </div>
+
+        <!-- КОМАНДА -->
+        <div id="tab-team" class="tab-content">
+            <div class="invite-card">
+                <div style="font-size:14px;font-weight:600;">Сиздин чакыруу шилтемеңиз</div>
+                <div class="invite-box">
+                    <input type="text" id="refLinkInput" readonly>
+                    <button type="button" class="btn-copy" onclick="copyRefLink()">Көчүрүү</button>
+                </div>
+                <button type="button" class="btn btn-soft" style="color:#fff;background:rgba(255,255,255,0.2);border-style:dashed;" onclick="simulateInvite()">
+                    + Тест: Дос чакыруу (+1)
                 </button>
-                <button onclick="switchTab('account')" data-tab="account" class="nav-btn flex flex-col items-center gap-0.5 flex-1 py-1 text-slate-400">
-                    <span class="text-[11px] font-bold">Аккаунт</span>
-                </button>
-            </nav>
-        </div>
-    </div>
-
-    <!-- MODALS -->
-    <div id="withdraw-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-5">
-        <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold">Каражатты чыгаруу</h3>
-                <button onclick="closeModal('withdraw-modal')" class="text-slate-400 text-2xl leading-none">&times;</button>
             </div>
-            <p class="text-xs text-slate-500">Баланс: <span class="font-bold text-tealDeep js-balance-fixed">0.00</span> сом (мин. 350 сом)</p>
-            <input id="withdraw-amount" type="number" placeholder="Сумманы киргизиңиз" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm bg-slate-50 outline-none focus:border-tealMid">
-            <button onclick="submitWithdraw()" class="w-full teal-gradient text-white font-bold text-sm py-3.5 rounded-xl">Чыгарууга өтүнүч берүү</button>
-        </div>
-    </div>
 
-    <div id="password-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-5">
-        <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-3.5">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold">Сырсөздү өзгөртүү</h3>
-                <button onclick="closeModal('password-modal')" class="text-slate-400 text-2xl leading-none">&times;</button>
+            <div class="card stats-row">
+                <div class="stat-item">
+                    <div class="stat-value"><span id="totalCommission">0.00</span> сом</div>
+                    <div class="stat-label">Комиссия</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalMembers">0</div>
+                    <div class="stat-label">Мүчөлөр</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalDeposits">0</div>
+                    <div class="stat-label">Депозиттер</div>
+                </div>
             </div>
-            <input id="old-pass" type="password" placeholder="Учурдагы сырсөз" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm bg-slate-50 outline-none focus:border-tealMid">
-            <input id="new-pass" type="password" placeholder="Жаңы сырсөз (мин. 6 белги)" class="w-full border border-cardBorder rounded-xl px-3.5 py-3 text-sm bg-slate-50 outline-none focus:border-tealMid">
-            <button onclick="changePassword()" class="w-full teal-gradient text-white font-bold text-sm py-3 rounded-xl">Сактоо</button>
-        </div>
-    </div>
 
-    <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-5">
-        <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl text-center space-y-3.5">
-            <h3 class="text-base font-extrabold">MoneyHub тиркемеси</h3>
-            <p class="text-xs text-slate-500">Браузердин менюсунан «Башкы экранга кошуу» баскычын басыңыз.</p>
-            <button onclick="closeModal('download-modal')" class="w-full teal-gradient text-white font-bold text-sm py-3 rounded-xl">Түшүнүктүү</button>
-        </div>
-    </div>
-
-    <div id="alert-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-6">
-        <div class="bg-white w-full max-w-xs rounded-2xl overflow-hidden shadow-2xl text-center">
-            <div class="p-5">
-                <h3 id="alert-title" class="text-sm font-extrabold text-slateDark mb-1"></h3>
-                <p id="alert-message" class="text-xs text-slate-600 leading-relaxed"></p>
+            <div class="card">
+                <div class="team-header"><strong>А командасы</strong><span class="badge">25%</span></div>
+                <div class="stats-row">
+                    <div class="stat-item"><div class="stat-value-blue">25%</div><div class="stat-label">Кайтарым</div></div>
+                    <div class="stat-item"><div class="stat-value" id="teamAMembers">0</div><div class="stat-label">Мүчөлөр</div></div>
+                    <div class="stat-item"><div class="stat-value" id="teamACommission">0.00</div><div class="stat-label">Комиссия</div></div>
+                </div>
             </div>
-            <div class="border-t border-slate-100">
-                <button onclick="closeModal('alert-modal')" class="w-full py-3 text-sm font-bold text-tealDeep hover:bg-slate-50">OK</button>
+
+            <div class="card">
+                <div class="team-header"><strong>В командасы</strong><span class="badge">3%</span></div>
+                <div class="stats-row">
+                    <div class="stat-item"><div class="stat-value-blue">3%</div><div class="stat-label">Кайтарым</div></div>
+                    <div class="stat-item"><div class="stat-value" id="teamBMembers">0</div><div class="stat-label">Мүчөлөр</div></div>
+                    <div class="stat-item"><div class="stat-value" id="teamBCommission">0.00</div><div class="stat-label">Комиссия</div></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="team-header"><strong>С командасы</strong><span class="badge">2%</span></div>
+                <div class="stats-row">
+                    <div class="stat-item"><div class="stat-value-blue">2%</div><div class="stat-label">Кайтарым</div></div>
+                    <div class="stat-item"><div class="stat-value" id="teamCMembers">0</div><div class="stat-label">Мүчөлөр</div></div>
+                    <div class="stat-item"><div class="stat-value" id="teamCCommission">0.00</div><div class="stat-label">Комиссия</div></div>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] hidden bg-slateDark/90 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
-        <span id="toast-msg"></span>
+        <!-- ЧЫГАРУУ -->
+        <div id="tab-withdraw" class="tab-content">
+            <div class="card">
+                <div class="section-title">💲 Сумманы киргизүү</div>
+                <div class="input-group">
+                    <span class="prefix">сом</span>
+                    <input type="number" id="withdrawAmount" placeholder="Чыгаруу суммасы (мин. 350)" min="350" max="500000">
+                </div>
+                <div style="font-size:12px;color:#6c7a89;">
+                    Баланс: <strong id="withdrawBalance">350.00</strong> сом | Статус: <strong id="withdrawVipBadge" style="color:#e63946;">VIP 0</strong>
+                </div>
+            </div>
+
+            <div id="bankCardBlock" class="card">
+                <div class="section-title">💳 Банк эсеби (Өзүңүздүн банкыңыз)</div>
+                <label class="field-label" for="bankName">Банк</label>
+                <div class="input-group">
+                    <select id="bankName" onchange="toggleCustomBank()">
+                        <option value="MBANK">MBANK</option>
+                        <option value="O!Bank">O!Bank</option>
+                        <option value="Optima Bank">Optima Bank</option>
+                        <option value="BakAi">BakAi</option>
+                        <option value="DemirBank">DemirBank</option>
+                        <option value="KICB">KICB</option>
+                        <option value="Башка">Башка банк</option>
+                    </select>
+                </div>
+                <div id="customBankWrap" style="display:none;">
+                    <label class="field-label" for="customBankName">Банктын аты</label>
+                    <div class="input-group">
+                        <input type="text" id="customBankName" placeholder="Мисалы: Айыл Банк">
+                    </div>
+                </div>
+                <label class="field-label" for="accountHolder">Эсептин аты</label>
+                <div class="input-group">
+                    <input type="text" id="accountHolder" placeholder="Аты-жөнүңүз">
+                </div>
+                <label class="field-label" for="accountNumber">Эсеп номери / Карта / Телефон</label>
+                <div class="input-group">
+                    <input type="text" id="accountNumber" placeholder="+996...">
+                </div>
+                <button type="button" class="btn btn-soft" onclick="saveBankDetails(true)">Реквизиттерди сактоо</button>
+            </div>
+
+            <button type="button" class="btn btn-primary" style="padding:14px;font-size:15px;margin-bottom:12px;" onclick="confirmWithdraw()">Ырастоо</button>
+
+            <div class="card">
+                <div class="section-title">Акча чыгаруу эрежелери</div>
+                <ol class="rules-list">
+                    <li>Минималдуу сумма — 350 сом, максималдуу — 500 000 сом.</li>
+                    <li>Бардык операциялардан 15% комиссия кармалат.</li>
+                    <li>Чыгаруу үчүн VIP 1 сатып алуу керек.</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- АККАУНТ -->
+        <div id="tab-account" class="tab-content">
+            <div class="card">
+                <div class="section-title">Менин аккаунтум</div>
+                <p style="margin:4px 0;">Телефон: <strong id="accPhone">—</strong></p>
+                <p style="margin:4px 0;">Баланс: <strong id="accBalance">350.00</strong> сом</p>
+                <p style="margin:4px 0;">Статус: <strong id="accVip" style="color:#e63946;">VIP 0</strong></p>
+                <p style="margin:4px 0;">Чакыруу коду: <strong id="accRefCode">—</strong></p>
+                <p style="margin:4px 0;">Банк: <strong id="accBank">Киргизиле элек</strong></p>
+
+                <div class="account-grid" style="margin-top:12px;">
+                    <a class="account-tile" style="text-decoration:none;color:inherit;" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer">
+                        <span>💳</span>Толтуруу
+                    </a>
+                    <div class="account-tile" onclick="switchTab('withdraw', 'Чыгаруу')">
+                        <span>🏦</span>Банк эсеби
+                    </div>
+                    <a class="account-tile" style="text-decoration:none;color:inherit;" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer">
+                        <span>🎧</span>Колдоо
+                    </a>
+                </div>
+
+                <button type="button" id="accBuyVipBtn" class="btn btn-warn" onclick="buyPlan('vip1')">VIP 1 сатып алуу (300 сом)</button>
+                <button type="button" class="btn btn-danger-outline" onclick="logoutUser()">Чыгуу</button>
+            </div>
+        </div>
+
+        <!-- НИЖНЕЕ МЕНЮ -->
+        <div class="bottom-nav">
+            <div id="nav-home" class="nav-item active" onclick="switchTab('home', 'Башкы бет')"><span>🏠</span><p>Башкы бет</p></div>
+            <div id="nav-income" class="nav-item" onclick="switchTab('income', 'Кирешелер')"><span>📈</span><p>Кирешелер</p></div>
+            <div id="nav-team" class="nav-item" onclick="switchTab('team', 'Команда')"><span>👥</span><p>Команда</p></div>
+            <div id="nav-account" class="nav-item" onclick="switchTab('account', 'Аккаунт')"><span>👤</span><p>Аккаунт</p></div>
+        </div>
     </div>
 
     <script>
-        const TELEGRAM_USER = "MoneyHub_help";
-        const TELEGRAM_URL = "https://t.me/" + TELEGRAM_USER;
-        const CHECKIN_REWARD = 10;
-        const SESSION_KEY = "moneyhub_session_phone_v2";
-        const USERS_CACHE_KEY = "moneyhub_users_v2";
+        const TG_SUPPORT_URL = 'https://t.me/MoneyHub_help';
+        const DB_KEY = 'moneyHub_accounts_v1';
+        const SESSION_KEY = 'moneyHub_session_v1';
+        const WELCOME_KEY = 'moneyHub_welcome_seen_v1';
 
-        const plans = [
-            { id: 'vip1', name: 'VIP-1', sub: 'Air Purifier Pro', days: 180, rate: '8%', daily: 80, total: 14400, price: 1000, btn: '1000 сом' },
-            { id: 'vip2', name: 'VIP-2', sub: 'Eco Power Station', days: 180, rate: '9%', daily: 270, total: 48600, price: 3000, btn: '3000 сом' },
-            { id: 'vip3', name: 'VIP-3', sub: 'Smart Mesh Hub', days: 180, rate: '10%', daily: 500, total: 90000, price: 5000, btn: '5000 сом' },
-            { id: 'vip4', name: 'VIP-4', sub: 'Solar Panel Array', days: 180, rate: '13%', daily: 1350, total: 243000, price: 10000, btn: '10000 сом' },
-            { id: 'vip5', name: 'VIP-5', sub: 'Home Battery Pack', days: 180, rate: '14%', daily: 4300, total: 774000, price: 30000, btn: '30000 сом' },
-            { id: 'vip6', name: 'VIP-6', sub: 'Smart EV Charger', days: 180, rate: '15%', daily: 7500, total: 1350000, price: 50000, btn: '50000 сом' },
-            { id: 'vip7', name: 'VIP-7', sub: 'Drone Dock Station', days: 180, rate: '15%', daily: 15500, total: 2790000, price: 100000, btn: '100000 сом' },
-        ];
+        const PLANS = {
+            free: { id: 'free', name: 'Акысыз продукт', price: 0, daily: 10, days: 365, limit: 1 },
+            vip1: { id: 'vip1', name: 'VIP-1', price: 300, daily: 80, days: 180, grantsVip1: true },
+            vip2: { id: 'vip2', name: 'VIP-2', price: 1000, daily: 350, days: 180 },
+            vip3: { id: 'vip3', name: 'VIP-3', price: 2000, daily: 630, days: 180 }
+        };
 
-        function emptyUserState(phoneKey = "", passwordHash = "") {
+        let authMode = 'login';
+        let db = loadDb();
+        let currentUser = ensureSession();
+
+        function loadDb() {
+            try {
+                return JSON.parse(localStorage.getItem(DB_KEY)) || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveDb() {
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+        }
+
+        function createAccount(phone, password) {
             return {
-                phone: phoneKey,
-                passwordHash,
+                phone,
+                password,
+                refCode: 'MH' + Math.floor(1000 + Math.random() * 9000),
                 balance: 350,
-                orders: [],
-                totalProfit: 0,
-                transactions: [],
-                withdrawals: [],
-                bankCard: null,
-                lastCheckinDate: ""
+                hasVip1: false,
+                teamA: 0,
+                teamB: 0,
+                teamC: 0,
+                commissionA: 0,
+                commissionB: 0,
+                commissionC: 0,
+                deposits: 0,
+                lastCheckinDate: '',
+                investments: [],
+                bank: { preset: 'MBANK', customName: '', holder: '', number: '' }
             };
         }
 
-        let appState = null;
-        window.appState = null;
-
-        function normalizePhoneKey(value) {
-            let digits = String(value || "").replace(/\D/g, "");
-            if (!digits) return "";
-            if (digits.startsWith("0")) digits = digits.slice(1);
-            return digits.startsWith("996") ? digits : "996" + digits;
-        }
-
-        function formatShortPhone(value) {
-            const digits = normalizePhoneKey(value);
-            return digits.startsWith("996") ? digits.slice(3) : digits;
-        }
-
-        async function hashPassword(password) {
-            const data = new TextEncoder().encode(String(password));
-            const digest = await crypto.subtle.digest("SHA-256", data);
-            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
-        }
-
-        function getUsersCache() {
-            try { return JSON.parse(localStorage.getItem(USERS_CACHE_KEY) || "{}"); }
-            catch { return {}; }
-        }
-
-        function saveUserToCache(state) {
-            if (!state?.phone) return;
-            const cache = getUsersCache();
-            cache[state.phone] = state;
-            localStorage.setItem(USERS_CACHE_KEY, JSON.stringify(cache));
-        }
-
-        function nowFormatted() {
-            const d = new Date();
-            const pad = n => String(n).padStart(2, '0');
-            return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-        }
-
-        function getTodayKey() {
-            const d = new Date();
-            const pad = n => String(n).padStart(2, '0');
-            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-        }
-
-        function setFormError(id, msg) {
-            const el = document.getElementById(id);
-            if (!el) return;
-            if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
-            el.textContent = msg;
-            el.classList.remove("hidden");
-        }
-
-        function saveState() {
-            if (!appState?.phone) return;
-            window.appState = appState;
-            saveUserToCache(appState);
-            if (window.MH_CLOUD?.syncUserState) {
-                window.MH_CLOUD.syncUserState(appState);
+        function ensureSession() {
+            const activePhone = localStorage.getItem(SESSION_KEY);
+            if (activePhone && db[activePhone]) {
+                return db[activePhone];
             }
+            const demo = createAccount('556117318', '123456');
+            db[demo.phone] = demo;
+            saveDb();
+            localStorage.setItem(SESSION_KEY, demo.phone);
+            return demo;
         }
-        window.saveState = saveState;
 
-        function bindCloudWhenReady(state = appState) {
-            if (!state?.phone) return;
-            const runBind = () => {
-                if (window.MH_CLOUD?.bindUserToFirestore && appState?.phone) {
-                    window.MH_CLOUD.bindUserToFirestore(appState.phone, appState);
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+        }
+
+        function closeWelcomeModal() {
+            localStorage.setItem(WELCOME_KEY, '1');
+            document.getElementById('welcomeModal').classList.remove('show');
+        }
+
+        function openAuthModal() {
+            document.getElementById('authModal').classList.add('show');
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            document.getElementById('authTabLogin').classList.toggle('active', mode === 'login');
+            document.getElementById('authTabRegister').classList.toggle('active', mode === 'register');
+            document.getElementById('inviteCodeField').style.display = mode === 'register' ? 'block' : 'none';
+            document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Кирүү' : 'Аккаунт түзүү';
+        }
+
+        function submitAuth() {
+            const phone = document.getElementById('authPhone').value.replace(/\D/g, '');
+            const password = document.getElementById('authPassword').value.trim();
+            const inviteCode = document.getElementById('authInviteCode').value.trim().toUpperCase();
+
+            if (phone.length < 6 || password.length < 4) {
+                alert('Телефонду жана сырсөздү туура киргизиңиз.');
+                return;
+            }
+
+            if (authMode === 'register') {
+                if (db[phone]) {
+                    alert('Бул номер мурунтан катталган.');
+                    return;
                 }
-            };
-            if (window.MH_CLOUD?.bindUserToFirestore) {
-                runBind();
-            } else {
-                window.addEventListener("mh-cloud-ready", runBind, { once: true });
-            }
-        }
+                const acc = createAccount(phone, password);
+                db[phone] = acc;
 
-        function openTelegram(e) {
-            if (e) e.preventDefault();
-            window.open(TELEGRAM_URL, '_blank', 'noopener,noreferrer');
-            showToast('Telegram (@' + TELEGRAM_USER + ') ачылууда...');
-        }
-
-        function switchAuthTab(tab) {
-            setFormError("login-error", "");
-            setFormError("register-error", "");
-            const loginBtn = document.getElementById('tab-btn-login');
-            const regBtn = document.getElementById('tab-btn-register');
-            const loginForm = document.getElementById('form-login');
-            const regForm = document.getElementById('form-register');
-            if (tab === 'login') {
-                loginBtn.className = 'flex-1 pb-3 text-sm font-bold border-b-2 border-tealDeep text-tealDeep transition';
-                regBtn.className = 'flex-1 pb-3 text-sm font-bold border-b-2 border-transparent text-slate-400 transition';
-                loginForm.classList.remove('hidden');
-                regForm.classList.add('hidden');
-            } else {
-                regBtn.className = 'flex-1 pb-3 text-sm font-bold border-b-2 border-tealDeep text-tealDeep transition';
-                loginBtn.className = 'flex-1 pb-3 text-sm font-bold border-b-2 border-transparent text-slate-400 transition';
-                regForm.classList.remove('hidden');
-                loginForm.classList.add('hidden');
-            }
-        }
-
-        async function handleRegister(e) {
-            e.preventDefault();
-            setFormError("register-error", "");
-            const phoneKey = normalizePhoneKey(document.getElementById('reg-phone').value);
-            const pass = document.getElementById('reg-password').value;
-            if (!phoneKey || pass.length < 6) return;
-
-            const cache = getUsersCache();
-            let remoteUser = null;
-            if (window.MH_CLOUD?.fetchUserDoc) {
-                remoteUser = await window.MH_CLOUD.fetchUserDoc(phoneKey);
-            }
-            if (cache[phoneKey]?.passwordHash || remoteUser?.passwordHash) {
-                setFormError("register-error", "Бул номер менен аккаунт бар. «Кирүү» бөлүмүн колдонуңуз.");
+                if (inviteCode && inviteCode !== acc.refCode) {
+                    const inviter = Object.values(db).find(u => u.refCode === inviteCode);
+                    if (inviter) {
+                        inviter.teamA += 1;
+                    }
+                }
+                saveDb();
+                localStorage.setItem(SESSION_KEY, phone);
+                currentUser = acc;
+                document.getElementById('authModal').classList.remove('show');
+                updateUI();
+                showToast('Ийгиликтүү катталдыңыз! +350 сом бонус.');
                 return;
             }
 
-            const pwHash = await hashPassword(pass);
-            const fresh = emptyUserState(phoneKey, pwHash);
-            fresh.transactions = [{
-                title: 'Катталуу бонусу',
-                date: nowFormatted(),
-                amount: 350,
-                type: 'in',
-                balanceAfter: 350
-            }];
-
-            appState = fresh;
-            window.appState = fresh;
-            localStorage.setItem(SESSION_KEY, phoneKey);
-            saveUserToCache(appState);
-
-            if (window.MH_CLOUD?.bindUserToFirestore) {
-                await window.MH_CLOUD.bindUserToFirestore(phoneKey, fresh);
-            }
-            enterApp();
-        }
-
-        async function handleLogin(e) {
-            e.preventDefault();
-            setFormError("login-error", "");
-            const phoneKey = normalizePhoneKey(document.getElementById('login-phone').value);
-            const pass = document.getElementById('login-password').value;
-            if (!phoneKey) return;
-
-            const cache = getUsersCache();
-            let record = cache[phoneKey] || null;
-            if (window.MH_CLOUD?.fetchUserDoc) {
-                const remote = await window.MH_CLOUD.fetchUserDoc(phoneKey);
-                if (remote) record = Object.assign({}, record, remote);
-            }
-
-            if (!record || !record.passwordHash) {
-                setFormError("login-error", "Аккаунт табылган жок же сырсөз орнотулган эмес. Алгач катталыңыз.");
+            const existing = db[phone];
+            if (!existing || existing.password !== password) {
+                alert('Номер же сырсөз туура эмес.');
                 return;
             }
-
-            const inputHash = await hashPassword(pass);
-            if (inputHash !== record.passwordHash) {
-                setFormError("login-error", "Телефон номери же сырсөз туура эмес.");
-                return;
-            }
-
-            appState = Object.assign(emptyUserState(phoneKey, record.passwordHash), record, { phone: phoneKey });
-            window.appState = appState;
-            localStorage.setItem(SESSION_KEY, phoneKey);
-            saveUserToCache(appState);
-
-            if (window.MH_CLOUD?.bindUserToFirestore) {
-                await window.MH_CLOUD.bindUserToFirestore(phoneKey, appState);
-            }
-            enterApp();
+            localStorage.setItem(SESSION_KEY, phone);
+            currentUser = existing;
+            document.getElementById('authModal').classList.remove('show');
+            updateUI();
+            showToast('Аккаунтка кирдиңиз.');
         }
 
-        function handleLogout() {
-            if (window.MH_CLOUD?.unbindFirestore) {
-                window.MH_CLOUD.unbindFirestore();
-            }
-            appState = null;
-            window.appState = null;
+        function logoutUser() {
             localStorage.removeItem(SESSION_KEY);
-            document.getElementById('login-password').value = '';
-            document.getElementById('bank-name').value = '';
-            document.getElementById('bank-account').value = '';
-            document.getElementById('main-app').classList.add('hidden');
-            document.getElementById('auth-screen').classList.remove('hidden');
-            switchAuthTab('login');
-        }
-
-        function enterApp() {
-            document.getElementById('auth-screen').classList.add('hidden');
-            document.getElementById('main-app').classList.remove('hidden');
-            switchTab('home');
-            syncUI();
-            bindCloudWhenReady(appState);
-        }
-
-        function claimDailyCheckin() {
-            if (!appState) return;
-            const today = getTodayKey();
-            if (appState.lastCheckinDate === today) {
-                showAlert('Кирүү', 'Бүгүнкү 10.00 сом бонус алынган.');
-                return;
-            }
-            appState.lastCheckinDate = today;
-            appState.balance = Number(appState.balance || 0) + CHECKIN_REWARD;
-            appState.totalProfit = Number(appState.totalProfit || 0) + CHECKIN_REWARD;
-            appState.transactions.unshift({
-                title: 'Күнүмдүк кирүү бонусу',
-                date: nowFormatted(),
-                amount: CHECKIN_REWARD,
-                type: 'in',
-                balanceAfter: appState.balance
-            });
-            saveState();
-            syncUI();
-            showAlert('Ийгиликтүү!', '+10.00 сом чегерилди.');
-        }
-
-        function syncUI() {
-            if (!appState) return;
-            document.querySelectorAll('.js-balance').forEach(el => el.textContent = appState.balance);
-            document.querySelectorAll('.js-balance-fixed').forEach(el => el.textContent = Number(appState.balance || 0).toFixed(2));
-            document.querySelectorAll('.js-orders-count').forEach(el => el.textContent = (appState.orders || []).length);
-            document.querySelectorAll('.js-total-profit').forEach(el => el.textContent = Number(appState.totalProfit || 0).toFixed(2));
-            const shortPhone = '+996 ' + formatShortPhone(appState.phone);
-            document.getElementById('account-phone-display').textContent = shortPhone;
-            document.getElementById('header-phone').textContent = shortPhone;
-
-            const claimed = appState.lastCheckinDate === getTodayKey();
-            document.getElementById('checkin-label').textContent = claimed ? 'Алынды' : 'Кирүү';
-            renderPlans();
-            renderActiveOrders();
-            renderTransactions();
-            renderWithdrawHistory();
-            renderSavedBank();
-        }
-        window.syncUI = syncUI;
-
-        function renderPlans() {
-            const grid = document.getElementById('plans-grid');
-            grid.innerHTML = plans.map(p => `
-                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-cardBorder flex flex-col justify-between">
-                    <div>
-                        <div class="h-20 bg-tealSoft rounded-xl mb-3 flex items-center justify-center text-tealDeep font-extrabold text-sm">${p.name}</div>
-                        <h4 class="text-sm font-extrabold text-slateDark">${p.name}</h4>
-                        <p class="text-[11px] text-slate-400 mb-2.5">${p.sub}</p>
-                        <div class="space-y-1 text-xs mb-3.5">
-                            <div class="flex justify-between"><span class="text-slate-400">Мөөнөт</span><span class="font-bold">${p.days} күн</span></div>
-                            <div class="flex justify-between"><span class="text-slate-400">Кайтарым</span><span class="font-bold text-tealDeep">${p.rate}</span></div>
-                            <div class="flex justify-between"><span class="text-slate-400">Күнүмдүк</span><span class="font-bold">${p.daily} сом</span></div>
-                            <div class="flex justify-between"><span class="text-slate-400">Жалпы</span><span class="font-bold text-tealDeep">${p.total} сом</span></div>
-                        </div>
-                    </div>
-                    <button onclick="buyPlan('${p.id}')" class="w-full teal-gradient text-white text-xs font-extrabold py-2.5 rounded-xl shadow-sm active:scale-95 transition">
-                        ${p.btn}
-                    </button>
-                </div>
-            `).join('');
+            openAuthModal();
         }
 
         function buyPlan(planId) {
-            if (!appState) return;
-            const plan = plans.find(p => p.id === planId);
+            const plan = PLANS[planId];
             if (!plan) return;
-            if (appState.balance < plan.price) {
-                showAlert('Баланс жетишсиз', `${plan.name} (${plan.price} сом) планын алуу үчүн балансты толуктаңыз.`);
+
+            if (plan.limit) {
+                const count = currentUser.investments.filter(i => i.id === plan.id).length;
+                if (count >= plan.limit) {
+                    showToast('Инвестиция лимити бүттү (1 гана).');
+                    return;
+                }
+            }
+
+            if (currentUser.balance < plan.price) {
+                alert(`Баланс жетишсиз (${plan.price} сом керек). «Толтуруу» аркылуу @MoneyHub_help жазыңыз.`);
                 return;
             }
-            appState.balance -= plan.price;
-            appState.orders.unshift({
+
+            currentUser.balance -= plan.price;
+            if (plan.grantsVip1) currentUser.hasVip1 = true;
+
+            currentUser.investments.push({
                 id: plan.id,
                 name: plan.name,
-                sub: plan.sub,
                 daily: plan.daily,
-                total: plan.total,
-                date: nowFormatted()
+                days: plan.days,
+                boughtAt: new Date().toLocaleDateString('ky-KG')
             });
-            appState.transactions.unshift({
-                title: `${plan.name} сатып алуу`,
-                date: nowFormatted(),
-                amount: -plan.price,
-                type: 'out',
-                balanceAfter: appState.balance
-            });
-            saveState();
-            syncUI();
-            showAlert('Ийгиликтүү!', `${plan.name} планы сатып алынды.`);
+
+            saveDb();
+            updateUI();
+            showToast(`${plan.name} активдештирилди!`);
         }
 
-        function renderActiveOrders() {
-            const container = document.getElementById('active-plans-list');
-            if (!appState?.orders?.length) {
-                container.innerHTML = `<div class="bg-white rounded-2xl p-7 text-center border border-cardBorder text-sm font-bold text-slate-400">Активдүү пландар жок</div>`;
+        function claimDailyCheckin() {
+            const today = new Date().toISOString().slice(0, 10);
+            if (currentUser.lastCheckinDate === today) {
+                showToast('Бүгүн мурунтан киргенсиз.');
                 return;
             }
-            container.innerHTML = appState.orders.map(o => `
-                <div class="bg-white rounded-2xl p-4 border border-cardBorder shadow-sm flex items-center justify-between">
-                    <div>
-                        <h4 class="text-sm font-extrabold text-slateDark">${o.name} <span class="text-[10px] bg-tealSoft text-tealDeep px-2 py-0.5 rounded-full ml-1">Иштеп жатат</span></h4>
-                        <p class="text-[11px] text-slate-400 mt-0.5">${o.date}</p>
-                        <p class="text-xs text-slate-600 mt-1">Күнүмдүк: <span class="font-bold text-tealDeep">${o.daily} сом</span></p>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-[10px] text-slate-400">Жалпы</p>
-                        <p class="text-sm font-extrabold text-tealDeep">${o.total} сом</p>
-                    </div>
-                </div>
-            `).join('');
+            currentUser.lastCheckinDate = today;
+            currentUser.balance += 5;
+            saveDb();
+            updateUI();
+            showToast('Куттуктайбыз! +5 сом бонус берилди.');
         }
 
-        function renderTransactions() {
-            const el = document.getElementById('transactions-list');
-            if (!appState?.transactions?.length) {
-                el.innerHTML = `<div class="bg-white rounded-2xl p-7 text-center border border-cardBorder text-sm font-bold text-slate-400">Маалымат жок</div>`;
-                return;
-            }
-            el.innerHTML = appState.transactions.map(t => `
-                <div class="bg-white rounded-2xl p-4 border border-cardBorder flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-extrabold">${t.title}</p>
-                        <p class="text-[11px] text-slate-400">${t.date}</p>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-sm font-extrabold ${t.amount >= 0 ? 'text-emerald-600' : 'text-red-500'}">${t.amount >= 0 ? '+' : ''}${Number(t.amount).toFixed(2)} сом</p>
-                        <p class="text-[10px] text-slate-400">Калдык: ${Number(t.balanceAfter).toFixed(2)} сом</p>
-                    </div>
-                </div>
-            `).join('');
+        function toggleCustomBank() {
+            const preset = document.getElementById('bankName').value;
+            document.getElementById('customBankWrap').style.display = preset === 'Башка' ? 'block' : 'none';
         }
 
-        function renderWithdrawHistory() {
-            const el = document.getElementById('withdraw-history-list');
-            if (!appState?.withdrawals?.length) {
-                el.innerHTML = `<div class="bg-white rounded-2xl p-7 text-center border border-cardBorder text-sm font-bold text-slate-400">Маалымат жок</div>`;
-                return;
-            }
-            el.innerHTML = appState.withdrawals.map(w => `
-                <div class="bg-white rounded-2xl p-4 border border-cardBorder flex items-center justify-between">
-                    <div>
-                        <p class="text-sm font-extrabold">Каражатты чыгаруу</p>
-                        <p class="text-[11px] text-slate-400">${w.date}</p>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-sm font-extrabold text-red-500">-${Number(w.amount).toFixed(2)} сом</p>
-                        <span class="text-[10px] font-bold bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full">${w.status}</span>
-                    </div>
-                </div>
-            `).join('');
+        function getBankLabel() {
+            const b = currentUser.bank;
+            const title = b.preset === 'Башка' ? (b.customName || 'Башка банк') : b.preset;
+            if (!b.holder && !b.number) return 'Киргизиле элек';
+            return `${title} — ${b.holder || ''} (${b.number || ''})`.trim();
         }
 
-        function renderSavedBank() {
-            const box = document.getElementById('saved-bank-info');
-            const text = document.getElementById('saved-bank-text');
-            if (appState?.bankCard) {
-                box.classList.remove('hidden');
-                text.textContent = `${appState.bankCard.name} • ${appState.bankCard.bank} • ${appState.bankCard.account}`;
-                document.getElementById('bank-name').value = appState.bankCard.name;
-                document.getElementById('bank-code').value = appState.bankCard.bank;
-                document.getElementById('bank-account').value = appState.bankCard.account;
-            } else {
-                box.classList.add('hidden');
-            }
-        }
-
-        function saveBankCard(e) {
-            e.preventDefault();
-            if (!appState) return;
-            appState.bankCard = {
-                name: document.getElementById('bank-name').value.trim(),
-                bank: document.getElementById('bank-code').value,
-                account: document.getElementById('bank-account').value.trim()
+        function saveBankDetails(showMsg = false) {
+            currentUser.bank = {
+                preset: document.getElementById('bankName').value,
+                customName: document.getElementById('customBankName').value.trim(),
+                holder: document.getElementById('accountHolder').value.trim(),
+                number: document.getElementById('accountNumber').value.trim()
             };
-            saveState();
-            renderSavedBank();
-            showToast('Банк картасы сакталды!');
+            saveDb();
+            updateUI();
+            if (showMsg) showToast('Банк реквизиттери сакталды!');
         }
 
-        function switchTab(tab) {
-            document.querySelectorAll('#app-content > section').forEach(s => s.classList.add('hidden'));
-            (document.getElementById('view-' + tab) || document.getElementById('view-home')).classList.remove('hidden');
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                const active = btn.dataset.tab === tab;
-                btn.classList.toggle('text-tealDeep', active);
-                btn.classList.toggle('bg-tealSoft', active && btn.closest('header'));
-                btn.classList.toggle('text-slate-400', !active && btn.closest('nav'));
-                btn.classList.toggle('text-slate-500', !active && btn.closest('header'));
-            });
-            document.getElementById('app-content').scrollTop = 0;
-        }
-
-        function openSubpage(name) {
-            document.querySelectorAll('#app-content > section').forEach(s => s.classList.add('hidden'));
-            document.getElementById('subpage-' + name).classList.remove('hidden');
-            syncUI();
-        }
-
-        function closeSubpage() { switchTab('account'); }
-        function openWithdrawModal() { openModal('withdraw-modal'); }
-
-        function submitWithdraw() {
-            if (!appState) return;
-            const val = Number(document.getElementById('withdraw-amount').value);
-            if (!val || val < 350) { showToast('Минималдуу сумма: 350 сом'); return; }
-            if (val > appState.balance) { showToast('Баланс жетишсиз'); return; }
-            appState.balance -= val;
-            const date = nowFormatted();
-            appState.withdrawals.unshift({ amount: val, date, status: 'Күтүүдө' });
-            appState.transactions.unshift({ title: 'Каражатты чыгаруу', date, amount: -val, type: 'out', balanceAfter: appState.balance });
-            saveState();
-            syncUI();
-            document.getElementById('withdraw-amount').value = '';
-            closeModal('withdraw-modal');
-            showAlert('Өтүнүч кабыл алынды', `${val.toFixed(2)} сом чыгарууга берилди.`);
-        }
-
-        function claimTreasure() {
-            const code = document.getElementById('treasure-code').value.trim();
-            if (!code) { showToast('Кодду киргизиңиз'); return; }
-            showAlert('Текшерүү', 'Белек коду жараксыз же мөөнөтү бүткөн.');
-        }
-
-        async function changePassword() {
-            if (!appState) return;
-            const oldP = document.getElementById('old-pass').value;
-            const newP = document.getElementById('new-pass').value;
-            if (newP.length < 6) { showToast('Кеминде 6 белги киргизиңиз'); return; }
-            if (appState.passwordHash && (await hashPassword(oldP)) !== appState.passwordHash) {
-                showToast('Учурдагы сырсөз туура эмес');
+        function confirmWithdraw() {
+            saveBankDetails(false);
+            if (!currentUser.hasVip1) {
+                alert('Акча чыгаруу үчүн VIP 1 сатып алыңыз!');
                 return;
             }
-            appState.passwordHash = await hashPassword(newP);
-            saveState();
-            document.getElementById('old-pass').value = '';
-            document.getElementById('new-pass').value = '';
-            closeModal('password-modal');
-            showToast('Сырсөз өзгөртүлдү!');
-        }
-
-        function openModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
-        function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
-        function showAlert(t, msg) { document.getElementById('alert-title').textContent = t; document.getElementById('alert-message').textContent = msg; openModal('alert-modal'); }
-
-        let toastTimer;
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            document.getElementById('toast-msg').textContent = msg;
-            t.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
-        }
-
-        window.addEventListener("DOMContentLoaded", () => {
-            const sessionPhone = normalizePhoneKey(localStorage.getItem(SESSION_KEY));
-            const cached = getUsersCache()[sessionPhone];
-            if (sessionPhone && cached?.passwordHash) {
-                appState = Object.assign(emptyUserState(sessionPhone, cached.passwordHash), cached, { phone: sessionPhone });
-                window.appState = appState;
-                enterApp();
+            const title = currentUser.bank.preset === 'Башка' ? currentUser.bank.customName : currentUser.bank.preset;
+            if (!title || !currentUser.bank.holder || !currentUser.bank.number) {
+                alert('Алгач өзүңүздүн банкыңызды жана реквизиттериңизди толтуруңуз.');
+                return;
             }
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            if (isNaN(amount) || amount < 350 || amount > 500000) {
+                alert('Сумма 350 сомдон 500 000 сомго чейин болушу керек.');
+                return;
+            }
+            if (amount > currentUser.balance) {
+                alert('Баланста каражат жетишсиз.');
+                return;
+            }
+            const fee = amount * 0.15;
+            currentUser.balance -= amount;
+            document.getElementById('withdrawAmount').value = '';
+            saveDb();
+            updateUI();
+            alert(`Өтүнмө кабыл алынды!\nБанк: ${title}\nАлууга: ${(amount - fee).toFixed(2)} сом (комиссия 15%)`);
+        }
+
+        function checkUrlReferral() {
+            const code = new URLSearchParams(window.location.search).get('invite');
+            if (!code || code === currentUser.refCode) return;
+            const flag = `refCounted_${currentUser.phone}_${code}`;
+            if (localStorage.getItem(flag)) return;
+
+            const inviter = Object.values(db).find(u => u.refCode === code);
+            if (inviter) {
+                inviter.teamA += 1;
+                localStorage.setItem(flag, '1');
+                saveDb();
+            }
+        }
+
+        function simulateInvite() {
+            currentUser.teamA += 1;
+            saveDb();
+            updateUI();
+            showToast('Командага +1 мүчө кошулду.');
+        }
+
+        async function copyRefLink() {
+            const input = document.getElementById('refLinkInput');
+            try {
+                await navigator.clipboard.writeText(input.value);
+            } catch (e) {
+                input.select();
+                document.execCommand('copy');
+            }
+            showToast('Шилтеме көчүрүлдү!');
+        }
+
+        function switchTab(tabName, title) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            const nav = document.getElementById('nav-' + tabName);
+            if (nav) nav.classList.add('active');
+            document.getElementById('pageTitle').textContent = title;
+        }
+
+        function updateUI() {
+            const baseUrl = window.location.origin + window.location.pathname;
+            const totalMembers = currentUser.teamA + currentUser.teamB + currentUser.teamC;
+            const totalCommission = currentUser.commissionA + currentUser.commissionB + currentUser.commissionC;
+            const dailyIncome = currentUser.investments.reduce((sum, item) => sum + item.daily, 0);
+            const today = new Date().toISOString().slice(0, 10);
+
+            document.getElementById('headerUserMeta').textContent = `+996 ${currentUser.phone} • Код: ${currentUser.refCode}`;
+            document.getElementById('homeBalance').textContent = currentUser.balance.toFixed(2);
+            document.getElementById('homeMembers').textContent = totalMembers;
+            document.getElementById('homeVip').textContent = currentUser.hasVip1 ? 'VIP 1' : 'VIP 0';
+
+            document.getElementById('checkinBalance').textContent = currentUser.balance.toFixed(2);
+            const checkinBtn = document.getElementById('checkinBtn');
+            checkinBtn.textContent = currentUser.lastCheckinDate === today ? 'Бүгүн алынды' : 'Азыр кирүү';
+            checkinBtn.disabled = currentUser.lastCheckinDate === today;
+
+            document.getElementById('refLinkInput').value = `${baseUrl}?invite=${currentUser.refCode}`;
+            document.getElementById('totalMembers').textContent = totalMembers;
+            document.getElementById('totalCommission').textContent = totalCommission.toFixed(2);
+            document.getElementById('totalDeposits').textContent = currentUser.deposits;
+            document.getElementById('teamAMembers').textContent = currentUser.teamA;
+            document.getElementById('teamACommission').textContent = currentUser.commissionA.toFixed(2);
+            document.getElementById('teamBMembers').textContent = currentUser.teamB;
+            document.getElementById('teamBCommission').textContent = currentUser.commissionB.toFixed(2);
+            document.getElementById('teamCMembers').textContent = currentUser.teamC;
+            document.getElementById('teamCCommission').textContent = currentUser.commissionC.toFixed(2);
+
+            document.getElementById('withdrawBalance').textContent = currentUser.balance.toFixed(2);
+            document.getElementById('withdrawVipBadge').textContent = currentUser.hasVip1 ? 'VIP 1 (Активдүү)' : 'VIP 0';
+            document.getElementById('withdrawVipBadge').style.color = currentUser.hasVip1 ? '#16a34a' : '#e63946';
+
+            document.getElementById('bankName').value = currentUser.bank.preset || 'MBANK';
+            document.getElementById('customBankName').value = currentUser.bank.customName || '';
+            document.getElementById('accountHolder').value = currentUser.bank.holder || '';
+            document.getElementById('accountNumber').value = currentUser.bank.number || '';
+            toggleCustomBank();
+
+            document.getElementById('accPhone').textContent = `+996 ${currentUser.phone}`;
+            document.getElementById('accBalance').textContent = currentUser.balance.toFixed(2);
+            document.getElementById('accVip').textContent = currentUser.hasVip1 ? 'VIP 1' : 'VIP 0';
+            document.getElementById('accVip').style.color = currentUser.hasVip1 ? '#16a34a' : '#e63946';
+            document.getElementById('accRefCode').textContent = currentUser.refCode;
+            document.getElementById('accBank').textContent = getBankLabel();
+
+            document.getElementById('vipPlanBtn').style.display = currentUser.hasVip1 ? 'none' : 'block';
+            document.getElementById('accBuyVipBtn').style.display = currentUser.hasVip1 ? 'none' : 'block';
+
+            document.getElementById('activePlansCount').textContent = currentUser.investments.length;
+            document.getElementById('dailyIncomeSum').textContent = dailyIncome.toFixed(2);
+
+            const listEl = document.getElementById('investmentsList');
+            if (!currentUser.investments.length) {
+                listEl.innerHTML = '<div style="font-size:13px;color:#6c7a89;">Азырынча активдүү план жок.</div>';
+            } else {
+                listEl.innerHTML = currentUser.investments.map(inv => `
+                    <div class="invest-item">
+                        <div style="display:flex;justify-content:space-between;font-weight:700;">
+                            <span>${inv.name}</span>
+                            <span style="color:#006d87;">+${inv.daily} сом/күн</span>
+                        </div>
+                        <div style="font-size:12px;color:#6c7a89;margin-top:4px;">
+                            Мөөнөт: ${inv.days} күн • Алынган: ${inv.boughtAt}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        document.querySelectorAll('a[href*="MoneyHub_help"]').forEach(a => {
+            a.href = TG_SUPPORT_URL;
         });
-    </script>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-        import {
-            getFirestore,
-            doc,
-            getDoc,
-            setDoc,
-            onSnapshot,
-            runTransaction,
-            serverTimestamp
-        } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
-            authDomain: "money-hub-d450c.firebaseapp.com",
-            projectId: "money-hub-d450c",
-            storageBucket: "money-hub-d450c.firebasestorage.app",
-            messagingSenderId: "421565229276",
-            appId: "1:421565229276:web:3a5150df8cbe1aee3d6c19",
-            measurementId: "G-L07Y309V7X"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        let unsubscribeUser = null;
-        let activeBoundPhone = null;
-
-        const normalizePhone = (value) => {
-            let digits = String(value || "").replace(/\D/g, "");
-            if (!digits) return "";
-            if (digits.startsWith("0")) digits = digits.slice(1);
-            return digits.startsWith("996") ? digits : "996" + digits;
-        };
-
-        function unbindFirestore() {
-            activeBoundPhone = null;
-            if (unsubscribeUser) {
-                unsubscribeUser();
-                unsubscribeUser = null;
-            }
-        }
-
-        async function fetchUserDoc(rawPhone) {
-            const phoneKey = normalizePhone(rawPhone);
-            if (!phoneKey) return null;
-            const snap = await getDoc(doc(db, "users", phoneKey));
-            return snap.exists() ? snap.data() : null;
-        }
-
-        function syncUserState(state) {
-            const phoneKey = normalizePhone(state?.phone);
-            if (!phoneKey || phoneKey !== activeBoundPhone) return;
-            const userRef = doc(db, "users", phoneKey);
-
-            runTransaction(db, async (tx) => {
-                const snap = await tx.get(userRef);
-                const remote = snap.exists() ? snap.data() : {};
-                tx.set(
-                    userRef,
-                    {
-                        phone: phoneKey,
-                        passwordHash: state.passwordHash || remote.passwordHash || "",
-                        balance: Number(state.balance ?? remote.balance ?? 0),
-                        totalProfit: Number(state.totalProfit ?? remote.totalProfit ?? 0),
-                        orders: Array.isArray(state.orders) ? state.orders : (remote.orders || []),
-                        transactions: Array.isArray(state.transactions) ? state.transactions : (remote.transactions || []),
-                        withdrawals: Array.isArray(state.withdrawals) ? state.withdrawals : (remote.withdrawals || []),
-                        bankCard: state.bankCard ?? remote.bankCard ?? null,
-                        lastCheckinDate: String(state.lastCheckinDate ?? remote.lastCheckinDate ?? ""),
-                        updatedAt: serverTimestamp()
-                    },
-                    { merge: true }
-                );
-            }).catch((err) => console.error("Firestore sync error:", err));
-        }
-
-        async function bindUserToFirestore(rawPhone, initialState = {}) {
-            const phoneKey = normalizePhone(rawPhone);
-            if (!phoneKey) return;
-            unbindFirestore();
-            activeBoundPhone = phoneKey;
-
-            const userRef = doc(db, "users", phoneKey);
-            const snap = await getDoc(userRef);
-            if (!snap.exists()) {
-                await setDoc(userRef, {
-                    phone: phoneKey,
-                    passwordHash: initialState.passwordHash || "",
-                    balance: Number(initialState.balance ?? 350),
-                    totalProfit: Number(initialState.totalProfit ?? 0),
-                    orders: Array.isArray(initialState.orders) ? initialState.orders : [],
-                    transactions: Array.isArray(initialState.transactions) ? initialState.transactions : [],
-                    withdrawals: Array.isArray(initialState.withdrawals) ? initialState.withdrawals : [],
-                    bankCard: initialState.bankCard || null,
-                    lastCheckinDate: String(initialState.lastCheckinDate || ""),
-                    updatedAt: serverTimestamp()
-                });
-            }
-
-            unsubscribeUser = onSnapshot(
-                userRef,
-                (docSnap) => {
-                    if (!docSnap.exists() || activeBoundPhone !== phoneKey || !window.appState) return;
-                    if (normalizePhone(window.appState.phone) !== phoneKey) return;
-
-                    const remote = docSnap.data();
-                    Object.assign(window.appState, {
-                        balance: Number(remote.balance ?? window.appState.balance ?? 0),
-                        totalProfit: Number(remote.totalProfit ?? window.appState.totalProfit ?? 0),
-                        orders: Array.isArray(remote.orders) ? remote.orders : [],
-                        transactions: Array.isArray(remote.transactions) ? remote.transactions : [],
-                        withdrawals: Array.isArray(remote.withdrawals) ? remote.withdrawals : [],
-                        bankCard: remote.bankCard ?? null,
-                        lastCheckinDate: remote.lastCheckinDate || ""
-                    });
-
-                    const cache = JSON.parse(localStorage.getItem("moneyhub_users_v2") || "{}");
-                    cache[phoneKey] = window.appState;
-                    localStorage.setItem("moneyhub_users_v2", JSON.stringify(cache));
-                    if (typeof window.syncUI === "function") window.syncUI();
-                },
-                (err) => {
-                    console.error("Firestore onSnapshot error:", err?.code || "", err?.message || err);
-                }
-            );
-        }
-
-        window.MH_CLOUD = { fetchUserDoc, syncUserState, bindUserToFirestore, unbindFirestore };
-        window.dispatchEvent(new Event("mh-cloud-ready"));
-
-        const sessionPhone = normalizePhone(localStorage.getItem("moneyhub_session_phone_v2"));
-        if (sessionPhone && window.appState && normalizePhone(window.appState.phone) === sessionPhone) {
-            bindUserToFirestore(sessionPhone, window.appState);
+        checkUrlReferral();
+        updateUI();
+        if (!localStorage.getItem(WELCOME_KEY)) {
+            document.getElementById('welcomeModal').classList.add('show');
         }
     </script>
 </body>
