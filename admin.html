@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoneyHub Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen p-4">
+  <div class="max-w-md mx-auto bg-white rounded-2xl shadow p-5 space-y-4">
+    <h1 class="text-lg font-bold text-slate-900">MoneyHub — Пополнение баланса</h1>
+
+    <div id="panel" class="space-y-3">
+      <input id="user-phone" type="tel" placeholder="Телефон (например 996555123456)" class="w-full border rounded-xl px-3 py-2.5 text-sm" />
+      <button id="btn-load" type="button" class="w-full bg-slate-800 text-white font-semibold py-2 rounded-xl text-sm">Найти пользователя</button>
+      <div id="user-info" class="text-xs text-slate-700 bg-slate-50 rounded-xl p-3 hidden"></div>
+
+      <input id="amount" type="number" step="0.01" placeholder="Сумма (например 1000 или -350)" class="w-full border rounded-xl px-3 py-2.5 text-sm" />
+      <input id="title" type="text" placeholder="Комментарий (например Пополнение админом)" class="w-full border rounded-xl px-3 py-2.5 text-sm" />
+      <button id="btn-apply" type="button" class="w-full bg-teal-700 text-white font-semibold py-2.5 rounded-xl text-sm">Применить к балансу</button>
+      <p id="status" class="text-xs text-slate-600"></p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      updateDoc,
+      collection,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
+      authDomain: "money-hub-d450c.firebaseapp.com",
+      projectId: "money-hub-d450c",
+      storageBucket: "money-hub-d450c.firebasestorage.app",
+      messagingSenderId: "421565229276",
+      appId: "1:421565229276:web:3a5150df8cbe1aee3d6c19",
+      measurementId: "G-L07Y309V7X"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const statusEl = document.getElementById("status");
+    const infoEl = document.getElementById("user-info");
+    const normalizePhone = (v) => String(v || "").replace(/\D/g, "");
+
+    document.getElementById("btn-load").onclick = async () => {
+      const phone = normalizePhone(document.getElementById("user-phone").value);
+      if (!phone) {
+        statusEl.textContent = "Введите номер телефона";
+        return;
+      }
+      const snap = await getDoc(doc(db, "users", phone));
+      if (!snap.exists()) {
+        infoEl.classList.add("hidden");
+        statusEl.textContent = "Пользователь не найден в Firestore";
+        return;
+      }
+      const data = snap.data();
+      infoEl.classList.remove("hidden");
+      infoEl.textContent = `Номер: ${phone} | Текущий баланс: ${Number(data.balance || 0).toFixed(2)} сом`;
+      statusEl.textContent = "";
+    };
+
+    document.getElementById("btn-apply").onclick = async () => {
+      const phone = normalizePhone(document.getElementById("user-phone").value);
+      const delta = Number(document.getElementById("amount").value);
+      const title = document.getElementById("title").value.trim() || "Пополнение баланса";
+
+      if (!phone || !Number.isFinite(delta) || delta === 0) {
+        statusEl.textContent = "Проверьте номер и сумму";
+        return;
+      }
+
+      const userRef = doc(db, "users", phone);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        statusEl.textContent = "Пользователь не найден в Firestore";
+        return;
+      }
+
+      const currentBalance = Number(snap.data().balance || 0);
+      const nextBalance = currentBalance + delta;
+
+      await updateDoc(userRef, { balance: nextBalance });
+      await addDoc(collection(db, "transactions"), {
+        userPhone: phone,
+        title,
+        amount: delta,
+        type: delta >= 0 ? "in" : "out",
+        balanceAfter: nextBalance,
+        createdAt: serverTimestamp()
+      });
+
+      infoEl.classList.remove("hidden");
+      infoEl.textContent = `Номер: ${phone} | Новый баланс: ${nextBalance.toFixed(2)} сом`;
+      statusEl.textContent = "Баланс обновлён";
+    };
+  </script>
+</body>
+</html>
