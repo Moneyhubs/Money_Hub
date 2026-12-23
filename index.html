@@ -125,18 +125,25 @@
 
         .plans-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: 1fr;
             gap: 10px;
         }
 
         .plan-card {
             border: 1px solid #e6edf2;
             border-radius: 14px;
-            padding: 12px;
+            padding: 13px;
             background: #fafcfd;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+        }
+
+        .plan-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
         }
 
         .plan-badge {
@@ -146,22 +153,27 @@
             background: #e3f4f8;
             padding: 3px 8px;
             border-radius: 999px;
-            align-self: flex-start;
-            margin-bottom: 8px;
         }
 
         .plan-name {
-            font-size: 15px;
+            font-size: 16px;
             font-weight: 700;
-            margin-bottom: 8px;
         }
 
         .plan-row {
             display: flex;
             justify-content: space-between;
-            font-size: 12px;
+            font-size: 12.5px;
             color: #52606d;
-            margin-bottom: 4px;
+            margin-bottom: 5px;
+        }
+
+        .plan-row strong {
+            color: #16a34a;
+        }
+
+        .plan-row .days-val {
+            color: #1c2b33;
         }
 
         .btn {
@@ -179,6 +191,12 @@
 
         .btn-primary {
             background: #006d87;
+            color: #fff;
+            margin-top: 8px;
+        }
+
+        .btn-green {
+            background: #0d9448;
             color: #fff;
             margin-top: 8px;
         }
@@ -472,7 +490,7 @@
 <body>
     <div id="toast" class="toast"></div>
 
-    <!-- Приветственное окно как на видео -->
+    <!-- Приветственное окно -->
     <div id="welcomeModal" class="modal-backdrop">
         <div class="modal-card">
             <h3 style="margin:0 0 8px;">MoneyHub’га кош келиңиз</h3>
@@ -567,47 +585,102 @@
                 <div class="section-title">📦 Инвестициялык пландар</div>
                 <div class="plans-grid">
                     <div class="plan-card">
-                        <div>
-                            <div class="plan-badge">Лимит: 1</div>
+                        <div class="plan-header">
                             <div class="plan-name">Акысыз продукт</div>
-                            <div class="plan-row"><span>Мөөнөт</span><strong>365 күн</strong></div>
-                            <div class="plan-row"><span>Күндүк</span><strong>10 сом</strong></div>
-                            <div class="plan-row"><span>Баасы</span><strong>0 сом</strong></div>
+                            <div class="plan-badge">Лимит: 1</div>
                         </div>
-                        <button type="button" class="btn btn-primary" onclick="buyPlan('free')">Сатып алуу</button>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>10.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>300 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-primary" onclick="buyPlan('free')">0 KGS</button>
                     </div>
 
                     <div class="plan-card">
-                        <div>
+                        <div class="plan-header">
+                            <div class="plan-name">vip-1</div>
                             <div class="plan-badge">VIP 1</div>
-                            <div class="plan-name">VIP-1</div>
-                            <div class="plan-row"><span>Мөөнөт</span><strong>180 күн</strong></div>
-                            <div class="plan-row"><span>Күндүк</span><strong>80 сом</strong></div>
-                            <div class="plan-row"><span>Баасы</span><strong>300 сом</strong></div>
                         </div>
-                        <button type="button" id="vipPlanBtn" class="btn btn-warn" onclick="buyPlan('vip1')">300 сом</button>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>200.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>6,000 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" id="vipPlanBtn" class="btn btn-green" onclick="buyPlan('vip1')">1000 KGS</button>
                     </div>
 
                     <div class="plan-card">
-                        <div>
+                        <div class="plan-header">
+                            <div class="plan-name">vip-2</div>
                             <div class="plan-badge">VIP 2</div>
-                            <div class="plan-name">VIP-2</div>
-                            <div class="plan-row"><span>Мөөнөт</span><strong>180 күн</strong></div>
-                            <div class="plan-row"><span>Күндүк</span><strong>350 сом</strong></div>
-                            <div class="plan-row"><span>Баасы</span><strong>1000 сом</strong></div>
                         </div>
-                        <button type="button" class="btn btn-primary" onclick="buyPlan('vip2')">1000 сом</button>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>458.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>13,740 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip2')">2200 KGS</button>
                     </div>
 
                     <div class="plan-card">
-                        <div>
+                        <div class="plan-header">
+                            <div class="plan-name">vip-3</div>
                             <div class="plan-badge">VIP 3</div>
-                            <div class="plan-name">VIP-3</div>
-                            <div class="plan-row"><span>Мөөнөт</span><strong>180 күн</strong></div>
-                            <div class="plan-row"><span>Күндүк</span><strong>630 сом</strong></div>
-                            <div class="plan-row"><span>Баасы</span><strong>2000 сом</strong></div>
                         </div>
-                        <button type="button" class="btn btn-primary" onclick="buyPlan('vip3')">2000 сом</button>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>978.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>29,340 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip3')">4500 KGS</button>
+                    </div>
+
+                    <div class="plan-card">
+                        <div class="plan-header">
+                            <div class="plan-name">vip-4</div>
+                            <div class="plan-badge">VIP 4</div>
+                        </div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>2,045.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>61,350 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip4')">9000 KGS</button>
+                    </div>
+
+                    <div class="plan-card">
+                        <div class="plan-header">
+                            <div class="plan-name">vip-5</div>
+                            <div class="plan-badge">VIP 5</div>
+                        </div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>4,285.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>128,550 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip5')">18000 KGS</button>
+                    </div>
+
+                    <div class="plan-card">
+                        <div class="plan-header">
+                            <div class="plan-name">vip-6</div>
+                            <div class="plan-badge">VIP 6</div>
+                        </div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>9,000.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>270,000 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip6')">36000 KGS</button>
+                    </div>
+
+                    <div class="plan-card">
+                        <div class="plan-header">
+                            <div class="plan-name">vip-7</div>
+                            <div class="plan-badge">VIP 7</div>
+                        </div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>18,947.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>568,410 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip7')">72000 KGS</button>
+                    </div>
+
+                    <div class="plan-card">
+                        <div class="plan-header">
+                            <div class="plan-name">vip-8</div>
+                            <div class="plan-badge">VIP 8</div>
+                        </div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>41,666.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>1,249,980 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip8')">150000 KGS</button>
                     </div>
                 </div>
             </div>
@@ -779,7 +852,7 @@
                     </a>
                 </div>
 
-                <button type="button" id="accBuyVipBtn" class="btn btn-warn" onclick="buyPlan('vip1')">VIP 1 сатып алуу (300 сом)</button>
+                <button type="button" id="accBuyVipBtn" class="btn btn-warn" onclick="buyPlan('vip1')">VIP 1 сатып алуу (1000 сом)</button>
                 <button type="button" class="btn btn-danger-outline" onclick="logoutUser()">Чыгуу</button>
             </div>
         </div>
@@ -800,10 +873,15 @@
         const WELCOME_KEY = 'moneyHub_welcome_seen_v1';
 
         const PLANS = {
-            free: { id: 'free', name: 'Акысыз продукт', price: 0, daily: 10, days: 365, limit: 1 },
-            vip1: { id: 'vip1', name: 'VIP-1', price: 300, daily: 80, days: 180, grantsVip1: true },
-            vip2: { id: 'vip2', name: 'VIP-2', price: 1000, daily: 350, days: 180 },
-            vip3: { id: 'vip3', name: 'VIP-3', price: 2000, daily: 630, days: 180 }
+            free: { id: 'free', name: 'Акысыз продукт', price: 0, daily: 10, total: 300, days: 30, limit: 1 },
+            vip1: { id: 'vip1', name: 'vip-1', price: 1000, daily: 200, total: 6000, days: 30, grantsVip1: true },
+            vip2: { id: 'vip2', name: 'vip-2', price: 2200, daily: 458, total: 13740, days: 30 },
+            vip3: { id: 'vip3', name: 'vip-3', price: 4500, daily: 978, total: 29340, days: 30 },
+            vip4: { id: 'vip4', name: 'vip-4', price: 9000, daily: 2045, total: 61350, days: 30 },
+            vip5: { id: 'vip5', name: 'vip-5', price: 18000, daily: 4285, total: 128550, days: 30 },
+            vip6: { id: 'vip6', name: 'vip-6', price: 36000, daily: 9000, total: 270000, days: 30 },
+            vip7: { id: 'vip7', name: 'vip-7', price: 72000, daily: 18947, total: 568410, days: 30 },
+            vip8: { id: 'vip8', name: 'vip-8', price: 150000, daily: 41666, total: 1249980, days: 30 }
         };
 
         let authMode = 'login';
@@ -947,12 +1025,16 @@
             }
 
             currentUser.balance -= plan.price;
+            if (plan.price > 0) {
+                currentUser.deposits += 1;
+            }
             if (plan.grantsVip1) currentUser.hasVip1 = true;
 
             currentUser.investments.push({
                 id: plan.id,
                 name: plan.name,
                 daily: plan.daily,
+                total: plan.total,
                 days: plan.days,
                 boughtAt: new Date().toLocaleDateString('ky-KG')
             });
@@ -1130,7 +1212,7 @@
                             <span style="color:#006d87;">+${inv.daily} сом/күн</span>
                         </div>
                         <div style="font-size:12px;color:#6c7a89;margin-top:4px;">
-                            Мөөнөт: ${inv.days} күн • Алынган: ${inv.boughtAt}
+                            Жалпы киреше: ${inv.total ? inv.total.toLocaleString('en-US') + ' KGS • ' : ''}Мөөнөт: ${inv.days} күн • Алынган: ${inv.boughtAt}
                         </div>
                     </div>
                 `).join('');
