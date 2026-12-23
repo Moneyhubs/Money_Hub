@@ -245,7 +245,7 @@
 
                         <div class="space-y-2">
                             <h3 class="text-sm font-extrabold text-slateDark px-0.5">Тез жетүү</h3>
-                            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-cardBorder grid grid-cols-4 gap-2 text-center">
+                            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-cardBorder grid grid-cols-3 gap-2 text-center">
                                 <a href="#" onclick="openTelegram(event)" class="flex flex-col items-center gap-1.5 group">
                                     <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center group-active:scale-95 transition">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
@@ -265,13 +265,6 @@
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                                     </div>
                                     <span class="text-[11px] font-bold text-slateDark">Кенч</span>
-                                </button>
-
-                                <button onclick="openSubpage('tasks')" class="flex flex-col items-center gap-1.5 group">
-                                    <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center group-active:scale-95 transition">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                                    </div>
-                                    <span class="text-[11px] font-bold text-slateDark">Тапшырма</span>
                                 </button>
                             </div>
                         </div>
@@ -316,9 +309,12 @@
                     <h2 class="text-lg font-extrabold text-slateDark px-0.5">Команда</h2>
 
                     <div class="teal-gradient text-white rounded-2xl p-4 shadow-md space-y-3">
-                        <p class="text-xs font-bold text-cyan-100">Сиздин чакыруу шилтемеңиз</p>
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-bold text-cyan-100">Сиздин жеке чакыруу шилтемеңиз</p>
+                            <span id="invite-code-badge" class="text-[10px] font-extrabold bg-white/20 px-2.5 py-0.5 rounded-full">MH350</span>
+                        </div>
                         <div class="flex items-center gap-2 bg-white/15 border border-white/20 rounded-xl p-1.5 pl-3">
-                            <input id="ref-link-input" type="text" readonly value="https://moneyhub.kg/register?invite=MH350" class="bg-transparent text-[11px] font-semibold text-white flex-1 outline-none truncate">
+                            <input id="ref-link-input" type="text" readonly value="" class="bg-transparent text-[11px] font-semibold text-white flex-1 outline-none truncate">
                             <button onclick="copyRefLink()" class="bg-white text-tealDeep text-xs font-extrabold px-3.5 py-2 rounded-lg active:scale-95 transition">
                                 Көчүрүү
                             </button>
@@ -423,13 +419,6 @@
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                                 </div>
                                 <span class="text-[11px] font-bold text-slateDark leading-tight">Кенч</span>
-                            </button>
-
-                            <button onclick="openSubpage('tasks')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
-                                <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                                </div>
-                                <span class="text-[11px] font-bold text-slateDark leading-tight">Тапшырма</span>
                             </button>
 
                             <button onclick="openSubpage('bank')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
@@ -585,35 +574,6 @@
                     </div>
                 </section>
 
-                <section id="subpage-tasks" class="hidden fade-in min-h-screen bg-appBg">
-                    <div class="teal-gradient text-white px-4 py-4 flex items-center gap-3 shadow-sm">
-                        <button onclick="closeSubpage()" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                        </button>
-                        <h2 class="text-base font-extrabold">Тапшырма</h2>
-                    </div>
-                    <div class="p-4 space-y-3">
-                        <div class="bg-white rounded-2xl p-4 border border-cardBorder shadow-sm space-y-2">
-                            <p class="text-xs font-bold text-slateDark">2 инвестиция салган мүчөнү чакырыңыз</p>
-                            <p class="text-sm font-extrabold text-tealDeep">130.00 сом</p>
-                            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden"><div class="bg-tealMid h-full w-0"></div></div>
-                            <p class="text-[10px] text-slate-400 text-right">0 / 2</p>
-                        </div>
-                        <div class="bg-white rounded-2xl p-4 border border-cardBorder shadow-sm space-y-2">
-                            <p class="text-xs font-bold text-slateDark">6 инвестиция салган мүчөнү чакырыңыз</p>
-                            <p class="text-sm font-extrabold text-tealDeep">429.00 сом</p>
-                            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden"><div class="bg-tealMid h-full w-0"></div></div>
-                            <p class="text-[10px] text-slate-400 text-right">0 / 6</p>
-                        </div>
-                        <div class="bg-white rounded-2xl p-4 border border-cardBorder shadow-sm space-y-2">
-                            <p class="text-xs font-bold text-slateDark">12 инвестиция салган мүчөнү чакырыңыз</p>
-                            <p class="text-sm font-extrabold text-tealDeep">1014.00 сом</p>
-                            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden"><div class="bg-tealMid h-full w-0"></div></div>
-                            <p class="text-[10px] text-slate-400 text-right">0 / 12</p>
-                        </div>
-                    </div>
-                </section>
-
             </main>
 
             <!-- Fixed Bottom Navigation Bar -->
@@ -729,6 +689,8 @@
         let appState = {
             loggedIn: false,
             phone: '555123456',
+            inviteCode: 'MH350',
+            invitedBy: '',
             balance: 350,
             orders: [],
             totalProfit: 0,
@@ -747,6 +709,33 @@
         function formatShortPhone(value) {
             const digits = String(value || "").replace(/\D/g, "");
             return digits.startsWith("996") ? digits.slice(3) : digits;
+        }
+
+        function getInviteCode(phoneKey) {
+            const clean = normalizePhoneKey(phoneKey);
+            return clean ? "MH" + clean.slice(-6) : "MH350";
+        }
+
+        function getInviteLink(phoneKey) {
+            const clean = normalizePhoneKey(phoneKey);
+            const base = window.location.origin + window.location.pathname;
+            if (!clean) return base + "?invite=MH350";
+            return `${base}?invite=${clean}`;
+        }
+
+        function applyInviteFromUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const rawInvite = (params.get("invite") || "").trim();
+                if (!rawInvite) return;
+                const input = document.getElementById("reg-invite");
+                if (input && !input.value) {
+                    input.value = rawInvite;
+                }
+                if (!appState.invitedBy) {
+                    appState.invitedBy = rawInvite;
+                }
+            } catch (e) {}
         }
 
         function loadState() {
@@ -829,6 +818,7 @@
             if (!phoneKey) return;
             appState.loggedIn = true;
             appState.phone = phoneKey;
+            appState.inviteCode = getInviteCode(phoneKey);
             if (!appState.transactions.length) {
                 appState.transactions = [{
                     title: 'Катталуу бонусу',
@@ -848,9 +838,12 @@
         function handleRegister(e) {
             e.preventDefault();
             const phoneKey = normalizePhoneKey(document.getElementById('reg-phone').value);
+            const inviteInput = document.getElementById('reg-invite').value.trim();
             if (!phoneKey) return;
             appState.loggedIn = true;
             appState.phone = phoneKey;
+            appState.inviteCode = getInviteCode(phoneKey);
+            appState.invitedBy = inviteInput || appState.invitedBy || '';
             appState.balance = 350;
             appState.orders = [];
             appState.totalProfit = 0;
@@ -886,11 +879,21 @@
 
         function syncUI() {
             appState = window.appState || appState;
+            const phoneKey = normalizePhoneKey(appState.phone);
+            const code = getInviteCode(phoneKey);
+            appState.inviteCode = code;
+
             document.querySelectorAll('.js-balance').forEach(el => el.textContent = appState.balance);
             document.querySelectorAll('.js-balance-fixed').forEach(el => el.textContent = Number(appState.balance).toFixed(2));
             document.querySelectorAll('.js-orders-count').forEach(el => el.textContent = (appState.orders || []).length);
             document.querySelectorAll('.js-total-profit').forEach(el => el.textContent = Number(appState.totalProfit || 0).toFixed(2));
-            document.getElementById('account-phone-display').textContent = '+996 ' + formatShortPhone(appState.phone);
+            document.getElementById('account-phone-display').textContent = '+996 ' + formatShortPhone(phoneKey);
+
+            const refInput = document.getElementById('ref-link-input');
+            if (refInput) refInput.value = getInviteLink(phoneKey);
+            const badge = document.getElementById('invite-code-badge');
+            if (badge) badge.textContent = code;
+
             renderPlans();
             renderActiveOrders();
             renderTransactions();
@@ -1053,7 +1056,8 @@
 
         function switchTab(tab) {
             document.querySelectorAll('#app-content > section').forEach(s => s.classList.add('hidden'));
-            document.getElementById('view-' + tab).classList.remove('hidden');
+            const target = document.getElementById('view-' + tab) || document.getElementById('view-home');
+            target.classList.remove('hidden');
             document.getElementById('bottom-nav').classList.remove('hidden');
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 if (btn.dataset.tab === tab) {
@@ -1120,6 +1124,16 @@
 
         function copyRefLink() {
             const input = document.getElementById('ref-link-input');
+            const val = input?.value || '';
+            if (!val) return;
+            if (navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(val).then(() => showToast('Шилтеме көчүрүлдү!')).catch(() => fallbackCopy(input));
+            } else {
+                fallbackCopy(input);
+            }
+        }
+
+        function fallbackCopy(input) {
             input.select();
             input.setSelectionRange(0, 99999);
             try { document.execCommand('copy'); showToast('Шилтеме көчүрүлдү!'); } catch (e) {}
@@ -1154,6 +1168,7 @@
 
         window.onload = function() {
             loadState();
+            applyInviteFromUrl();
             if (appState.loggedIn) {
                 enterApp(false);
                 if (window.MH_CLOUD?.bindUserToFirestore) {
@@ -1193,6 +1208,7 @@
             if (!digits) return "";
             return digits.startsWith("996") ? digits : "996" + digits;
         };
+        const buildInviteCode = (phoneKey) => (phoneKey ? "MH" + phoneKey.slice(-6) : "MH350");
         let unsubscribeUser = null;
 
         document.querySelectorAll('a[href*="t.me/"]').forEach((link) => {
@@ -1209,6 +1225,8 @@
             if (!snap.exists()) {
                 const seed = {
                     phone: phoneKey,
+                    inviteCode: buildInviteCode(phoneKey),
+                    invitedBy: String(initialState.invitedBy || ""),
                     balance: Number(initialState.balance ?? 350),
                     totalProfit: Number(initialState.totalProfit ?? 0),
                     orders: Array.isArray(initialState.orders) ? initialState.orders : [],
@@ -1226,6 +1244,8 @@
                 const remote = docSnap.data();
 
                 window.appState.phone = phoneKey;
+                window.appState.inviteCode = remote.inviteCode || buildInviteCode(phoneKey);
+                window.appState.invitedBy = remote.invitedBy || window.appState.invitedBy || "";
                 window.appState.balance = Number(remote.balance ?? window.appState.balance ?? 0);
                 window.appState.totalProfit = Number(remote.totalProfit ?? window.appState.totalProfit ?? 0);
                 window.appState.orders = Array.isArray(remote.orders) ? remote.orders : window.appState.orders;
@@ -1246,19 +1266,23 @@
             const phoneKey = normalizePhone(state?.phone);
             if (!phoneKey) return;
 
-            setDoc(
-                doc(db, "users", phoneKey),
-                {
-                    phone: phoneKey,
-                    balance: Number(state.balance ?? 0),
-                    totalProfit: Number(state.totalProfit ?? 0),
-                    orders: Array.isArray(state.orders) ? state.orders : [],
-                    transactions: Array.isArray(state.transactions) ? state.transactions : [],
-                    withdrawals: Array.isArray(state.withdrawals) ? state.withdrawals : [],
-                    updatedAt: serverTimestamp()
-                },
-                { merge: true }
-            ).catch((err) => console.error("Firestore sync error:", err));
+            const payload = {
+                phone: phoneKey,
+                inviteCode: buildInviteCode(phoneKey),
+                balance: Number(state.balance ?? 0),
+                totalProfit: Number(state.totalProfit ?? 0),
+                orders: Array.isArray(state.orders) ? state.orders : [],
+                transactions: Array.isArray(state.transactions) ? state.transactions : [],
+                withdrawals: Array.isArray(state.withdrawals) ? state.withdrawals : [],
+                updatedAt: serverTimestamp()
+            };
+            if (state.invitedBy) {
+                payload.invitedBy = String(state.invitedBy);
+            }
+
+            setDoc(doc(db, "users", phoneKey), payload, { merge: true }).catch((err) =>
+                console.error("Firestore sync error:", err)
+            );
         };
 
         window.MH_CLOUD = { db, doc, getDoc, setDoc, onSnapshot, serverTimestamp, bindUserToFirestore };
