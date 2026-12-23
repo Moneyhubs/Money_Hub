@@ -892,11 +892,33 @@
         </div>
     </div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            onSnapshot,
+            collection,
+            runTransaction,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
         const TG_SUPPORT_URL = 'https://t.me/MoneyHub_help';
         const DB_KEY = 'moneyHub_accounts_v1';
         const SESSION_KEY = 'moneyHub_session_v1';
         const WELCOME_KEY = 'moneyHub_welcome_seen_v1';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
+            authDomain: "money-hub-d450c.firebaseapp.com",
+            projectId: "money-hub-d450c",
+            storageBucket: "money-hub-d450c.firebasestorage.app",
+            messagingSenderId: "421565229276",
+            appId: "1:421565229276:web:3a5150df8cbe1aee3d6c19",
+            measurementId: "G-L07Y309V7X"
+        };
 
         const PLANS = {
             free: { id: 'free', name: 'Акысыз продукт', price: 0, daily: 10, total: 300, days: 30, limit: 1 },
@@ -909,6 +931,32 @@
             vip7: { id: 'vip7', name: 'vip-7', price: 72000, daily: 18947, total: 568410, days: 30 },
             vip8: { id: 'vip8', name: 'vip-8', price: 150000, daily: 41666, total: 1249980, days: 30 }
         };
+
+        function normalizePhone(value) {
+            let digits = String(value || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('0')) digits = digits.slice(1);
+            return digits.startsWith('996') ? digits : '996' + digits;
+        }
+
+        function shortPhone(normPhone) {
+            return normPhone.startsWith('996') ? normPhone.slice(3) : normPhone;
+        }
+
+        function nowFormatted() {
+            const d = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        let firestore = null;
+        let unsubUser = null;
+        try {
+            const app = initializeApp(firebaseConfig);
+            firestore = getFirestore(app);
+        } catch (err) {
+            console.warn('Firebase init error:', err);
+        }
 
         let authMode = 'login';
         let db = loadDb();
@@ -926,9 +974,10 @@
             localStorage.setItem(DB_KEY, JSON.stringify(db));
         }
 
-        function createAccount(phone, password) {
+        function createAccount(phone, password = '') {
+            const norm = normalizePhone(phone) || '996556117318';
             return {
-                phone,
+                phone: norm,
                 password,
                 refCode: 'MH' + Math.floor(1000 + Math.random() * 9000),
                 balance: 350,
@@ -942,20 +991,101 @@
                 deposits: 0,
                 lastCheckinDate: '',
                 investments: [],
+                transactions: [],
                 bank: { preset: 'MBANK', customName: '', holder: '', number: '' }
             };
         }
 
+        function mergeUserData(base, remote) {
+            const merged = {
+                ...base,
+                ...remote,
+                phone: normalizePhone(remote?.phone || base.phone),
+                balance: Number(remote?.balance ?? base.balance ?? 0),
+                hasVip1: Boolean(remote?.hasVip1 ?? base.hasVip1 ?? false),
+                teamA: Number(remote?.teamA ?? base.teamA ?? 0),
+                teamB: Number(remote?.teamB ?? base.teamB ?? 0),
+                teamC: Number(remote?.teamC ?? base.teamC ?? 0),
+                commissionA: Number(remote?.commissionA ?? base.commissionA ?? 0),
+                commissionB: Number(remote?.commissionB ?? base.commissionB ?? 0),
+                commissionC: Number(remote?.commissionC ?? base.commissionC ?? 0),
+                deposits: Number(remote?.deposits ?? base.deposits ?? 0),
+                investments: Array.isArray(remote?.investments) ? remote.investments : (base.investments || []),
+                transactions: Array.isArray(remote?.transactions) ? remote.transactions : (base.transactions || []),
+                bank: {
+                    preset: remote?.bank?.preset || base.bank?.preset || 'MBANK',
+                    customName: remote?.bank?.customName || base.bank?.customName || '',
+                    holder: remote?.bank?.holder || base.bank?.holder || '',
+                    number: remote?.bank?.number || base.bank?.number || ''
+                }
+            };
+            return merged;
+        }
+
         function ensureSession() {
-            const activePhone = localStorage.getItem(SESSION_KEY);
-            if (activePhone && db[activePhone]) {
-                return db[activePhone];
+            const activeRaw = localStorage.getItem(SESSION_KEY);
+            const activePhone = normalizePhone(activeRaw);
+            if (activePhone) {
+                const found = db[activePhone] || db[shortPhone(activePhone)];
+                if (found) {
+                    found.phone = activePhone;
+                    db[activePhone] = found;
+                    saveDb();
+                    return found;
+                }
             }
-            const demo = createAccount('556117318', '123456');
+            const demo = createAccount('996556117318', '123456');
             db[demo.phone] = demo;
             saveDb();
             localStorage.setItem(SESSION_KEY, demo.phone);
             return demo;
+        }
+
+        async function syncUserToCloud(userObj, extra = {}) {
+            if (!firestore || !userObj?.phone) return;
+            try {
+                await setDoc(doc(firestore, 'users', userObj.phone), {
+                    phone: userObj.phone,
+                    refCode: userObj.refCode,
+                    balance: Number(userObj.balance || 0),
+                    hasVip1: Boolean(userObj.hasVip1),
+                    teamA: Number(userObj.teamA || 0),
+                    teamB: Number(userObj.teamB || 0),
+                    teamC: Number(userObj.teamC || 0),
+                    commissionA: Number(userObj.commissionA || 0),
+                    commissionB: Number(userObj.commissionB || 0),
+                    commissionC: Number(userObj.commissionC || 0),
+                    deposits: Number(userObj.deposits || 0),
+                    lastCheckinDate: userObj.lastCheckinDate || '',
+                    investments: userObj.investments || [],
+                    bank: userObj.bank || { preset: 'MBANK', customName: '', holder: '', number: '' },
+                    ...extra,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            } catch (err) {
+                console.warn('Firestore sync warning:', err);
+            }
+        }
+
+        function subscribeToUser(phone) {
+            if (unsubUser) {
+                unsubUser();
+                unsubUser = null;
+            }
+            if (!firestore || !phone) return;
+
+            unsubUser = onSnapshot(doc(firestore, 'users', phone), (snap) => {
+                if (!snap.exists()) return;
+                const remote = snap.data();
+                const current = db[phone] || currentUser || createAccount(phone);
+                const merged = mergeUserData(current, remote);
+                db[phone] = merged;
+                currentUser = merged;
+                saveDb();
+                updateUI();
+            }, (err) => {
+                console.warn('onSnapshot error:', err);
+            });
         }
 
         function showToast(msg) {
@@ -966,35 +1096,47 @@
             window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
         }
 
-        function closeWelcomeModal() {
+        window.closeWelcomeModal = function () {
             localStorage.setItem(WELCOME_KEY, '1');
             document.getElementById('welcomeModal').classList.remove('show');
-        }
+        };
 
         function openAuthModal() {
             document.getElementById('authModal').classList.add('show');
         }
 
-        function setAuthMode(mode) {
+        window.setAuthMode = function (mode) {
             authMode = mode;
             document.getElementById('authTabLogin').classList.toggle('active', mode === 'login');
             document.getElementById('authTabRegister').classList.toggle('active', mode === 'register');
             document.getElementById('inviteCodeField').style.display = mode === 'register' ? 'block' : 'none';
             document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Кирүү' : 'Аккаунт түзүү';
-        }
+        };
 
-        function submitAuth() {
-            const phone = document.getElementById('authPhone').value.replace(/\D/g, '');
+        window.submitAuth = async function () {
+            const phone = normalizePhone(document.getElementById('authPhone').value);
             const password = document.getElementById('authPassword').value.trim();
             const inviteCode = document.getElementById('authInviteCode').value.trim().toUpperCase();
 
-            if (phone.length < 6 || password.length < 4) {
+            if (phone.length < 9 || password.length < 4) {
                 alert('Телефонду жана сырсөздү туура киргизиңиз.');
                 return;
             }
 
+            let cloudData = null;
+            if (firestore) {
+                try {
+                    const snap = await getDoc(doc(firestore, 'users', phone));
+                    if (snap.exists()) cloudData = snap.data();
+                } catch (err) {
+                    console.warn('Cloud auth check error:', err);
+                }
+            }
+
+            const localExisting = db[phone] || db[shortPhone(phone)];
+
             if (authMode === 'register') {
-                if (db[phone]) {
+                if (localExisting || cloudData) {
                     alert('Бул номер мурунтан катталган.');
                     return;
                 }
@@ -1005,35 +1147,116 @@
                     const inviter = Object.values(db).find(u => u.refCode === inviteCode);
                     if (inviter) {
                         inviter.teamA += 1;
+                        await syncUserToCloud(inviter);
                     }
                 }
                 saveDb();
                 localStorage.setItem(SESSION_KEY, phone);
                 currentUser = acc;
+                await syncUserToCloud(acc, { password });
+                subscribeToUser(phone);
                 document.getElementById('authModal').classList.remove('show');
                 updateUI();
                 showToast('Ийгиликтүү катталдыңыз! +350 сом бонус.');
                 return;
             }
 
-            const existing = db[phone];
-            if (!existing || existing.password !== password) {
+            const existing = localExisting || (cloudData ? mergeUserData(createAccount(phone, password), cloudData) : null);
+            if (!existing) {
                 alert('Номер же сырсөз туура эмес.');
                 return;
             }
+            if (existing.password && existing.password !== password && !cloudData) {
+                alert('Номер же сырсөз туура эмес.');
+                return;
+            }
+
+            existing.phone = phone;
+            if (cloudData) {
+                currentUser = mergeUserData(existing, cloudData);
+            } else {
+                currentUser = existing;
+            }
+            db[phone] = currentUser;
+            saveDb();
             localStorage.setItem(SESSION_KEY, phone);
-            currentUser = existing;
+            await syncUserToCloud(currentUser);
+            subscribeToUser(phone);
             document.getElementById('authModal').classList.remove('show');
             updateUI();
             showToast('Аккаунтка кирдиңиз.');
-        }
+        };
 
-        function logoutUser() {
+        window.logoutUser = function () {
+            if (unsubUser) {
+                unsubUser();
+                unsubUser = null;
+            }
             localStorage.removeItem(SESSION_KEY);
             openAuthModal();
+        };
+
+        async function applyBalanceDeltaCloud(phone, delta, title, extraUpdater = null) {
+            const txDate = nowFormatted();
+            if (firestore) {
+                const userRef = doc(firestore, 'users', phone);
+                const txRef = doc(collection(firestore, 'transactions'));
+
+                const nextBalance = await runTransaction(firestore, async (transaction) => {
+                    const snap = await transaction.get(userRef);
+                    const prev = snap.exists() ? snap.data() : {};
+                    const currentBalance = Number(prev.balance ?? currentUser.balance ?? 0);
+                    if (delta < 0 && currentBalance < Math.abs(delta)) {
+                        throw new Error('INSUFFICIENT_BALANCE');
+                    }
+                    const updatedBalance = currentBalance + delta;
+                    const existingTxs = Array.isArray(prev.transactions) ? prev.transactions : [];
+                    const nextTxs = [
+                        { title, date: txDate, amount: delta, type: delta >= 0 ? 'in' : 'out', balanceAfter: updatedBalance },
+                        ...existingTxs
+                    ].slice(0, 100);
+
+                    const payload = {
+                        phone,
+                        balance: updatedBalance,
+                        transactions: nextTxs,
+                        updatedAt: serverTimestamp()
+                    };
+                    if (typeof extraUpdater === 'function') {
+                        Object.assign(payload, extraUpdater(prev, updatedBalance));
+                    }
+                    transaction.set(userRef, payload, { merge: true });
+                    transaction.set(txRef, {
+                        userPhone: phone,
+                        title,
+                        amount: delta,
+                        type: delta >= 0 ? 'in' : 'out',
+                        balanceAfter: updatedBalance,
+                        createdAt: serverTimestamp()
+                    });
+                    return updatedBalance;
+                });
+
+                currentUser.balance = nextBalance;
+                if (typeof extraUpdater === 'function') {
+                    const extra = extraUpdater(currentUser, nextBalance);
+                    Object.assign(currentUser, extra);
+                }
+                db[phone] = currentUser;
+                saveDb();
+                return nextBalance;
+            }
+
+            currentUser.balance += delta;
+            if (typeof extraUpdater === 'function') {
+                Object.assign(currentUser, extraUpdater(currentUser, currentUser.balance));
+            }
+            db[phone] = currentUser;
+            saveDb();
+            return currentUser.balance;
         }
 
-        function buyPlan(planId) {
+        window.buyPlan = async function (planId) {
             const plan = PLANS[planId];
             if (!plan) return;
 
@@ -1046,47 +1269,68 @@
             }
 
             if (currentUser.balance < plan.price) {
-                alert(`Баланс жетишсиз (${plan.price} сом керек). «Толтуруу» аркылуу @MoneyHub_help жазыңыз.`);
+                alert(`Баланс жетишсиз (${plan.price} KGS керек). «Толтуруу» аркылуу @MoneyHub_help жазыңыз.`);
                 return;
             }
 
-            currentUser.balance -= plan.price;
-            if (plan.price > 0) {
-                currentUser.deposits += 1;
-            }
-            if (plan.grantsVip1) currentUser.hasVip1 = true;
-
-            currentUser.investments.push({
+            const newInv = {
                 id: plan.id,
                 name: plan.name,
                 daily: plan.daily,
                 total: plan.total,
                 days: plan.days,
                 boughtAt: new Date().toLocaleDateString('ky-KG')
-            });
+            };
 
-            saveDb();
-            updateUI();
-            showToast(`${plan.name} активдештирилди!`);
-        }
+            try {
+                await applyBalanceDeltaCloud(
+                    currentUser.phone,
+                    -plan.price,
+                    `Сатып алуу: ${plan.name}`,
+                    (prev) => ({
+                        deposits: Number(prev.deposits ?? currentUser.deposits ?? 0) + (plan.price > 0 ? 1 : 0),
+                        hasVip1: Boolean(prev.hasVip1 || currentUser.hasVip1 || plan.grantsVip1),
+                        investments: [...(Array.isArray(prev.investments) ? prev.investments : currentUser.investments), newInv]
+                    })
+                );
+                updateUI();
+                showToast(`${plan.name} активдештирилди!`);
+            } catch (err) {
+                if (err?.message === 'INSUFFICIENT_BALANCE') {
+                    alert(`Баланс жетишсиз (${plan.price} KGS керек).`);
+                } else {
+                    currentUser.balance -= plan.price;
+                    if (plan.price > 0) currentUser.deposits += 1;
+                    if (plan.grantsVip1) currentUser.hasVip1 = true;
+                    currentUser.investments.push(newInv);
+                    saveDb();
+                    updateUI();
+                    showToast(`${plan.name} активдештирилди (оффлайн).`);
+                }
+            }
+        };
 
-        function claimDailyCheckin() {
+        window.claimDailyCheckin = async function () {
             const today = new Date().toISOString().slice(0, 10);
             if (currentUser.lastCheckinDate === today) {
                 showToast('Бүгүн мурунтан киргенсиз.');
                 return;
             }
-            currentUser.lastCheckinDate = today;
-            currentUser.balance += 5;
-            saveDb();
+            try {
+                await applyBalanceDeltaCloud(currentUser.phone, 5, 'Күнүмдүк бонус', () => ({ lastCheckinDate: today }));
+            } catch (_) {
+                currentUser.lastCheckinDate = today;
+                currentUser.balance += 5;
+                saveDb();
+            }
             updateUI();
             showToast('Куттуктайбыз! +5 сом бонус берилди.');
-        }
+        };
 
-        function toggleCustomBank() {
+        window.toggleCustomBank = function () {
             const preset = document.getElementById('bankName').value;
             document.getElementById('customBankWrap').style.display = preset === 'Башка' ? 'block' : 'none';
-        }
+        };
 
         function getBankLabel() {
             const b = currentUser.bank;
@@ -1095,7 +1339,7 @@
             return `${title} — ${b.holder || ''} (${b.number || ''})`.trim();
         }
 
-        function saveBankDetails(showMsg = false) {
+        window.saveBankDetails = async function (showMsg = false) {
             currentUser.bank = {
                 preset: document.getElementById('bankName').value,
                 customName: document.getElementById('customBankName').value.trim(),
@@ -1103,12 +1347,13 @@
                 number: document.getElementById('accountNumber').value.trim()
             };
             saveDb();
+            await syncUserToCloud(currentUser, { bank: currentUser.bank });
             updateUI();
             if (showMsg) showToast('Банк реквизиттери сакталды!');
-        }
+        };
 
-        function confirmWithdraw() {
-            saveBankDetails(false);
+        window.confirmWithdraw = async function () {
+            await window.saveBankDetails(false);
             if (!currentUser.hasVip1) {
                 alert('Акча чыгаруу үчүн VIP 1 сатып алыңыз!');
                 return;
@@ -1128,14 +1373,18 @@
                 return;
             }
             const fee = amount * 0.15;
-            currentUser.balance -= amount;
+            try {
+                await applyBalanceDeltaCloud(currentUser.phone, -amount, 'Акча чыгаруу');
+            } catch (_) {
+                currentUser.balance -= amount;
+                saveDb();
+            }
             document.getElementById('withdrawAmount').value = '';
-            saveDb();
             updateUI();
             alert(`Өтүнмө кабыл алынды!\nБанк: ${title}\nАлууга: ${(amount - fee).toFixed(2)} сом (комиссия 15%)`);
-        }
+        };
 
-        function checkUrlReferral() {
+        async function checkUrlReferral() {
             const code = new URLSearchParams(window.location.search).get('invite');
             if (!code || code === currentUser.refCode) return;
             const flag = `refCounted_${currentUser.phone}_${code}`;
@@ -1146,10 +1395,11 @@
                 inviter.teamA += 1;
                 localStorage.setItem(flag, '1');
                 saveDb();
+                await syncUserToCloud(inviter);
             }
         }
 
-        async function copyRefLink() {
+        window.copyRefLink = async function () {
             const input = document.getElementById('refLinkInput');
             try {
                 await navigator.clipboard.writeText(input.value);
@@ -1158,30 +1408,30 @@
                 document.execCommand('copy');
             }
             showToast('Шилтеме көчүрүлдү!');
-        }
+        };
 
-        function switchTab(tabName, title) {
+        window.switchTab = function (tabName, title) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
             document.getElementById('tab-' + tabName).classList.add('active');
             const nav = document.getElementById('nav-' + tabName);
             if (nav) nav.classList.add('active');
             document.getElementById('pageTitle').textContent = title;
-        }
+        };
 
         function updateUI() {
             const baseUrl = window.location.origin + window.location.pathname;
             const totalMembers = currentUser.teamA + currentUser.teamB + currentUser.teamC;
             const totalCommission = currentUser.commissionA + currentUser.commissionB + currentUser.commissionC;
-            const dailyIncome = currentUser.investments.reduce((sum, item) => sum + item.daily, 0);
+            const dailyIncome = currentUser.investments.reduce((sum, item) => sum + Number(item.daily || 0), 0);
             const today = new Date().toISOString().slice(0, 10);
 
-            document.getElementById('headerUserMeta').textContent = `+996 ${currentUser.phone} • Код: ${currentUser.refCode}`;
-            document.getElementById('homeBalance').textContent = currentUser.balance.toFixed(2);
+            document.getElementById('headerUserMeta').textContent = `+${currentUser.phone} • Код: ${currentUser.refCode}`;
+            document.getElementById('homeBalance').textContent = Number(currentUser.balance || 0).toFixed(2);
             document.getElementById('homeMembers').textContent = totalMembers;
             document.getElementById('homeVip').textContent = currentUser.hasVip1 ? 'VIP 1' : 'VIP 0';
 
-            document.getElementById('checkinBalance').textContent = currentUser.balance.toFixed(2);
+            document.getElementById('checkinBalance').textContent = Number(currentUser.balance || 0).toFixed(2);
             const checkinBtn = document.getElementById('checkinBtn');
             checkinBtn.textContent = currentUser.lastCheckinDate === today ? 'Бүгүн алынды' : 'Азыр кирүү';
             checkinBtn.disabled = currentUser.lastCheckinDate === today;
@@ -1197,7 +1447,7 @@
             document.getElementById('teamCMembers').textContent = currentUser.teamC;
             document.getElementById('teamCCommission').textContent = currentUser.commissionC.toFixed(2);
 
-            document.getElementById('withdrawBalance').textContent = currentUser.balance.toFixed(2);
+            document.getElementById('withdrawBalance').textContent = Number(currentUser.balance || 0).toFixed(2);
             document.getElementById('withdrawVipBadge').textContent = currentUser.hasVip1 ? 'VIP 1 (Активдүү)' : 'VIP 0';
             document.getElementById('withdrawVipBadge').style.color = currentUser.hasVip1 ? '#16a34a' : '#e63946';
 
@@ -1205,10 +1455,10 @@
             document.getElementById('customBankName').value = currentUser.bank.customName || '';
             document.getElementById('accountHolder').value = currentUser.bank.holder || '';
             document.getElementById('accountNumber').value = currentUser.bank.number || '';
-            toggleCustomBank();
+            window.toggleCustomBank();
 
-            document.getElementById('accPhone').textContent = `+996 ${currentUser.phone}`;
-            document.getElementById('accBalance').textContent = currentUser.balance.toFixed(2);
+            document.getElementById('accPhone').textContent = `+${currentUser.phone}`;
+            document.getElementById('accBalance').textContent = Number(currentUser.balance || 0).toFixed(2);
             document.getElementById('accVip').textContent = currentUser.hasVip1 ? 'VIP 1' : 'VIP 0';
             document.getElementById('accVip').style.color = currentUser.hasVip1 ? '#16a34a' : '#e63946';
             document.getElementById('accRefCode').textContent = currentUser.refCode;
@@ -1242,8 +1492,9 @@
             a.href = TG_SUPPORT_URL;
         });
 
-        checkUrlReferral();
+        await checkUrlReferral();
         updateUI();
+        subscribeToUser(currentUser.phone);
         if (!localStorage.getItem(WELCOME_KEY)) {
             document.getElementById('welcomeModal').classList.add('show');
         }
