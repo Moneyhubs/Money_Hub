@@ -70,12 +70,10 @@
         <!-- AUTHENTICATION SCREEN (Кирүү / Каттоо)                     -->
         <!-- ========================================================= -->
         <div id="auth-screen" class="flex-1 flex flex-col bg-white min-h-screen">
-            <!-- Top Deep Teal Banner -->
             <div class="teal-gradient text-white px-6 pt-12 pb-10 rounded-b-[2rem] shadow-lg relative overflow-hidden">
                 <div class="absolute -right-10 -top-10 w-44 h-44 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
                 <div class="absolute -left-10 bottom-0 w-32 h-32 bg-cyan-300/10 rounded-full blur-xl pointer-events-none"></div>
                 <div class="relative z-10 flex flex-col items-start">
-                    <!-- MoneyHub Logo Icon -->
                     <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center mb-4 shadow-sm">
                         <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 2L2 7l10 5 10-5-10-5z"/>
@@ -88,7 +86,6 @@
                 </div>
             </div>
 
-            <!-- Tabs & Forms -->
             <div class="px-5 pt-6 pb-8 flex-1 flex flex-col">
                 <div class="flex border-b border-cardBorder mb-6">
                     <button id="tab-btn-login" onclick="switchAuthTab('login')" class="flex-1 pb-3 text-sm font-bold border-b-2 border-tealDeep text-tealDeep transition">
@@ -236,7 +233,6 @@
                     </div>
 
                     <div class="px-3.5 pt-4 space-y-4">
-                        <!-- Hero Banner -->
                         <div class="bg-white rounded-2xl p-4 shadow-sm border border-cardBorder flex items-start gap-3">
                             <div class="w-9 h-9 rounded-xl bg-tealSoft text-tealDeep flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
@@ -247,7 +243,6 @@
                             </div>
                         </div>
 
-                        <!-- Quick Actions (Толуктоо / Чыгаруу / Кенч / Тапшырма) -->
                         <div class="space-y-2">
                             <h3 class="text-sm font-extrabold text-slateDark px-0.5">Тез жетүү</h3>
                             <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-cardBorder grid grid-cols-4 gap-2 text-center">
@@ -281,7 +276,6 @@
                             </div>
                         </div>
 
-                        <!-- 8 VIP Product Cards -->
                         <div class="space-y-2.5 pt-1">
                             <div class="flex items-center justify-between px-0.5">
                                 <h3 class="text-sm font-extrabold text-slateDark">Инвестициялык пландар</h3>
@@ -387,7 +381,6 @@
 
                 <!-- ================= TAB 4: ACCOUNT (МЕНИН АККАУНТ) ================= -->
                 <section id="view-account" class="hidden fade-in">
-                    <!-- Account Header -->
                     <div class="teal-gradient text-white px-4 pt-6 pb-6 rounded-b-[1.75rem] shadow-md space-y-4">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-3">
@@ -424,9 +417,7 @@
                     <div class="px-3.5 pt-4 space-y-4">
                         <h3 class="text-sm font-extrabold text-slateDark px-0.5">Жалпы категориялар</h3>
 
-                        <!-- 8-Item Menu Grid -->
                         <div class="bg-white rounded-2xl p-4 shadow-sm border border-cardBorder grid grid-cols-3 gap-y-5 gap-x-2 text-center">
-                            <!-- 1. Кенч -->
                             <button onclick="openSubpage('treasure')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
                                 <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
@@ -434,7 +425,6 @@
                                 <span class="text-[11px] font-bold text-slateDark leading-tight">Кенч</span>
                             </button>
 
-                            <!-- 2. Тапшырма -->
                             <button onclick="openSubpage('tasks')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
                                 <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
@@ -442,7 +432,6 @@
                                 <span class="text-[11px] font-bold text-slateDark leading-tight">Тапшырма</span>
                             </button>
 
-                            <!-- 3. Банк эсеби -->
                             <button onclick="openSubpage('bank')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
                                 <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
@@ -450,7 +439,6 @@
                                 <span class="text-[11px] font-bold text-slateDark leading-tight">Банк эсеби</span>
                             </button>
 
-                            <!-- 4. Менин жазууларым -->
                             <button onclick="openSubpage('transactions')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
                                 <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -458,7 +446,6 @@
                                 <span class="text-[11px] font-bold text-slateDark leading-tight">Менин жазууларым</span>
                             </button>
 
-                            <!-- 5. Төлөпгөн тарыхы -->
                             <button onclick="openSubpage('recharge-history')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
                                 <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -466,7 +453,6 @@
                                 <span class="text-[11px] font-bold text-slateDark leading-tight">Төлөпгөн тарыхы</span>
                             </button>
 
-                            <!-- 6. Чыгаруу тарыхы -->
                             <button onclick="openSubpage('withdraw-history')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
                                 <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -474,7 +460,6 @@
                                 <span class="text-[11px] font-bold text-slateDark leading-tight">Чыгаруу тарыхы</span>
                             </button>
 
-                            <!-- 7. Сырсөздү өзгөртүү -->
                             <button onclick="openModal('password-modal')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
                                 <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
@@ -482,7 +467,6 @@
                                 <span class="text-[11px] font-bold text-slateDark leading-tight">Сырсөздү өзгөртүү</span>
                             </button>
 
-                            <!-- 8. Колдонмону жүктөө -->
                             <button onclick="openModal('download-modal')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
                                 <div class="w-11 h-11 rounded-2xl bg-tealSoft text-tealDeep flex items-center justify-center">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -491,7 +475,6 @@
                             </button>
                         </div>
 
-                        <!-- Logout Button -->
                         <button onclick="handleLogout()" class="w-full bg-white border-2 border-red-400 text-red-500 font-extrabold text-sm py-3.5 rounded-2xl shadow-sm flex items-center justify-center gap-2 hover:bg-red-50 active:scale-[0.99] transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                             Чыгуу
@@ -500,8 +483,6 @@
                 </section>
 
                 <!-- ================= SUBPAGES ================= -->
-
-                <!-- Subpage: Банк картасы -->
                 <section id="subpage-bank" class="hidden fade-in min-h-screen bg-appBg">
                     <div class="teal-gradient text-white px-4 py-4 flex items-center gap-3 shadow-sm">
                         <button onclick="closeSubpage()" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
@@ -540,7 +521,6 @@
                     </form>
                 </section>
 
-                <!-- Subpage: Баланс жазуусу / Транзакция жазуулары -->
                 <section id="subpage-transactions" class="hidden fade-in min-h-screen bg-appBg">
                     <div class="teal-gradient text-white px-4 py-4 flex items-center gap-3 shadow-sm">
                         <button onclick="closeSubpage()" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
@@ -554,7 +534,6 @@
                     <div id="transactions-list" class="p-4 space-y-3"></div>
                 </section>
 
-                <!-- Subpage: Төлөпгөн тарыхы (Recharge History) -->
                 <section id="subpage-recharge-history" class="hidden fade-in min-h-screen bg-appBg">
                     <div class="teal-gradient text-white px-4 py-4 flex items-center gap-3 shadow-sm">
                         <button onclick="closeSubpage()" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
@@ -572,7 +551,6 @@
                     </div>
                 </section>
 
-                <!-- Subpage: Чыгаруу тарыхы (Withdrawal History) -->
                 <section id="subpage-withdraw-history" class="hidden fade-in min-h-screen bg-appBg">
                     <div class="teal-gradient text-white px-4 py-4 flex items-center gap-3 shadow-sm">
                         <button onclick="closeSubpage()" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
@@ -589,7 +567,6 @@
                     </div>
                 </section>
 
-                <!-- Subpage: Кенч (Treasure) -->
                 <section id="subpage-treasure" class="hidden fade-in min-h-screen bg-appBg">
                     <div class="teal-gradient text-white px-4 py-4 flex items-center gap-3 shadow-sm">
                         <button onclick="closeSubpage()" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
@@ -608,7 +585,6 @@
                     </div>
                 </section>
 
-                <!-- Subpage: Тапшырма (Tasks) -->
                 <section id="subpage-tasks" class="hidden fade-in min-h-screen bg-appBg">
                     <div class="teal-gradient text-white px-4 py-4 flex items-center gap-3 shadow-sm">
                         <button onclick="closeSubpage()" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
@@ -665,7 +641,6 @@
     <!-- ========================================================= -->
     <!-- MODALS                                                    -->
     <!-- ========================================================= -->
-    <!-- Welcome Modal -->
     <div id="welcome-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-5 backdrop-blur-[2px]">
         <div class="bg-white w-full max-w-[350px] rounded-3xl overflow-hidden shadow-2xl fade-in">
             <div class="teal-gradient text-white p-5 text-center">
@@ -695,7 +670,6 @@
         </div>
     </div>
 
-    <!-- Withdraw Modal -->
     <div id="withdraw-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-5 backdrop-blur-[2px]">
         <div class="bg-white w-full max-w-[340px] rounded-2xl p-5 shadow-2xl space-y-4 fade-in">
             <div class="flex items-center justify-between">
@@ -708,7 +682,6 @@
         </div>
     </div>
 
-    <!-- Password Change Modal -->
     <div id="password-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-5 backdrop-blur-[2px]">
         <div class="bg-white w-full max-w-[340px] rounded-2xl p-5 shadow-2xl space-y-3.5 fade-in">
             <div class="flex items-center justify-between">
@@ -721,7 +694,6 @@
         </div>
     </div>
 
-    <!-- App Download Modal -->
     <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-5 backdrop-blur-[2px]">
         <div class="bg-white w-full max-w-[340px] rounded-2xl p-5 shadow-2xl text-center space-y-3.5 fade-in">
             <div class="w-12 h-12 mx-auto rounded-2xl teal-gradient text-white flex items-center justify-center shadow-sm">
@@ -733,7 +705,6 @@
         </div>
     </div>
 
-    <!-- Alert Modal -->
     <div id="alert-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-6 backdrop-blur-[2px]">
         <div class="bg-white w-full max-w-[310px] rounded-2xl overflow-hidden shadow-2xl fade-in text-center">
             <div class="p-5">
@@ -746,13 +717,11 @@
         </div>
     </div>
 
-    <!-- Toast -->
     <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] hidden bg-slateDark/90 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
         <span id="toast-msg"></span>
     </div>
 
     <script>
-        // Dynamic Telegram URL configuration
         const TELEGRAM_USER = "MoneyHub_help";
         const TELEGRAM_URL = "https://t.me/" + TELEGRAM_USER;
 
@@ -767,6 +736,18 @@
             withdrawals: [],
             bankCard: null
         };
+        window.appState = appState;
+
+        function normalizePhoneKey(value) {
+            const digits = String(value || "").replace(/\D/g, "");
+            if (!digits) return "";
+            return digits.startsWith("996") ? digits : "996" + digits;
+        }
+
+        function formatShortPhone(value) {
+            const digits = String(value || "").replace(/\D/g, "");
+            return digits.startsWith("996") ? digits.slice(3) : digits;
+        }
 
         function loadState() {
             try {
@@ -774,15 +755,18 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     appState = Object.assign(appState, parsed);
+                    window.appState = appState;
                 }
             } catch (e) {}
         }
 
         function saveState() {
+            window.appState = appState;
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             } catch (e) {}
         }
+        window.saveState = saveState;
 
         function nowFormatted() {
             const d = new Date();
@@ -841,10 +825,10 @@
 
         function handleLogin(e) {
             e.preventDefault();
-            const phone = document.getElementById('login-phone').value.trim();
-            if (!phone) return;
+            const phoneKey = normalizePhoneKey(document.getElementById('login-phone').value);
+            if (!phoneKey) return;
             appState.loggedIn = true;
-            appState.phone = phone;
+            appState.phone = phoneKey;
             if (!appState.transactions.length) {
                 appState.transactions = [{
                     title: 'Катталуу бонусу',
@@ -856,14 +840,17 @@
             }
             saveState();
             enterApp(false);
+            if (window.MH_CLOUD?.bindUserToFirestore) {
+                window.MH_CLOUD.bindUserToFirestore(phoneKey, appState);
+            }
         }
 
         function handleRegister(e) {
             e.preventDefault();
-            const phone = document.getElementById('reg-phone').value.trim();
-            if (!phone) return;
+            const phoneKey = normalizePhoneKey(document.getElementById('reg-phone').value);
+            if (!phoneKey) return;
             appState.loggedIn = true;
-            appState.phone = phone;
+            appState.phone = phoneKey;
             appState.balance = 350;
             appState.orders = [];
             appState.totalProfit = 0;
@@ -877,6 +864,9 @@
             }];
             saveState();
             enterApp(true);
+            if (window.MH_CLOUD?.bindUserToFirestore) {
+                window.MH_CLOUD.bindUserToFirestore(phoneKey, appState);
+            }
         }
 
         function handleLogout() {
@@ -895,17 +885,19 @@
         }
 
         function syncUI() {
+            appState = window.appState || appState;
             document.querySelectorAll('.js-balance').forEach(el => el.textContent = appState.balance);
             document.querySelectorAll('.js-balance-fixed').forEach(el => el.textContent = Number(appState.balance).toFixed(2));
-            document.querySelectorAll('.js-orders-count').forEach(el => el.textContent = appState.orders.length);
-            document.querySelectorAll('.js-total-profit').forEach(el => el.textContent = Number(appState.totalProfit).toFixed(2));
-            document.getElementById('account-phone-display').textContent = '+996 ' + appState.phone;
+            document.querySelectorAll('.js-orders-count').forEach(el => el.textContent = (appState.orders || []).length);
+            document.querySelectorAll('.js-total-profit').forEach(el => el.textContent = Number(appState.totalProfit || 0).toFixed(2));
+            document.getElementById('account-phone-display').textContent = '+996 ' + formatShortPhone(appState.phone);
             renderPlans();
             renderActiveOrders();
             renderTransactions();
             renderWithdrawHistory();
             renderSavedBank();
         }
+        window.syncUI = syncUI;
 
         function renderPlans() {
             const grid = document.getElementById('plans-grid');
@@ -1164,110 +1156,116 @@
             loadState();
             if (appState.loggedIn) {
                 enterApp(false);
+                if (window.MH_CLOUD?.bindUserToFirestore) {
+                    window.MH_CLOUD.bindUserToFirestore(appState.phone, appState);
+                }
             }
         };
     </script>
+
     <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-  import {
-    getFirestore,
-    doc,
-    getDoc,
-    setDoc,
-    onSnapshot,
-    serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            onSnapshot,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
-    authDomain: "money-hub-d450c.firebaseapp.com",
-    projectId: "money-hub-d450c",
-    storageBucket: "money-hub-d450c.firebasestorage.app",
-    messagingSenderId: "421565229276",
-    appId: "1:421565229276:web:3a5150df8cbe1aee3d6c19",
-    measurementId: "G-L07Y309V7X"
-  };
+        const firebaseConfig = {
+            apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
+            authDomain: "money-hub-d450c.firebaseapp.com",
+            projectId: "money-hub-d450c",
+            storageBucket: "money-hub-d450c.firebasestorage.app",
+            messagingSenderId: "421565229276",
+            appId: "1:421565229276:web:3a5150df8cbe1aee3d6c19",
+            measurementId: "G-L07Y309V7X"
+        };
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
 
-  const SUPPORT_HANDLE = "MoneyHub_help";
-  const normalizePhone = (value) => String(value || "").replace(/\D/g, "");
-  let unsubscribeUser = null;
+        const SUPPORT_HANDLE = "MoneyHub_help";
+        const normalizePhone = (value) => {
+            const digits = String(value || "").replace(/\D/g, "");
+            if (!digits) return "";
+            return digits.startsWith("996") ? digits : "996" + digits;
+        };
+        let unsubscribeUser = null;
 
-  document.querySelectorAll('a[href*="t.me/"]').forEach((link) => {
-    link.href = `https://t.me/${SUPPORT_HANDLE}`;
-  });
+        document.querySelectorAll('a[href*="t.me/"]').forEach((link) => {
+            link.href = `https://t.me/${SUPPORT_HANDLE}`;
+        });
 
-  async function bindUserToFirestore(rawPhone, initialState = {}) {
-    const phoneKey = normalizePhone(rawPhone);
-    if (!phoneKey) return;
+        async function bindUserToFirestore(rawPhone, initialState = {}) {
+            const phoneKey = normalizePhone(rawPhone);
+            if (!phoneKey) return;
 
-    const userRef = doc(db, "users", phoneKey);
-    const snap = await getDoc(userRef);
+            const userRef = doc(db, "users", phoneKey);
+            const snap = await getDoc(userRef);
 
-    if (!snap.exists()) {
-      const seed = {
-        phone: phoneKey,
-        balance: Number(initialState.balance ?? 350),
-        totalProfit: Number(initialState.totalProfit ?? 0),
-        orders: Array.isArray(initialState.orders) ? initialState.orders : [],
-        transactions: Array.isArray(initialState.transactions) ? initialState.transactions : [],
-        withdrawals: Array.isArray(initialState.withdrawals) ? initialState.withdrawals : [],
-        updatedAt: serverTimestamp()
-      };
-      await setDoc(userRef, seed);
-    }
+            if (!snap.exists()) {
+                const seed = {
+                    phone: phoneKey,
+                    balance: Number(initialState.balance ?? 350),
+                    totalProfit: Number(initialState.totalProfit ?? 0),
+                    orders: Array.isArray(initialState.orders) ? initialState.orders : [],
+                    transactions: Array.isArray(initialState.transactions) ? initialState.transactions : [],
+                    withdrawals: Array.isArray(initialState.withdrawals) ? initialState.withdrawals : [],
+                    updatedAt: serverTimestamp()
+                };
+                await setDoc(userRef, seed);
+            }
 
-    if (unsubscribeUser) unsubscribeUser();
+            if (unsubscribeUser) unsubscribeUser();
 
-    unsubscribeUser = onSnapshot(userRef, (docSnap) => {
-      if (!docSnap.exists() || !window.appState) return;
-      const remote = docSnap.data();
+            unsubscribeUser = onSnapshot(userRef, (docSnap) => {
+                if (!docSnap.exists() || !window.appState) return;
+                const remote = docSnap.data();
 
-      window.appState.phone = phoneKey;
-      window.appState.balance = Number(remote.balance ?? window.appState.balance ?? 0);
-      window.appState.totalProfit = Number(remote.totalProfit ?? window.appState.totalProfit ?? 0);
-      window.appState.orders = Array.isArray(remote.orders) ? remote.orders : window.appState.orders;
-      window.appState.transactions = Array.isArray(remote.transactions) ? remote.transactions : window.appState.transactions;
-      window.appState.withdrawals = Array.isArray(remote.withdrawals) ? remote.withdrawals : window.appState.withdrawals;
+                window.appState.phone = phoneKey;
+                window.appState.balance = Number(remote.balance ?? window.appState.balance ?? 0);
+                window.appState.totalProfit = Number(remote.totalProfit ?? window.appState.totalProfit ?? 0);
+                window.appState.orders = Array.isArray(remote.orders) ? remote.orders : window.appState.orders;
+                window.appState.transactions = Array.isArray(remote.transactions) ? remote.transactions : window.appState.transactions;
+                window.appState.withdrawals = Array.isArray(remote.withdrawals) ? remote.withdrawals : window.appState.withdrawals;
 
-      localStorage.setItem("moneyhub_state_v1", JSON.stringify(window.appState));
-      if (typeof window.syncUI === "function") window.syncUI();
-    });
-  }
+                localStorage.setItem("moneyhub_state_v1", JSON.stringify(window.appState));
+                if (typeof window.syncUI === "function") window.syncUI();
+            });
+        }
 
-  const originalSaveState = window.saveState;
-  window.saveState = function wrappedSaveState(...args) {
-    if (typeof originalSaveState === "function") {
-      originalSaveState.apply(this, args);
-    }
-    const state = window.appState;
-    const phoneKey = normalizePhone(state?.phone);
-    if (!phoneKey) return;
+        const originalSaveState = window.saveState;
+        window.saveState = function wrappedSaveState(...args) {
+            if (typeof originalSaveState === "function") {
+                originalSaveState.apply(this, args);
+            }
+            const state = window.appState;
+            const phoneKey = normalizePhone(state?.phone);
+            if (!phoneKey) return;
 
-    setDoc(
-      doc(db, "users", phoneKey),
-      {
-        phone: phoneKey,
-        balance: Number(state.balance ?? 0),
-        totalProfit: Number(state.totalProfit ?? 0),
-        orders: Array.isArray(state.orders) ? state.orders : [],
-        transactions: Array.isArray(state.transactions) ? state.transactions : [],
-        withdrawals: Array.isArray(state.withdrawals) ? state.withdrawals : [],
-        updatedAt: serverTimestamp()
-      },
-      { merge: true }
-    ).catch((err) => console.error("Firestore sync error:", err));
-  };
+            setDoc(
+                doc(db, "users", phoneKey),
+                {
+                    phone: phoneKey,
+                    balance: Number(state.balance ?? 0),
+                    totalProfit: Number(state.totalProfit ?? 0),
+                    orders: Array.isArray(state.orders) ? state.orders : [],
+                    transactions: Array.isArray(state.transactions) ? state.transactions : [],
+                    withdrawals: Array.isArray(state.withdrawals) ? state.withdrawals : [],
+                    updatedAt: serverTimestamp()
+                },
+                { merge: true }
+            ).catch((err) => console.error("Firestore sync error:", err));
+        };
 
-  window.MH_CLOUD = { db, doc, getDoc, setDoc, onSnapshot, serverTimestamp, bindUserToFirestore };
+        window.MH_CLOUD = { db, doc, getDoc, setDoc, onSnapshot, serverTimestamp, bindUserToFirestore };
 
-  const currentPhone = normalizePhone(window.appState?.phone);
-  if (currentPhone) {
-    bindUserToFirestore(currentPhone, window.appState);
-  }
-</script>
-
+        if (window.appState?.loggedIn && normalizePhone(window.appState?.phone)) {
+            bindUserToFirestore(window.appState.phone, window.appState);
+        }
+    </script>
 </body>
 </html>
