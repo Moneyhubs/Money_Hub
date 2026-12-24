@@ -1240,6 +1240,7 @@
         const MIN_WITHDRAW = 500;
         const MAX_WITHDRAW = 500000;
         const MAX_QR_BYTES = 1.5 * 1024 * 1024;
+        const DAY_MS = 24 * 60 * 60 * 1000;
 
         const firebaseConfig = {
             apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
@@ -1298,6 +1299,15 @@
             return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
         }
 
+        function parseBoughtAtMs(boughtAt) {
+            if (!boughtAt) return 0;
+            const iso = Date.parse(boughtAt);
+            if (!Number.isNaN(iso)) return iso;
+            const m = String(boughtAt).match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+            if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), 0, 0, 0).getTime();
+            return 0;
+        }
+
         function generateRequestNumber() {
             const d = new Date();
             const pad = (n) => String(n).padStart(2, '0');
@@ -1315,6 +1325,7 @@
         let adminFilter = 'all';
         let lastReceiptNumber = '';
         let draftQrCode = '';
+        let isClaiming24h = false;
 
         try {
             const app = initializeApp(firebaseConfig);
@@ -1434,12 +1445,129 @@
             }
         }
 
+        // Начисление каждые 24 часа от времени покупки (например: купил в 16:34 -> на след. день в 16:34)
+        function compute24hPayouts(invs, nowMs = Date.now()) {
+            let totalCredit = 0;
+            let changed = false;
+
+            const updatedInvs = (Array.isArray(invs) ? invs : []).map(inv => {
+                const totalDays = Number(inv.days || 30);
+                const claimedDays = Number(inv.claimedDays || 0);
+                const remainingDays = Math.max(0, totalDays - claimedDays);
+
+                const boughtAtMs = Number(inv.boughtAtMs) || parseBoughtAtMs(inv.boughtAt) || nowMs;
+                const lastPayoutAtMs = Number(inv.lastPayoutAtMs) || boughtAtMs;
+
+                if (remainingDays <= 0) {
+                    return { ...inv, boughtAtMs, lastPayoutAtMs, claimedDays: totalDays };
+                }
+
+                const elapsedMs = nowMs - lastPayoutAtMs;
+                if (elapsedMs < DAY_MS) {
+                    return (inv.boughtAtMs && inv.lastPayoutAtMs)
+                        ? inv
+                        : { ...inv, boughtAtMs, lastPayoutAtMs, claimedDays };
+                }
+
+                const cycles = Math.min(remainingDays, Math.floor(elapsedMs / DAY_MS));
+                const credit = Number((Number(inv.daily || 0) * cycles).toFixed(2));
+                totalCredit = Number((totalCredit + credit).toFixed(2));
+                changed = true;
+
+                return {
+                    ...inv,
+                    boughtAtMs,
+                    claimedDays: claimedDays + cycles,
+                    lastPayoutAtMs: lastPayoutAtMs + cycles * DAY_MS
+                };
+            });
+
+            return { totalCredit, changed, updatedInvs };
+        }
+
+        async function claimEvery24Hours() {
+            if (!currentUser?.phone || isClaiming24h) return;
+            const invs = Array.isArray(currentUser.investments) ? currentUser.investments : [];
+            if (!invs.length) return;
+
+            const nowMs = Date.now();
+            const preview = compute24hPayouts(invs, nowMs);
+            if (!preview.changed && preview.totalCredit <= 0) return;
+
+            isClaiming24h = true;
+            const txDate = nowFormatted();
+            let credited = 0;
+
+            try {
+                if (firestore) {
+                    const userRef = doc(firestore, 'users', currentUser.phone);
+                    const txRef = doc(collection(firestore, 'transactions'));
+                    await runTransaction(firestore, async (tx) => {
+                        const snap = await tx.get(userRef);
+                        if (!snap.exists()) return;
+                        const prev = snap.data();
+                        const res = compute24hPayouts(prev.investments || invs, nowMs);
+                        if (!res.changed && res.totalCredit <= 0) return;
+
+                        credited = res.totalCredit;
+                        const nextBal = Number((Number(prev.balance || 0) + credited).toFixed(2));
+                        const existingTxs = Array.isArray(prev.transactions) ? prev.transactions : [];
+                        const nextTxs = credited > 0 ? [
+                            {
+                                title: '24 сааттык киреше',
+                                date: txDate,
+                                amount: credited,
+                                type: 'in',
+                                balanceAfter: nextBal
+                            },
+                            ...existingTxs
+                        ].slice(0, 100) : existingTxs;
+
+                        tx.set(userRef, {
+                            balance: nextBal,
+                            investments: res.updatedInvs,
+                            transactions: nextTxs,
+                            updatedAt: serverTimestamp()
+                        }, { merge: true });
+
+                        if (credited > 0) {
+                            tx.set(txRef, {
+                                userPhone: currentUser.phone,
+                                title: '24 сааттык киреше',
+                                amount: credited,
+                                type: 'in',
+                                balanceAfter: nextBal,
+                                createdAt: serverTimestamp()
+                            });
+                        }
+
+                        currentUser.balance = nextBal;
+                        currentUser.investments = res.updatedInvs;
+                    });
+                } else {
+                    credited = preview.totalCredit;
+                    currentUser.balance = Number((Number(currentUser.balance || 0) + credited).toFixed(2));
+                    currentUser.investments = preview.updatedInvs;
+                }
+
+                db[currentUser.phone] = currentUser;
+                saveDb();
+                if (credited > 0) {
+                    showToast(`+${credited.toFixed(2)} сом продукттардан түштү!`);
+                }
+            } catch (err) {
+                console.warn('24h payout error:', err);
+            } finally {
+                isClaiming24h = false;
+            }
+        }
+
         function subscribeToUser(phone) {
             if (unsubUser) { unsubUser(); unsubUser = null; }
             if (unsubMyWithdrawals) { unsubMyWithdrawals(); unsubMyWithdrawals = null; }
             if (!firestore || !phone) return;
 
-            unsubUser = onSnapshot(doc(firestore, 'users', phone), (snap) => {
+            unsubUser = onSnapshot(doc(firestore, 'users', phone), async (snap) => {
                 if (!snap.exists()) return;
                 const remote = snap.data();
                 const current = db[phone] || currentUser || createAccount(phone);
@@ -1447,6 +1575,7 @@
                 db[phone] = merged;
                 currentUser = merged;
                 saveDb();
+                await claimEvery24Hours();
                 updateUI();
             }, (err) => {
                 console.warn('onSnapshot user error:', err);
@@ -1921,6 +2050,7 @@
                 localStorage.removeItem(REMEMBER_KEY);
             }
             await syncUserToCloud(currentUser);
+            await claimEvery24Hours();
             subscribeToUser(phone);
             closeAuthModal();
             updateUI();
@@ -2103,13 +2233,17 @@
                 return;
             }
 
+            const nowMs = Date.now();
             const newInv = {
                 id: plan.id,
                 name: plan.name,
                 daily: plan.daily,
                 total: plan.total,
                 days: plan.days,
-                boughtAt: new Date().toLocaleDateString('ky-KG')
+                claimedDays: 0,
+                boughtAtMs: nowMs,
+                lastPayoutAtMs: nowMs,
+                boughtAt: new Date(nowMs).toLocaleDateString('ky-KG')
             };
 
             try {
@@ -2423,19 +2557,34 @@
             if (!currentUser.investments.length) {
                 listEl.innerHTML = '<div style="font-size:13px;color:#6c7a89;">Азырынча активдүү план жок.</div>';
             } else {
-                listEl.innerHTML = currentUser.investments.map(inv => `
-                    <div class="invest-item">
-                        <div style="display:flex;justify-content:space-between;font-weight:700;">
-                            <span>${escapeHtml(inv.name)}</span>
-                            <span style="color:#006d87;">+${Number(inv.daily || 0)} сом/күн</span>
+                listEl.innerHTML = currentUser.investments.map(inv => {
+                    const totalDays = Number(inv.days || 30);
+                    const claimedDays = Math.min(totalDays, Number(inv.claimedDays || 0));
+                    const nextMs = (Number(inv.lastPayoutAtMs) || Number(inv.boughtAtMs) || 0) + DAY_MS;
+                    const nextText = nextMs > DAY_MS
+                        ? new Date(nextMs).toLocaleTimeString('ky-KG', { hour: '2-digit', minute: '2-digit' })
+                        : '—';
+                    return `
+                        <div class="invest-item">
+                            <div style="display:flex;justify-content:space-between;font-weight:700;">
+                                <span>${escapeHtml(inv.name)}</span>
+                                <span style="color:#006d87;">+${Number(inv.daily || 0)} сом/күн</span>
+                            </div>
+                            <div style="font-size:12px;color:#6c7a89;margin-top:4px;">
+                                Жалпы киреше: ${inv.total ? Number(inv.total).toLocaleString('en-US') + ' KGS • ' : ''}Күндөр: ${claimedDays}/${totalDays} • Кийинкиси: ${escapeHtml(nextText)} • Алынган: ${escapeHtml(inv.boughtAt)}
+                            </div>
                         </div>
-                        <div style="font-size:12px;color:#6c7a89;margin-top:4px;">
-                            Жалпы киреше: ${inv.total ? Number(inv.total).toLocaleString('en-US') + ' KGS • ' : ''}Мөөнөт: ${escapeHtml(inv.days)} күн • Алынган: ${escapeHtml(inv.boughtAt)}
-                        </div>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             }
         }
+
+        document.addEventListener('visibilitychange', async () => {
+            if (document.visibilityState === 'visible' && currentUser) {
+                await claimEvery24Hours();
+                updateUI();
+            }
+        });
 
         document.querySelectorAll('a[href*="MoneyHub_help"]').forEach(a => {
             a.href = TG_SUPPORT_URL;
@@ -2453,6 +2602,7 @@
         } else {
             closeAuthModal();
             await checkUrlReferral();
+            await claimEvery24Hours();
             updateUI();
             subscribeToUser(currentUser.phone);
             if (!localStorage.getItem(WELCOME_KEY)) {
