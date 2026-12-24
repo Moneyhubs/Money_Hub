@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MoneyHub Admin Panel</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #e2e8f0; padding: 16px; }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; }
+    h2 { margin: 0 0 12px; font-size: 18px; color: #38bdf8; }
+    label { display: block; font-size: 12px; color: #94a3b8; margin: 10px 0 4px; }
+    input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; outline: none; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    button { padding: 11px 12px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .full { grid-column: 1 / -1; }
+    .btn-blue { background: #0284c7; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-slate { background: #475569; color: #fff; }
+    .out { margin-top: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 13px; line-height: 1.5; }
+    .tx { border-top: 1px solid #1e293b; padding: 7px 0; display: flex; justify-content: space-between; gap: 8px; }
+    .dup { border: 1px solid #f59e0b; background: rgba(245, 158, 11, 0.12); border-radius: 10px; padding: 10px; margin-top: 8px; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h2>🛡️ MoneyHub Админ-Панель (+996501875834)</h2>
+
+      <div id="gateBox">
+        <label>Админ PIN</label>
+        <input type="password" id="pinInput" placeholder="PIN киргизиңиз">
+        <div class="grid">
+          <button class="btn-blue full" id="unlockBtn">Кирүү</button>
+        </div>
+      </div>
+
+      <div id="panelBox" style="display:none;">
+        <label>Колдонуучунун телефону</label>
+        <input type="tel" id="phoneInput" placeholder="996558471236 же 558471236">
+
+        <div class="grid">
+          <button class="btn-blue" id="historyBtn">📜 Баланс тарых текшерүү</button>
+          <button class="btn-amber" id="dupBtn">👥 Кош аккаунт текшерүү</button>
+          <button class="btn-red" id="blockBtn">🚫 Аккаунт бөгөттөө</button>
+          <button class="btn-slate" id="unblockBtn">✅ Бөгөттөн чыгаруу</button>
+        </div>
+
+        <label>Сумма (сом)</label>
+        <input type="number" id="amountInput" placeholder="Мисалы: 1000" min="1" step="0.01">
+
+        <label>Комментарий</label>
+        <input type="text" id="noteInput" placeholder="Мисалы: Толуктоо / Алып салуу">
+
+        <div class="grid">
+          <button class="btn-green" id="topupBtn">➕ Баланс толтуруу</button>
+          <button class="btn-red" id="deductBtn">➖ Баланс алып салуу</button>
+        </div>
+
+        <div id="outBox" class="out">Керектүү кызматтын баскычын басыңыз.</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, doc, getDoc, getDocs, setDoc, collection, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const ADMIN_PHONE = "996501875834";
+    const ADMIN_PIN = "MH-ADMIN-2026";
+    const GATE_KEY = "mh_admin_panel_unlocked";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
+      authDomain: "money-hub-d450c.firebaseapp.com",
+      projectId: "money-hub-d450c"
+    });
+    const db = getFirestore(app);
+    const outBox = document.getElementById("outBox");
+
+    function normPhone(val) {
+      let d = String(val || "").replace(/\D/g, "");
+      if (d.startsWith("0")) d = d.slice(1);
+      return d.startsWith("996") ? d : "996" + d;
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function nowStr() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function requirePhone() {
+      const phone = normPhone(document.getElementById("phoneInput").value);
+      if (phone.length < 9) { outBox.innerHTML = "Телефон номерин туура киргизиңиз."; return null; }
+      return phone;
+    }
+
+    function showPanel() {
+      document.getElementById("gateBox").style.display = "none";
+      document.getElementById("panelBox").style.display = "block";
+    }
+
+    document.getElementById("unlockBtn").onclick = () => {
+      if (document.getElementById("pinInput").value !== ADMIN_PIN) { alert("PIN туура эмес."); return; }
+      sessionStorage.setItem(GATE_KEY, "1");
+      showPanel();
+    };
+    if (sessionStorage.getItem(GATE_KEY) === "1") showPanel();
+
+    async function checkBalanceHistory() {
+      const phone = requirePhone();
+      if (!phone) return;
+      outBox.innerHTML = "Тарых жүктөлүүдө...";
+      const snap = await getDoc(doc(db, "users", phone));
+      if (!snap.exists()) { outBox.innerHTML = `<b>+${esc(phone)}</b> табылган жок.`; return; }
+      const u = snap.data();
+      const txs = Array.isArray(u.transactions) ? u.transactions.slice(0, 30) : [];
+      const rows = txs.length
+        ? txs.map(t => {
+            const amt = Number(t.amount || 0);
+            const color = amt >= 0 ? "#4ade80" : "#f87171";
+            return `<div class="tx"><span>${esc(t.title || "Операция")}<br><small style="color:#94a3b8">${esc(t.date || "")}</small></span><strong style="color:${color}">${amt >= 0 ? "+" : ""}${amt.toFixed(2)}</strong></div>`;
+          }).join("")
+        : "Тарых бош.";
+      outBox.innerHTML = `<div><b>+${esc(phone)}</b> • Баланс: <b>${Number(u.balance || 0).toFixed(2)} сом</b> • Статус: <b>${u.isBlocked ? "Бөгөттөлгөн" : "Актив"}</b></div><hr style="border:0;border-top:1px solid #334155;margin:8px 0;">${rows}`;
+    }
+
+    async function checkDuplicateAccounts() {
+      outBox.innerHTML = "Кош аккаунттар текшерилүүдө...";
+      const snap = await getDocs(collection(db, "users"));
+      const byDevice = new Map();
+      const byInvite = new Map();
+      snap.forEach(d => {
+        const u = d.data();
+        const phone = normPhone(u.phone || d.id);
+        if (u.deviceId) byDevice.set(u.deviceId, [...(byDevice.get(u.deviceId) || []), phone]);
+        if (u.invitedBy) {
+          const code = String(u.invitedBy).toUpperCase();
+          byInvite.set(code, [...(byInvite.get(code) || []), phone]);
+        }
+      });
+      const devDups = [...byDevice.entries()].filter(([, list]) => list.length > 1);
+      const invDups = [...byInvite.entries()].filter(([, list]) => list.length > 1);
+      let html = "";
+      if (devDups.length) html += devDups.map(([dev, list]) => `<div class="dup"><b>Бир түзмөк (deviceId):</b> ${esc(dev)}<br>${list.map(p => "+" + esc(p)).join(", ")}</div>`).join("");
+      if (invDups.length) html += invDups.map(([code, list]) => `<div class="dup"><b>Бир чакыруу коду:</b> ${esc(code)}<br>${list.map(p => "+" + esc(p)).join(", ")}</div>`).join("");
+      outBox.innerHTML = html || "Шектүү кош аккаунт табылган жок.";
+    }
+
+    async function setAccountBlock(blocked) {
+      const phone = requirePhone();
+      if (!phone) return;
+      await setDoc(doc(db, "users", phone), { isBlocked: blocked, blockedAt: blocked ? serverTimestamp() : null, blockedBy: ADMIN_PHONE }, { merge: true });
+      outBox.innerHTML = blocked ? `🚫 <b>+${esc(phone)}</b> аккаунту бөгөттөлдү.` : `✅ <b>+${esc(phone)}</b> бөгөттөн чыгарылды.`;
+    }
+
+    async function adjustUserBalance(direction) {
+      const phone = requirePhone();
+      if (!phone) return;
+      const amount = Number(document.getElementById("amountInput").value);
+      if (!Number.isFinite(amount) || amount <= 0) { outBox.innerHTML = "Сумманы 0дөн чоң кылып киргизиңиз."; return; }
+      const isAdd = direction === "add";
+      const delta = isAdd ? amount : -amount;
+      const note = (document.getElementById("noteInput").value || "").trim() || (isAdd ? "Админ толуктоо" : "Админ алып салуу");
+      const userRef = doc(db, "users", phone);
+      const txRef = doc(collection(db, "transactions"));
+
+      try {
+        const nextBal = await runTransaction(db, async (tx) => {
+          const snap = await tx.get(userRef);
+          if (!snap.exists()) throw new Error("USER_NOT_FOUND");
+          const prev = snap.data();
+          const updatedBal = Number((Number(prev.balance || 0) + delta).toFixed(2));
+          if (updatedBal < 0) throw new Error("NEGATIVE_BALANCE");
+          const item = { title: note, date: nowStr(), amount: delta, type: isAdd ? "in" : "out", balanceAfter: updatedBal };
+          const txs = [item, ...(Array.isArray(prev.transactions) ? prev.transactions : [])].slice(0, 100);
+          tx.set(userRef, { balance: updatedBal, deposits: isAdd ? Number(prev.deposits || 0) + 1 : Number(prev.deposits || 0), transactions: txs, updatedAt: serverTimestamp() }, { merge: true });
+          tx.set(txRef, { userPhone: phone, byAdmin: ADMIN_PHONE, ...item, createdAt: serverTimestamp() });
+          return updatedBal;
+        });
+        document.getElementById("amountInput").value = "";
+        outBox.innerHTML = `${isAdd ? "➕" : "➖"} <b>+${esc(phone)}</b> балансы <b>${delta >= 0 ? "+" : ""}${delta.toFixed(2)} сом</b> өзгөрдү. Жаңы баланс: <b>${nextBal.toFixed(2)} сом</b>.`;
+      } catch (e) {
+        if (e.message === "USER_NOT_FOUND") outBox.innerHTML = `Колдонуучу <b>+${esc(phone)}</b> табылган жок.`;
+        else if (e.message === "NEGATIVE_BALANCE") outBox.innerHTML = "Баланс терс болуп калат.";
+        else outBox.innerHTML = `Ката: ${esc(e.message || e)}`;
+      }
+    }
+
+    document.getElementById("historyBtn").onclick = checkBalanceHistory;
+    document.getElementById("dupBtn").onclick = checkDuplicateAccounts;
+    document.getElementById("blockBtn").onclick = () => setAccountBlock(true);
+    document.getElementById("unblockBtn").onclick = () => setAccountBlock(false);
+    document.getElementById("topupBtn").onclick = () => adjustUserBalance("add");
+    document.getElementById("deductBtn").onclick = () => adjustUserBalance("sub");
+  </script>
+</body>
+</html>
