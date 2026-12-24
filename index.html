@@ -466,6 +466,7 @@
             display: flex;
             gap: 8px;
             margin-top: 10px;
+            flex-wrap: wrap;
         }
 
         .filter-row {
@@ -749,6 +750,20 @@
 
         .toast.show {
             opacity: 1;
+        }
+
+        .admin-vip-box {
+            border: 1px solid #dce5eb;
+            border-radius: 12px;
+            padding: 12px;
+            background: #f8fafc;
+            margin-bottom: 12px;
+        }
+
+        .invited-list {
+            margin-top: 8px;
+            max-height: 220px;
+            overflow-y: auto;
         }
     </style>
 </head>
@@ -1178,15 +1193,52 @@
                 </div>
 
                 <button type="button" id="accBuyVipBtn" class="btn btn-warn" onclick="buyPlan('vip1')">VIP 1 сатып алуу (1000 сом)</button>
-                <button type="button" id="adminPanelBtn" class="btn btn-soft" style="display:none;" onclick="toggleAdminPanel()">🛡️ Админ: Чыгаруу арыздары</button>
+                <button type="button" id="adminPanelBtn" class="btn btn-soft" style="display:none;" onclick="toggleAdminPanel()">🛡️ Админ: VIP &amp; Арыздар</button>
                 <button type="button" class="btn btn-danger-outline" onclick="logoutUser()">Чыгуу</button>
             </div>
 
-            <!-- АДМИН-ПАНЕЛЬ (ЗАЯВКИ НА ВЫВОД) -->
+            <!-- АДМИН-ПАНЕЛЬ (VIP, ПРИГЛАШЁННЫЕ И ЗАЯВКИ НА ВЫВОД) -->
             <div id="adminWithdrawCard" class="card" style="display:none;">
                 <div class="section-title">
-                    <span>🛡️ Админ: Арыздар</span>
+                    <span>🛡️ Админ: VIP &amp; Арыздар</span>
                     <button type="button" class="btn btn-sm btn-soft" style="margin:0;" onclick="logoutAdminPanel()">Жабуу</button>
+                </div>
+
+                <!-- Управление VIP и просмотр добавленных людей -->
+                <div class="admin-vip-box">
+                    <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;color:#006d87;">
+                        👑 VIP башкаруу жана чакырылгандарды көрүү
+                    </div>
+                    <label class="field-label" style="margin-top:4px;" for="adminTargetPhone">Колдонуучунун телефону</label>
+                    <div class="input-group" style="margin-bottom:8px;">
+                        <span class="prefix">+996</span>
+                        <input type="tel" id="adminTargetPhone" placeholder="500123456 же 996500123456">
+                    </div>
+
+                    <label class="field-label" style="margin-top:4px;" for="adminVipLevel">VIP деңгээли</label>
+                    <div class="input-group" style="margin-bottom:8px;">
+                        <select id="adminVipLevel">
+                            <option value="1">VIP 1</option>
+                            <option value="2">VIP 2</option>
+                            <option value="3">VIP 3</option>
+                            <option value="4">VIP 4</option>
+                            <option value="5">VIP 5</option>
+                            <option value="6">VIP 6</option>
+                            <option value="7">VIP 7</option>
+                            <option value="8">VIP 8</option>
+                        </select>
+                    </div>
+
+                    <div class="wd-actions" style="margin-top:6px;">
+                        <button type="button" class="btn btn-sm btn-green" style="margin:0;flex:1;" onclick="adminGrantVip()">VIP берүү</button>
+                        <button type="button" class="btn btn-sm btn-danger-outline" style="margin:0;flex:1;" onclick="adminRevokeVip()">VIP алуу</button>
+                        <button type="button" class="btn btn-sm btn-soft" style="margin:0;flex:1;" onclick="adminInspectUser()">Текшерүү</button>
+                    </div>
+
+                    <div id="adminUserInspectResult" class="wd-meta" style="margin-top:10px;">
+                        Телефонду киргизип «Текшерүү» басыңыз.
+                    </div>
+                    <div id="adminInvitedList" class="invited-list"></div>
                 </div>
 
                 <div class="filter-row">
@@ -1266,7 +1318,7 @@
 
         function getHighestVipLevel(userObj) {
             if (!userObj) return 0;
-            let level = 0;
+            let level = Number(userObj.manualVipLevel || 0);
             if (userObj.hasVip1) level = Math.max(level, 1);
             if (userObj.hasVip) level = Math.max(level, 1);
             const invs = Array.isArray(userObj.investments) ? userObj.investments : [];
@@ -1379,6 +1431,7 @@
                 refCode: 'MH' + Math.floor(1000 + Math.random() * 9000),
                 invitedBy: String(invitedBy || '').trim().toUpperCase(),
                 balance: 350,
+                manualVipLevel: 0,
                 hasVip1: false,
                 hasVip: false,
                 teamA: 0,
@@ -1398,13 +1451,20 @@
         function mergeUserData(base, remote) {
             const invs = Array.isArray(remote?.investments) ? remote.investments : (base.investments || []);
             const vipFromInvs = invs.some(inv => /vip[-_]?[1-8]/i.test(String(inv?.id || inv?.name || '')));
-            const hasVip = Boolean(remote?.hasVip ?? remote?.hasVip1 ?? base.hasVip ?? base.hasVip1 ?? vipFromInvs);
+            const manualVipLevel = Number(remote?.manualVipLevel ?? base?.manualVipLevel ?? 0);
+            const hasVip = Boolean(
+                manualVipLevel > 0 ||
+                remote?.hasVip ||
+                remote?.hasVip1 ||
+                vipFromInvs
+            );
             return {
                 ...base,
                 ...remote,
                 phone: normalizePhone(remote?.phone || base.phone),
                 invitedBy: String(remote?.invitedBy || base.invitedBy || '').trim().toUpperCase(),
                 balance: Number(remote?.balance ?? base.balance ?? 0),
+                manualVipLevel,
                 hasVip1: hasVip,
                 hasVip: hasVip,
                 teamA: Number(remote?.teamA ?? base.teamA ?? 0),
@@ -1443,12 +1503,14 @@
         async function syncUserToCloud(userObj, extra = {}) {
             if (!firestore || !userObj?.phone) return;
             const vipFlag = hasVipAccess(userObj);
+            const manualVipLevel = Number(userObj.manualVipLevel || 0);
             try {
                 await setDoc(doc(firestore, 'users', userObj.phone), {
                     phone: userObj.phone,
                     refCode: userObj.refCode,
                     invitedBy: String(userObj.invitedBy || '').trim().toUpperCase(),
                     balance: Number(userObj.balance || 0),
+                    manualVipLevel,
                     hasVip1: vipFlag,
                     hasVip: vipFlag,
                     teamA: Number(userObj.teamA || 0),
@@ -1642,6 +1704,164 @@
                 });
             });
         }
+
+        // === АДМИН: VIP И ПРОСМОТР ПРИГЛАШЁННЫХ ===
+        async function fetchTargetUser(normPhone) {
+            let cloud = null;
+            if (firestore) {
+                try {
+                    const snap = await getDoc(doc(firestore, 'users', normPhone));
+                    if (snap.exists()) cloud = snap.data();
+                } catch (err) {
+                    console.warn('fetchTargetUser error:', err);
+                }
+            }
+            const local = db[normPhone] || db[shortPhone(normPhone)] || null;
+            if (!cloud && !local) return null;
+            return mergeUserData(local || createAccount(normPhone), cloud || {});
+        }
+
+        async function fetchInvitedUsersList(refCode) {
+            const code = String(refCode || '').trim().toUpperCase();
+            if (!code) return [];
+            const map = new Map();
+
+            if (firestore) {
+                try {
+                    const q = query(collection(firestore, 'users'), where('invitedBy', '==', code), limit(100));
+                    const snap = await getDocs(q);
+                    snap.forEach(d => {
+                        const data = d.data();
+                        const phone = normalizePhone(data.phone || d.id);
+                        map.set(phone, { phone, refCode: data.refCode || '—', vip: getHighestVipLevel(data) });
+                    });
+                } catch (err) {
+                    console.warn('fetchInvitedUsersList error:', err);
+                }
+            }
+
+            Object.values(db).forEach(u => {
+                if (String(u.invitedBy || '').trim().toUpperCase() === code) {
+                    const phone = normalizePhone(u.phone);
+                    if (!map.has(phone)) {
+                        map.set(phone, { phone, refCode: u.refCode || '—', vip: getHighestVipLevel(u) });
+                    }
+                }
+            });
+
+            return Array.from(map.values());
+        }
+
+        window.adminInspectUser = async function () {
+            if (!isAdminUser()) return;
+            const raw = document.getElementById('adminTargetPhone').value;
+            const normPhone = normalizePhone(raw);
+            if (normPhone.length < 9) {
+                showToast('Телефонду туура киргизиңиз.');
+                return;
+            }
+
+            const resultEl = document.getElementById('adminUserInspectResult');
+            const listEl = document.getElementById('adminInvitedList');
+            resultEl.innerHTML = 'Изделүүдө...';
+            listEl.innerHTML = '';
+
+            const target = await fetchTargetUser(normPhone);
+            if (!target) {
+                resultEl.innerHTML = `Колдонуучу <strong>+${escapeHtml(normPhone)}</strong> табылган жок.`;
+                return;
+            }
+
+            const vipLvl = getHighestVipLevel(target);
+            const totalMembers = Number(target.teamA || 0) + Number(target.teamB || 0) + Number(target.teamC || 0);
+            const invitedList = await fetchInvitedUsersList(target.refCode);
+
+            resultEl.innerHTML = `
+                Телефон: <strong>+${escapeHtml(normPhone)}</strong> • Код: <strong>${escapeHtml(target.refCode || '—')}</strong><br>
+                VIP: <strong>VIP ${vipLvl}</strong> (кол менен: VIP ${Number(target.manualVipLevel || 0)})<br>
+                Команда боюнча: <strong>${totalMembers}</strong> (A: ${target.teamA || 0}, B: ${target.teamB || 0}, C: ${target.teamC || 0})<br>
+                Базада түз чакырылгандар: <strong>${invitedList.length}</strong>
+            `;
+
+            if (invitedList.length) {
+                listEl.innerHTML = invitedList.map(u => `
+                    <div class="wd-item" style="padding:8px 10px;margin-bottom:6px;">
+                        <div class="wd-meta">
+                            +${escapeHtml(u.phone)} • Код: <strong>${escapeHtml(u.refCode)}</strong> • <strong>VIP ${u.vip}</strong>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        };
+
+        window.adminGrantVip = async function () {
+            if (!isAdminUser()) return;
+            const normPhone = normalizePhone(document.getElementById('adminTargetPhone').value);
+            const level = Number(document.getElementById('adminVipLevel').value || 1);
+            if (normPhone.length < 9) {
+                showToast('Телефонду туура киргизиңиз.');
+                return;
+            }
+
+            const existing = await fetchTargetUser(normPhone);
+            const userObj = existing || createAccount(normPhone);
+            userObj.phone = normPhone;
+            userObj.manualVipLevel = level;
+            userObj.hasVip = true;
+            userObj.hasVip1 = true;
+
+            db[normPhone] = userObj;
+            if (currentUser?.phone === normPhone) currentUser = userObj;
+            saveDb();
+
+            await syncUserToCloud(userObj, {
+                manualVipLevel: level,
+                hasVip: true,
+                hasVip1: true
+            });
+
+            showToast(`+${normPhone} үчүн VIP ${level} берилди.`);
+            await window.adminInspectUser();
+            updateUI();
+        };
+
+        window.adminRevokeVip = async function () {
+            if (!isAdminUser()) return;
+            const normPhone = normalizePhone(document.getElementById('adminTargetPhone').value);
+            if (normPhone.length < 9) {
+                showToast('Телефонду туура киргизиңиз.');
+                return;
+            }
+
+            const existing = await fetchTargetUser(normPhone);
+            if (!existing) {
+                showToast('Колдонуучу табылган жок.');
+                return;
+            }
+
+            const filteredInvs = (existing.investments || []).filter(
+                inv => !/vip[-_]?[1-8]/i.test(String(inv?.id || inv?.name || ''))
+            );
+            existing.manualVipLevel = 0;
+            existing.hasVip = false;
+            existing.hasVip1 = false;
+            existing.investments = filteredInvs;
+
+            db[normPhone] = existing;
+            if (currentUser?.phone === normPhone) currentUser = existing;
+            saveDb();
+
+            await syncUserToCloud(existing, {
+                manualVipLevel: 0,
+                hasVip: false,
+                hasVip1: false,
+                investments: filteredInvs
+            });
+
+            showToast(`+${normPhone} колдонуучусунан VIP алынды.`);
+            await window.adminInspectUser();
+            updateUI();
+        };
 
         function statusLabel(status) {
             if (status === 'approved') return { text: 'Бекитилди (Ийгилик)', cls: 'status-approved' };
@@ -2276,9 +2496,12 @@
                     -plan.price,
                     `Сатып алуу: ${plan.name}`,
                     (prev) => {
-                        const grantedVip = Boolean(prev.hasVip || prev.hasVip1 || currentUser.hasVip || currentUser.hasVip1 || plan.grantsVip || plan.grantsVip1);
+                        const prevManual = Number(prev.manualVipLevel ?? currentUser.manualVipLevel ?? 0);
+                        const nextManual = plan.vipLevel ? Math.max(prevManual, plan.vipLevel) : prevManual;
+                        const grantedVip = Boolean(prev.hasVip || prev.hasVip1 || currentUser.hasVip || currentUser.hasVip1 || plan.grantsVip || plan.grantsVip1 || nextManual > 0);
                         return {
                             deposits: Number(prev.deposits ?? currentUser.deposits ?? 0) + (plan.price > 0 ? 1 : 0),
+                            manualVipLevel: nextManual,
                             hasVip1: grantedVip,
                             hasVip: grantedVip,
                             investments: [...(Array.isArray(prev.investments) ? prev.investments : currentUser.investments), newInv]
@@ -2296,6 +2519,9 @@
                 } else {
                     currentUser.balance -= plan.price;
                     if (plan.price > 0) currentUser.deposits += 1;
+                    if (plan.vipLevel) {
+                        currentUser.manualVipLevel = Math.max(Number(currentUser.manualVipLevel || 0), plan.vipLevel);
+                    }
                     if (plan.grantsVip || plan.grantsVip1) {
                         currentUser.hasVip1 = true;
                         currentUser.hasVip = true;
