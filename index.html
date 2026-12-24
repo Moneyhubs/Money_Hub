@@ -462,13 +462,6 @@
             line-height: 1.5;
         }
 
-        .wd-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: 10px;
-            flex-wrap: wrap;
-        }
-
         .filter-row {
             display: flex;
             gap: 6px;
@@ -750,20 +743,6 @@
 
         .toast.show {
             opacity: 1;
-        }
-
-        .admin-vip-box {
-            border: 1px solid #dce5eb;
-            border-radius: 12px;
-            padding: 12px;
-            background: #f8fafc;
-            margin-bottom: 12px;
-        }
-
-        .invited-list {
-            margin-top: 8px;
-            max-height: 220px;
-            overflow-y: auto;
         }
     </style>
 </head>
@@ -1204,64 +1183,7 @@
                 </div>
 
                 <button type="button" id="accBuyVipBtn" class="btn btn-warn" onclick="buyPlan('vip1')">VIP 1 сатып алуу (1000 сом)</button>
-                <button type="button" id="adminPanelBtn" class="btn btn-soft" style="display:none;" onclick="toggleAdminPanel()">🛡️ Админ: VIP &amp; Арыздар</button>
                 <button type="button" class="btn btn-danger-outline" onclick="logoutUser()">Чыгуу</button>
-            </div>
-
-            <!-- АДМИН-ПАНЕЛЬ (VIP, ПРИГЛАШЁННЫЕ И ЗАЯВКИ НА ВЫВОД) -->
-            <div id="adminWithdrawCard" class="card" style="display:none;">
-                <div class="section-title">
-                    <span>🛡️ Админ: VIP &amp; Арыздар</span>
-                    <button type="button" class="btn btn-sm btn-soft" style="margin:0;" onclick="logoutAdminPanel()">Жабуу</button>
-                </div>
-
-                <!-- Управление VIP и просмотр добавленных людей -->
-                <div class="admin-vip-box">
-                    <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;color:#006d87;">
-                        👑 VIP башкаруу жана чакырылгандарды көрүү
-                    </div>
-                    <label class="field-label" style="margin-top:4px;" for="adminTargetPhone">Колдонуучунун телефону</label>
-                    <div class="input-group" style="margin-bottom:8px;">
-                        <span class="prefix">+996</span>
-                        <input type="tel" id="adminTargetPhone" placeholder="500123456 же 996500123456">
-                    </div>
-
-                    <label class="field-label" style="margin-top:4px;" for="adminVipLevel">VIP деңгээли</label>
-                    <div class="input-group" style="margin-bottom:8px;">
-                        <select id="adminVipLevel">
-                            <option value="1">VIP 1</option>
-                            <option value="2">VIP 2</option>
-                            <option value="3">VIP 3</option>
-                            <option value="4">VIP 4</option>
-                            <option value="5">VIP 5</option>
-                            <option value="6">VIP 6</option>
-                            <option value="7">VIP 7</option>
-                            <option value="8">VIP 8</option>
-                        </select>
-                    </div>
-
-                    <div class="wd-actions" style="margin-top:6px;">
-                        <button type="button" class="btn btn-sm btn-green" style="margin:0;flex:1;" onclick="adminGrantVip()">VIP берүү</button>
-                        <button type="button" class="btn btn-sm btn-danger-outline" style="margin:0;flex:1;" onclick="adminRevokeVip()">VIP алуу</button>
-                        <button type="button" class="btn btn-sm btn-soft" style="margin:0;flex:1;" onclick="adminInspectUser()">Текшерүү</button>
-                    </div>
-
-                    <div id="adminUserInspectResult" class="wd-meta" style="margin-top:10px;">
-                        Телефонду киргизип «Текшерүү» басыңыз.
-                    </div>
-                    <div id="adminInvitedList" class="invited-list"></div>
-                </div>
-
-                <div class="filter-row">
-                    <button type="button" class="filter-btn active" data-filter="all" onclick="setAdminFilter('all')">Баары</button>
-                    <button type="button" class="filter-btn" data-filter="pending" onclick="setAdminFilter('pending')">Күтүүдө</button>
-                    <button type="button" class="filter-btn" data-filter="approved" onclick="setAdminFilter('approved')">Бекитилген</button>
-                    <button type="button" class="filter-btn" data-filter="rejected" onclick="setAdminFilter('rejected')">Баш тартылган</button>
-                </div>
-
-                <div id="adminWithdrawalsList">
-                    <div style="font-size:13px;color:#6c7a89;">Арыздар жок.</div>
-                </div>
             </div>
         </div>
 
@@ -1283,7 +1205,6 @@
             getDocs,
             query,
             where,
-            orderBy,
             limit,
             setDoc,
             onSnapshot,
@@ -1297,9 +1218,6 @@
         const SESSION_KEY = 'moneyHub_session_v1';
         const REMEMBER_KEY = 'moneyHub_remembered_v1';
         const WELCOME_KEY = 'moneyHub_welcome_seen_v1';
-        const ADMIN_KEY_SESSION = 'moneyHub_admin_unlocked_v1';
-        const ADMIN_PIN = 'MH-ADMIN-2026';
-        const ADMIN_PHONES = ['996501875834'];
         const MIN_WITHDRAW = 500;
         const MAX_WITHDRAW = 500000;
         const MAX_QR_BYTES = 1.5 * 1024 * 1024;
@@ -1327,24 +1245,6 @@
             vip8: { id: 'vip8', name: 'vip-8', price: 150000, daily: 41666, total: 1249980, days: 30, vipLevel: 8, grantsVip: true }
         };
 
-        function createVipInvestment(level) {
-            const plan = PLANS[`vip${level}`];
-            if (!plan) return null;
-            const nowMs = Date.now();
-            return {
-                id: plan.id,
-                name: plan.name,
-                daily: plan.daily,
-                total: plan.total,
-                days: plan.days,
-                claimedDays: 0,
-                boughtAtMs: nowMs,
-                lastPayoutAtMs: nowMs,
-                boughtAt: new Date(nowMs).toLocaleDateString('ky-KG'),
-                grantedByAdmin: true
-            };
-        }
-
         function getHighestVipLevel(userObj) {
             if (!userObj) return 0;
             let level = Number(userObj.manualVipLevel || 0);
@@ -1371,11 +1271,6 @@
 
         function shortPhone(normPhone) {
             return normPhone.startsWith('996') ? normPhone.slice(3) : normPhone;
-        }
-
-        function isAdminUser() {
-            const norm = normalizePhone(currentUser?.phone || '');
-            return Boolean(norm && ADMIN_PHONES.includes(norm));
         }
 
         function escapeHtml(value) {
@@ -1417,10 +1312,7 @@
         let firestore = null;
         let unsubUser = null;
         let unsubMyWithdrawals = null;
-        let unsubAdminWithdrawals = null;
         let myWithdrawalsCache = [];
-        let adminWithdrawalsCache = [];
-        let adminFilter = 'all';
         let txFilter = 'all';
         let lastReceiptNumber = '';
         let draftQrCode = '';
@@ -1722,212 +1614,6 @@
             });
         }
 
-        function subscribeToAdminWithdrawals() {
-            if (unsubAdminWithdrawals) { unsubAdminWithdrawals(); unsubAdminWithdrawals = null; }
-            if (!firestore || !isAdminUser()) return;
-
-            const adminQ = query(
-                collection(firestore, 'withdrawals'),
-                orderBy('createdAt', 'desc'),
-                limit(100)
-            );
-            unsubAdminWithdrawals = onSnapshot(adminQ, (snap) => {
-                adminWithdrawalsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderAdminWithdrawals();
-            }, () => {
-                const fallbackQ = query(collection(firestore, 'withdrawals'), limit(100));
-                unsubAdminWithdrawals = onSnapshot(fallbackQ, (snap) => {
-                    adminWithdrawalsCache = snap.docs
-                        .map(d => ({ id: d.id, ...d.data() }))
-                        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-                    renderAdminWithdrawals();
-                });
-            });
-        }
-
-        async function fetchTargetUser(normPhone) {
-            let cloud = null;
-            if (firestore) {
-                try {
-                    const snap = await getDoc(doc(firestore, 'users', normPhone));
-                    if (snap.exists()) cloud = snap.data();
-                } catch (err) {
-                    console.warn('fetchTargetUser error:', err);
-                }
-            }
-            const local = db[normPhone] || db[shortPhone(normPhone)] || null;
-            if (!cloud && !local) return null;
-            return mergeUserData(local || createAccount(normPhone), cloud || {});
-        }
-
-        async function fetchInvitedUsersList(refCode) {
-            const code = String(refCode || '').trim().toUpperCase();
-            if (!code) return [];
-            const map = new Map();
-
-            if (firestore) {
-                try {
-                    const q = query(collection(firestore, 'users'), where('invitedBy', '==', code), limit(100));
-                    const snap = await getDocs(q);
-                    snap.forEach(d => {
-                        const data = d.data();
-                        const phone = normalizePhone(data.phone || d.id);
-                        map.set(phone, { phone, refCode: data.refCode || '—', vip: getHighestVipLevel(data) });
-                    });
-                } catch (err) {
-                    console.warn('fetchInvitedUsersList error:', err);
-                }
-            }
-
-            Object.values(db).forEach(u => {
-                if (String(u.invitedBy || '').trim().toUpperCase() === code) {
-                    const phone = normalizePhone(u.phone);
-                    if (!map.has(phone)) {
-                        map.set(phone, { phone, refCode: u.refCode || '—', vip: getHighestVipLevel(u) });
-                    }
-                }
-            });
-
-            return Array.from(map.values());
-        }
-
-        window.adminInspectUser = async function () {
-            if (!isAdminUser()) return;
-            const raw = document.getElementById('adminTargetPhone').value;
-            const normPhone = normalizePhone(raw);
-            if (normPhone.length < 9) {
-                showToast('Телефонду туура киргизиңиз.');
-                return;
-            }
-
-            const resultEl = document.getElementById('adminUserInspectResult');
-            const listEl = document.getElementById('adminInvitedList');
-            resultEl.innerHTML = 'Изделүүдө...';
-            listEl.innerHTML = '';
-
-            const target = await fetchTargetUser(normPhone);
-            if (!target) {
-                resultEl.innerHTML = `Колдонуучу <strong>+${escapeHtml(normPhone)}</strong> табылган жок.`;
-                return;
-            }
-
-            const vipLvl = getHighestVipLevel(target);
-            const totalMembers = Number(target.teamA || 0) + Number(target.teamB || 0) + Number(target.teamC || 0);
-            const invitedList = await fetchInvitedUsersList(target.refCode);
-            const userTxs = Array.isArray(target.transactions) ? target.transactions : [];
-            const txHtml = userTxs.length
-                ? userTxs.slice(0, 15).map(tx => {
-                    const amt = Number(tx.amount || 0);
-                    const color = (amt >= 0 || tx.type === 'in') ? '#16a34a' : '#dc2626';
-                    return `<div style="border-top:1px solid #e2e8f0;padding:6px 0;font-size:12px;display:flex;justify-content:space-between;gap:6px;"><span>${escapeHtml(tx.title || 'Операция')}<br><small style="color:#64748b;">${escapeHtml(tx.date || '')}</small></span><strong style="color:${color};white-space:nowrap;">${amt > 0 ? '+' : ''}${amt.toFixed(2)}</strong></div>`;
-                }).join('')
-                : '<div style="font-size:12px;color:#64748b;margin-top:6px;">Тарых бош.</div>';
-
-            resultEl.innerHTML = `
-                Телефон: <strong>+${escapeHtml(normPhone)}</strong> • Код: <strong>${escapeHtml(target.refCode || '—')}</strong><br>
-                Баланс: <strong>${Number(target.balance || 0).toFixed(2)} сом</strong> • VIP: <strong>VIP ${vipLvl}</strong> (кол менен: VIP ${Number(target.manualVipLevel || 0)})<br>
-                Команда боюнча: <strong>${totalMembers}</strong> (A: ${target.teamA || 0}, B: ${target.teamB || 0}, C: ${target.teamC || 0})<br>
-                Базада түз чакырылгандар: <strong>${invitedList.length}</strong>
-                <div style="margin-top:8px;"><strong>Акыркы операциялар:</strong>${txHtml}</div>
-            `;
-
-            if (invitedList.length) {
-                listEl.innerHTML = invitedList.map(u => `
-                    <div class="wd-item" style="padding:8px 10px;margin-bottom:6px;">
-                        <div class="wd-meta">
-                            +${escapeHtml(u.phone)} • Код: <strong>${escapeHtml(u.refCode)}</strong> • <strong>VIP ${u.vip}</strong>
-                        </div>
-                    </div>
-                `).join('');
-            }
-        };
-
-        window.adminGrantVip = async function () {
-            if (!isAdminUser()) return;
-            const normPhone = normalizePhone(document.getElementById('adminTargetPhone').value);
-            const level = Number(document.getElementById('adminVipLevel').value || 1);
-            if (normPhone.length < 9) {
-                showToast('Телефонду туура киргизиңиз.');
-                return;
-            }
-
-            const existing = await fetchTargetUser(normPhone);
-            const userObj = existing || createAccount(normPhone);
-            userObj.phone = normPhone;
-            userObj.manualVipLevel = level;
-            userObj.hasVip = true;
-            userObj.hasVip1 = true;
-
-            const existingInvs = Array.isArray(userObj.investments) ? userObj.investments : [];
-            const hasSameVipPlan = existingInvs.some(inv => String(inv?.id || '').toLowerCase() === `vip${level}`);
-            const vipInv = !hasSameVipPlan ? createVipInvestment(level) : null;
-            const nextInvs = vipInv ? [...existingInvs, vipInv] : existingInvs;
-            userObj.investments = nextInvs;
-            userObj.transactions = [
-                { title: `Админ VIP ${level} берди`, date: nowFormatted(), amount: 0, type: 'in', balanceAfter: Number(userObj.balance || 0) },
-                ...(userObj.transactions || [])
-            ].slice(0, 100);
-
-            db[normPhone] = userObj;
-            if (currentUser?.phone === normPhone) currentUser = userObj;
-            saveDb();
-
-            await syncUserToCloud(userObj, {
-                manualVipLevel: level,
-                hasVip: true,
-                hasVip1: true,
-                investments: nextInvs,
-                transactions: userObj.transactions
-            });
-
-            showToast(`+${normPhone} үчүн VIP ${level} жана продукт кошулду.`);
-            await window.adminInspectUser();
-            updateUI();
-        };
-
-        window.adminRevokeVip = async function () {
-            if (!isAdminUser()) return;
-            const normPhone = normalizePhone(document.getElementById('adminTargetPhone').value);
-            if (normPhone.length < 9) {
-                showToast('Телефонду туура киргизиңиз.');
-                return;
-            }
-
-            const existing = await fetchTargetUser(normPhone);
-            if (!existing) {
-                showToast('Колдонуучу табылган жок.');
-                return;
-            }
-
-            const filteredInvs = (existing.investments || []).filter(
-                inv => !/vip[-_]?[1-8]/i.test(String(inv?.id || inv?.name || ''))
-            );
-            existing.manualVipLevel = 0;
-            existing.hasVip = false;
-            existing.hasVip1 = false;
-            existing.investments = filteredInvs;
-            existing.transactions = [
-                { title: 'Админ VIP алды', date: nowFormatted(), amount: 0, type: 'out', balanceAfter: Number(existing.balance || 0) },
-                ...(existing.transactions || [])
-            ].slice(0, 100);
-
-            db[normPhone] = existing;
-            if (currentUser?.phone === normPhone) currentUser = existing;
-            saveDb();
-
-            await syncUserToCloud(existing, {
-                manualVipLevel: 0,
-                hasVip: false,
-                hasVip1: false,
-                investments: filteredInvs,
-                transactions: existing.transactions
-            });
-
-            showToast(`+${normPhone} колдонуучусунан VIP алынды.`);
-            await window.adminInspectUser();
-            updateUI();
-        };
-
         window.setTxFilter = function (filter) {
             txFilter = filter;
             document.querySelectorAll('[data-tx-filter]').forEach(btn => {
@@ -2056,137 +1742,6 @@
                 `;
             }).join('');
         }
-
-        function renderAdminWithdrawals() {
-            const el = document.getElementById('adminWithdrawalsList');
-            if (!el || !isAdminUser()) return;
-
-            const list = adminFilter === 'all'
-                ? adminWithdrawalsCache
-                : adminWithdrawalsCache.filter(x => (x.status || 'pending') === adminFilter);
-
-            if (!list.length) {
-                el.innerHTML = '<div style="font-size:13px;color:#6c7a89;">Бул фильтр боюнча арыз жок.</div>';
-                return;
-            }
-
-            el.innerHTML = list.map(item => {
-                const st = statusLabel(item.status);
-                const reqNum = item.requestNumber || item.id;
-                const isPending = (item.status || 'pending') === 'pending';
-                const qrHtml = isSafeImageSrc(item.qrCode)
-                    ? `<img class="qr-thumb" src="${item.qrCode}" alt="QR код">`
-                    : '';
-                return `
-                    <div class="wd-item">
-                        <div class="wd-top">
-                            <span class="wd-num">#${escapeHtml(reqNum)}</span>
-                            <span class="status-badge ${st.cls}">${st.text}</span>
-                        </div>
-                        <div class="wd-meta">
-                            Колдонуучу: <strong>+${escapeHtml(item.userPhone || '')}</strong> (${escapeHtml(item.userCode || '')})<br>
-                            Сумма: <strong>${Number(item.amount || 0).toFixed(2)} сом</strong> • Алууга: <strong>${Number(item.payoutAmount || 0).toFixed(2)} сом</strong><br>
-                            Банк: <strong>${escapeHtml(item.bank || '')}</strong><br>
-                            Аты: ${escapeHtml(item.accountHolder || '')} • Эсеп: ${escapeHtml(item.accountNumber || '')}<br>
-                            Дата: ${escapeHtml(item.createdAtText || '')}
-                        </div>
-                        ${qrHtml}
-                        ${isPending ? `
-                            <div class="wd-actions">
-                                <button type="button" class="btn btn-sm btn-green" style="margin:0;flex:1;" onclick="setWithdrawalStatus('${escapeHtml(item.id)}', 'approved')">Бекитүү</button>
-                                <button type="button" class="btn btn-sm btn-danger-outline" style="margin:0;flex:1;" onclick="setWithdrawalStatus('${escapeHtml(item.id)}', 'rejected')">Баш тартуу (Кайтаруу)</button>
-                            </div>
-                        ` : ''}
-                    </div>
-                `;
-            }).join('');
-        }
-
-        window.setAdminFilter = function (filter) {
-            if (!isAdminUser()) return;
-            adminFilter = filter;
-            document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.filter === filter);
-            });
-            renderAdminWithdrawals();
-        };
-
-        window.toggleAdminPanel = function () {
-            if (!isAdminUser()) return;
-            const card = document.getElementById('adminWithdrawCard');
-            const unlocked = sessionStorage.getItem(ADMIN_KEY_SESSION) === '1';
-            if (!unlocked) {
-                const pin = prompt('Админ-кодду киргизиңиз:');
-                if (pin !== ADMIN_PIN) {
-                    showToast('Админ-код туура эмес.');
-                    return;
-                }
-                sessionStorage.setItem(ADMIN_KEY_SESSION, '1');
-            }
-            card.style.display = 'block';
-            subscribeToAdminWithdrawals();
-            card.scrollIntoView({ behavior: 'smooth' });
-        };
-
-        window.logoutAdminPanel = function () {
-            sessionStorage.removeItem(ADMIN_KEY_SESSION);
-            if (unsubAdminWithdrawals) { unsubAdminWithdrawals(); unsubAdminWithdrawals = null; }
-            document.getElementById('adminWithdrawCard').style.display = 'none';
-        };
-
-        window.setWithdrawalStatus = async function (docId, nextStatus) {
-            if (!firestore || !docId || !isAdminUser()) return;
-            const wdRef = doc(firestore, 'withdrawals', docId);
-            const txDate = nowFormatted();
-
-            try {
-                await runTransaction(firestore, async (tx) => {
-                    const wdSnap = await tx.get(wdRef);
-                    if (!wdSnap.exists()) return;
-                    const wd = wdSnap.data();
-                    if ((wd.status || 'pending') !== 'pending') return;
-
-                    const patch = {
-                        status: nextStatus,
-                        reviewedAt: serverTimestamp(),
-                        reviewedAtText: txDate
-                    };
-
-                    if (nextStatus === 'rejected' && wd.userPhone) {
-                        const userRef = doc(firestore, 'users', wd.userPhone);
-                        const userSnap = await tx.get(userRef);
-                        const refundAmount = Number(wd.amount || 0);
-                        if (userSnap.exists() && refundAmount > 0) {
-                            const prev = userSnap.data();
-                            const nextBal = Number(prev.balance || 0) + refundAmount;
-                            const existingTxs = Array.isArray(prev.transactions) ? prev.transactions : [];
-                            const nextTxs = [
-                                {
-                                    title: `Чыгаруу кайтарылды (#${wd.requestNumber || docId})`,
-                                    date: txDate,
-                                    amount: refundAmount,
-                                    type: 'in',
-                                    balanceAfter: nextBal
-                                },
-                                ...existingTxs
-                            ].slice(0, 100);
-                            tx.set(userRef, {
-                                balance: nextBal,
-                                transactions: nextTxs,
-                                updatedAt: serverTimestamp()
-                            }, { merge: true });
-                        }
-                    }
-
-                    tx.set(wdRef, patch, { merge: true });
-                });
-
-                showToast(nextStatus === 'approved' ? 'Арыз бекитилди (Ийгилик).' : 'Арыз четке кагылды, баланс кайтарылды.');
-            } catch (err) {
-                console.warn('setWithdrawalStatus error:', err);
-                showToast('Статусту жаңыртуу мүмкүн болгон жок.');
-            }
-        };
 
         window.copyTextValue = async function (val) {
             try {
@@ -2407,7 +1962,6 @@
         };
 
         window.logoutUser = function () {
-            logoutAdminPanel();
             if (unsubUser) { unsubUser(); unsubUser = null; }
             if (unsubMyWithdrawals) { unsubMyWithdrawals(); unsubMyWithdrawals = null; }
             currentUser = null;
@@ -2655,15 +2209,71 @@
                 showToast('Бүгүн мурунтан киргенсиз.');
                 return;
             }
+            const txDate = nowFormatted();
+            let alreadyClaimed = false;
+
             try {
-                await applyBalanceDeltaCloud(currentUser.phone, 5, 'Күнүмдүк бонус', () => ({ lastCheckinDate: today }));
+                if (firestore) {
+                    const userRef = doc(firestore, 'users', currentUser.phone);
+                    const txRef = doc(collection(firestore, 'transactions'));
+                    await runTransaction(firestore, async (tx) => {
+                        const snap = await tx.get(userRef);
+                        const prev = snap.exists() ? snap.data() : {};
+                        if (prev.lastCheckinDate === today || currentUser.lastCheckinDate === today) {
+                            alreadyClaimed = true;
+                            return;
+                        }
+                        const nextBal = Number((Number(prev.balance ?? currentUser.balance ?? 0) + 5).toFixed(2));
+                        const nextTxs = [
+                            { title: 'Күнүмдүк бонус', date: txDate, amount: 5, type: 'in', balanceAfter: nextBal },
+                            ...(Array.isArray(prev.transactions) ? prev.transactions : [])
+                        ].slice(0, 100);
+
+                        tx.set(userRef, {
+                            balance: nextBal,
+                            lastCheckinDate: today,
+                            transactions: nextTxs,
+                            updatedAt: serverTimestamp()
+                        }, { merge: true });
+
+                        tx.set(txRef, {
+                            userPhone: currentUser.phone,
+                            title: 'Күнүмдүк бонус',
+                            amount: 5,
+                            type: 'in',
+                            balanceAfter: nextBal,
+                            createdAt: serverTimestamp()
+                        });
+
+                        currentUser.balance = nextBal;
+                        currentUser.lastCheckinDate = today;
+                        currentUser.transactions = nextTxs;
+                    });
+                    if (alreadyClaimed) {
+                        showToast('Бүгүн мурунтан киргенсиз.');
+                        updateUI();
+                        return;
+                    }
+                    db[currentUser.phone] = currentUser;
+                    saveDb();
+                } else {
+                    currentUser.lastCheckinDate = today;
+                    currentUser.balance = Number((Number(currentUser.balance || 0) + 5).toFixed(2));
+                    currentUser.transactions = [
+                        { title: 'Күнүмдүк бонус', date: txDate, amount: 5, type: 'in', balanceAfter: currentUser.balance },
+                        ...(currentUser.transactions || [])
+                    ].slice(0, 100);
+                    db[currentUser.phone] = currentUser;
+                    saveDb();
+                }
             } catch (_) {
                 currentUser.lastCheckinDate = today;
-                currentUser.balance += 5;
+                currentUser.balance = Number((Number(currentUser.balance || 0) + 5).toFixed(2));
                 currentUser.transactions = [
-                    { title: 'Күнүмдүк бонус', date: nowFormatted(), amount: 5, type: 'in', balanceAfter: currentUser.balance },
+                    { title: 'Күнүмдүк бонус', date: txDate, amount: 5, type: 'in', balanceAfter: currentUser.balance },
                     ...(currentUser.transactions || [])
                 ].slice(0, 100);
+                db[currentUser.phone] = currentUser;
                 saveDb();
             }
             updateUI();
@@ -2920,15 +2530,6 @@
 
             document.getElementById('vipPlanBtn').style.display = vipLevel > 0 ? 'none' : 'block';
             document.getElementById('accBuyVipBtn').style.display = vipLevel > 0 ? 'none' : 'block';
-
-            const canSeeAdmin = isAdminUser();
-            const adminBtn = document.getElementById('adminPanelBtn');
-            const adminCard = document.getElementById('adminWithdrawCard');
-            if (adminBtn) adminBtn.style.display = canSeeAdmin ? 'block' : 'none';
-            if (adminCard && !canSeeAdmin) {
-                adminCard.style.display = 'none';
-                if (unsubAdminWithdrawals) { unsubAdminWithdrawals(); unsubAdminWithdrawals = null; }
-            }
 
             document.getElementById('activePlansCount').textContent = currentUser.investments.length;
             document.getElementById('dailyIncomeSum').textContent = dailyIncome.toFixed(2);
