@@ -1316,6 +1316,24 @@
             vip8: { id: 'vip8', name: 'vip-8', price: 150000, daily: 41666, total: 1249980, days: 30, vipLevel: 8, grantsVip: true }
         };
 
+        function createVipInvestment(level) {
+            const plan = PLANS[`vip${level}`];
+            if (!plan) return null;
+            const nowMs = Date.now();
+            return {
+                id: plan.id,
+                name: plan.name,
+                daily: plan.daily,
+                total: plan.total,
+                days: plan.days,
+                claimedDays: 0,
+                boughtAtMs: nowMs,
+                lastPayoutAtMs: nowMs,
+                boughtAt: new Date(nowMs).toLocaleDateString('ky-KG'),
+                grantedByAdmin: true
+            };
+        }
+
         function getHighestVipLevel(userObj) {
             if (!userObj) return 0;
             let level = Number(userObj.manualVipLevel || 0);
@@ -1531,7 +1549,6 @@
             }
         }
 
-        // Начисление каждые 24 часа от времени покупки
         function compute24hPayouts(invs, nowMs = Date.now()) {
             let totalCredit = 0;
             let changed = false;
@@ -1705,7 +1722,6 @@
             });
         }
 
-        // === АДМИН: VIP И ПРОСМОТР ПРИГЛАШЁННЫХ ===
         async function fetchTargetUser(normPhone) {
             let cloud = null;
             if (firestore) {
@@ -1810,6 +1826,12 @@
             userObj.hasVip = true;
             userObj.hasVip1 = true;
 
+            const existingInvs = Array.isArray(userObj.investments) ? userObj.investments : [];
+            const hasSameVipPlan = existingInvs.some(inv => String(inv?.id || '').toLowerCase() === `vip${level}`);
+            const vipInv = !hasSameVipPlan ? createVipInvestment(level) : null;
+            const nextInvs = vipInv ? [...existingInvs, vipInv] : existingInvs;
+            userObj.investments = nextInvs;
+
             db[normPhone] = userObj;
             if (currentUser?.phone === normPhone) currentUser = userObj;
             saveDb();
@@ -1817,10 +1839,11 @@
             await syncUserToCloud(userObj, {
                 manualVipLevel: level,
                 hasVip: true,
-                hasVip1: true
+                hasVip1: true,
+                investments: nextInvs
             });
 
-            showToast(`+${normPhone} үчүн VIP ${level} берилди.`);
+            showToast(`+${normPhone} үчүн VIP ${level} жана продукт кошулду.`);
             await window.adminInspectUser();
             updateUI();
         };
