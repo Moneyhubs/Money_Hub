@@ -1,206 +1,365 @@
 <!DOCTYPE html>
 <html lang="ky">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MoneyHub Admin Panel</title>
-  <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #e2e8f0; padding: 16px; }
-    .wrap { max-width: 560px; margin: 0 auto; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; }
-    h2 { margin: 0 0 12px; font-size: 18px; color: #38bdf8; }
-    label { display: block; font-size: 12px; color: #94a3b8; margin: 10px 0 4px; }
-    input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; outline: none; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    button { padding: 11px 12px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; }
-    .full { grid-column: 1 / -1; }
-    .btn-blue { background: #0284c7; color: #fff; }
-    .btn-amber { background: #d97706; color: #fff; }
-    .btn-green { background: #16a34a; color: #fff; }
-    .btn-red { background: #dc2626; color: #fff; }
-    .btn-slate { background: #475569; color: #fff; }
-    .out { margin-top: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 13px; line-height: 1.5; }
-    .tx { border-top: 1px solid #1e293b; padding: 7px 0; display: flex; justify-content: space-between; gap: 8px; }
-    .dup { border: 1px solid #f59e0b; background: rgba(245, 158, 11, 0.12); border-radius: 10px; padding: 10px; margin-top: 8px; font-size: 12.5px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyHub Админ-Панель</title>
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body {
+            margin: 0;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 16px;
+        }
+        .wrap { max-width: 680px; margin: 0 auto; }
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+        h1 { margin: 0 0 12px; font-size: 20px; color: #38bdf8; }
+        h2 { margin: 0 0 10px; font-size: 16px; color: #f8fafc; }
+        label { display: block; font-size: 12.5px; color: #94a3b8; margin: 10px 0 5px; }
+        input, select {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #475569;
+            border-radius: 10px;
+            padding: 11px 12px;
+            color: #f8fafc;
+            font-size: 14px;
+            outline: none;
+        }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 11px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #fff;
+        }
+        button:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-blue { background: #0284c7; }
+        .btn-orange { background: #ea580c; }
+        .btn-red { background: #dc2626; }
+        .btn-slate { background: #475569; }
+        .btn-green { background: #16a34a; }
+        .btn-sm { padding: 8px 10px; font-size: 12px; border-radius: 8px; }
+        .log {
+            margin-top: 12px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+            min-height: 54px;
+        }
+        .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+        .filter-btn { background: #0f172a; border: 1px solid #475569; color: #cbd5e1; padding: 6px 11px; border-radius: 999px; font-size: 12px; }
+        .filter-btn.active { background: #0284c7; border-color: #0284c7; color: #fff; }
+        .wd-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .wd-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+        .b-pending { background: #fef3c7; color: #92400e; }
+        .b-approved { background: #dcfce7; color: #166534; }
+        .b-rejected { background: #fee2e2; color: #991b1b; }
+        .wd-meta { font-size: 12.5px; color: #cbd5e1; line-height: 1.55; }
+        .qr-img { width: 110px; height: 110px; object-fit: contain; background: #fff; border-radius: 8px; padding: 4px; margin-top: 8px; display: block; }
+        .wd-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    </style>
 </head>
 <body>
-  <div class="wrap">
+<div class="wrap">
     <div class="card">
-      <h2>🛡️ MoneyHub Админ-Панель (+996501875834)</h2>
+        <h1>🛡️ MoneyHub Админ-Панель</h1>
 
-      <div id="gateBox">
-        <label>Админ PIN</label>
-        <input type="password" id="pinInput" placeholder="PIN киргизиңиз">
-        <div class="grid">
-          <button class="btn-blue full" id="unlockBtn">Кирүү</button>
-        </div>
-      </div>
+        <label for="phoneInput">Колдонуучунун телефону</label>
+        <input type="text" id="phoneInput" value="996501875834" placeholder="996501875834">
 
-      <div id="panelBox" style="display:none;">
-        <label>Колдонуучунун телефону</label>
-        <input type="tel" id="phoneInput" placeholder="996558471236 же 558471236">
-
-        <div class="grid">
-          <button class="btn-blue" id="historyBtn">📜 Баланс тарых текшерүү</button>
-          <button class="btn-amber" id="dupBtn">👥 Кош аккаунт текшерүү</button>
-          <button class="btn-red" id="blockBtn">🚫 Аккаунт бөгөттөө</button>
-          <button class="btn-slate" id="unblockBtn">✅ Бөгөттөн чыгаруу</button>
+        <div class="grid-2">
+            <button type="button" class="btn-blue" onclick="checkHistory()">📜 Баланс тарых текшерүү</button>
+            <button type="button" class="btn-orange" onclick="checkAccount()">👤 Аккаунт текшерүү</button>
+            <button type="button" class="btn-red" onclick="setBlocked(true)">🚫 Аккаунт бөгөттөө</button>
+            <button type="button" class="btn-slate" onclick="setBlocked(false)">✅ Бөгөттөн чыгаруу</button>
         </div>
 
-        <label>Сумма (сом)</label>
-        <input type="number" id="amountInput" placeholder="Мисалы: 1000" min="1" step="0.01">
+        <label for="amountInput">Сумма (сом)</label>
+        <input type="number" id="amountInput" placeholder="Мисалы: 1000">
 
-        <label>Комментарий</label>
-        <input type="text" id="noteInput" placeholder="Мисалы: Толуктоо / Алып салуу">
+        <label for="commentInput">Комментарий</label>
+        <input type="text" id="commentInput" placeholder="Мисалы: Толуктоо / Алып салуу">
 
-        <div class="grid">
-          <button class="btn-green" id="topupBtn">➕ Баланс толтуруу</button>
-          <button class="btn-red" id="deductBtn">➖ Баланс алып салуу</button>
+        <div class="grid-2">
+            <button type="button" class="btn-green" onclick="adjustBalance(1)">+ Баланс толтуруу</button>
+            <button type="button" class="btn-red" onclick="adjustBalance(-1)">- Баланс алып салуу</button>
         </div>
 
-        <div id="outBox" class="out">Керектүү кызматтын баскычын басыңыз.</div>
-      </div>
+        <div id="logBox" class="log">Даяр.</div>
     </div>
-  </div>
 
-  <script type="module">
+    <div class="card">
+        <div class="wd-head">
+            <h2 style="margin:0;">💸 Чыгарууга коюлган арыздар</h2>
+            <button type="button" class="btn-blue btn-sm" onclick="loadWithdrawals()">Жаңылоо</button>
+        </div>
+
+        <div class="filter-row">
+            <button type="button" class="filter-btn active" data-filter="all" onclick="setWdFilter('all')">Баары</button>
+            <button type="button" class="filter-btn" data-filter="pending" onclick="setWdFilter('pending')">Күтүүдө</button>
+            <button type="button" class="filter-btn" data-filter="approved" onclick="setWdFilter('approved')">Бекитилди (Ийгилик)</button>
+            <button type="button" class="filter-btn" data-filter="rejected" onclick="setWdFilter('rejected')">Баш тартылды</button>
+        </div>
+
+        <div id="withdrawalsList">Жүктөлүүдө...</div>
+    </div>
+</div>
+
+<script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getFirestore, doc, getDoc, getDocs, setDoc, collection, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import {
+        getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, onSnapshot, runTransaction, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-    const ADMIN_PHONE = "996501875834";
-    const ADMIN_PIN = "MH-ADMIN-2026";
-    const GATE_KEY = "mh_admin_panel_unlocked";
-
-    const app = initializeApp({
-      apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
-      authDomain: "money-hub-d450c.firebaseapp.com",
-      projectId: "money-hub-d450c"
-    });
-    const db = getFirestore(app);
-    const outBox = document.getElementById("outBox");
-
-    function normPhone(val) {
-      let d = String(val || "").replace(/\D/g, "");
-      if (d.startsWith("0")) d = d.slice(1);
-      return d.startsWith("996") ? d : "996" + d;
-    }
-
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    function nowStr() {
-      const d = new Date();
-      const p = n => String(n).padStart(2, "0");
-      return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
-    }
-
-    function requirePhone() {
-      const phone = normPhone(document.getElementById("phoneInput").value);
-      if (phone.length < 9) { outBox.innerHTML = "Телефон номерин туура киргизиңиз."; return null; }
-      return phone;
-    }
-
-    function showPanel() {
-      document.getElementById("gateBox").style.display = "none";
-      document.getElementById("panelBox").style.display = "block";
-    }
-
-    document.getElementById("unlockBtn").onclick = () => {
-      if (document.getElementById("pinInput").value !== ADMIN_PIN) { alert("PIN туура эмес."); return; }
-      sessionStorage.setItem(GATE_KEY, "1");
-      showPanel();
+    const firebaseConfig = {
+        apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
+        authDomain: "money-hub-d450c.firebaseapp.com",
+        projectId: "money-hub-d450c",
+        storageBucket: "money-hub-d450c.firebasestorage.app",
+        messagingSenderId: "421565229276",
+        appId: "1:421565229276:web:3a5150df8cbe1aee3d6c19",
+        measurementId: "G-L07Y309V7X"
     };
-    if (sessionStorage.getItem(GATE_KEY) === "1") showPanel();
 
-    async function checkBalanceHistory() {
-      const phone = requirePhone();
-      if (!phone) return;
-      outBox.innerHTML = "Тарых жүктөлүүдө...";
-      const snap = await getDoc(doc(db, "users", phone));
-      if (!snap.exists()) { outBox.innerHTML = `<b>+${esc(phone)}</b> табылган жок.`; return; }
-      const u = snap.data();
-      const txs = Array.isArray(u.transactions) ? u.transactions.slice(0, 30) : [];
-      const rows = txs.length
-        ? txs.map(t => {
-            const amt = Number(t.amount || 0);
-            const color = amt >= 0 ? "#4ade80" : "#f87171";
-            return `<div class="tx"><span>${esc(t.title || "Операция")}<br><small style="color:#94a3b8">${esc(t.date || "")}</small></span><strong style="color:${color}">${amt >= 0 ? "+" : ""}${amt.toFixed(2)}</strong></div>`;
-          }).join("")
-        : "Тарых бош.";
-      outBox.innerHTML = `<div><b>+${esc(phone)}</b> • Баланс: <b>${Number(u.balance || 0).toFixed(2)} сом</b> • Статус: <b>${u.isBlocked ? "Бөгөттөлгөн" : "Актив"}</b></div><hr style="border:0;border-top:1px solid #334155;margin:8px 0;">${rows}`;
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let withdrawalsCache = [];
+    let wdFilter = 'all';
+
+    function normalizePhone(val) {
+        let d = String(val || '').replace(/\D/g, '');
+        if (!d) return '';
+        if (d.startsWith('0')) d = d.slice(1);
+        return d.startsWith('996') ? d : '996' + d;
     }
 
-    async function checkDuplicateAccounts() {
-      outBox.innerHTML = "Кош аккаунттар текшерилүүдө...";
-      const snap = await getDocs(collection(db, "users"));
-      const byDevice = new Map();
-      const byInvite = new Map();
-      snap.forEach(d => {
-        const u = d.data();
-        const phone = normPhone(u.phone || d.id);
-        if (u.deviceId) byDevice.set(u.deviceId, [...(byDevice.get(u.deviceId) || []), phone]);
-        if (u.invitedBy) {
-          const code = String(u.invitedBy).toUpperCase();
-          byInvite.set(code, [...(byInvite.get(code) || []), phone]);
+    function escapeHtml(v) {
+        return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function isSafeImageSrc(src) {
+        return typeof src === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(src.trim());
+    }
+
+    function nowFormatted() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function setLog(msg) {
+        document.getElementById('logBox').textContent = msg;
+    }
+
+    function statusBadge(status) {
+        if (status === 'approved') return '<span class="badge b-approved">Бекитилди (Ийгилик)</span>';
+        if (status === 'rejected') return '<span class="badge b-rejected">Баш тартылды</span>';
+        return '<span class="badge b-pending">Күтүүдө</span>';
+    }
+
+    window.checkAccount = async function () {
+        const phone = normalizePhone(document.getElementById('phoneInput').value);
+        if (!phone) return setLog('Номерди киргизиңиз.');
+        try {
+            const snap = await getDoc(doc(db, 'users', phone));
+            if (!snap.exists()) return setLog(`+${phone} документи табылган жок.`);
+            const u = snap.data();
+            setLog(
+                `+${phone}\n` +
+                `Баланс: ${Number(u.balance || 0).toFixed(2)} сом\n` +
+                `VIP деңгээли: ${Number(u.manualVipLevel || (u.hasVip ? 1 : 0))}\n` +
+                `Бөгөттөлгөн: ${u.isBlocked ? 'ООБА' : 'ЖОК'}\n` +
+                `Код: ${u.refCode || '—'}`
+            );
+        } catch (e) {
+            setLog('Ката: ' + (e?.message || e));
         }
-      });
-      const devDups = [...byDevice.entries()].filter(([, list]) => list.length > 1);
-      const invDups = [...byInvite.entries()].filter(([, list]) => list.length > 1);
-      let html = "";
-      if (devDups.length) html += devDups.map(([dev, list]) => `<div class="dup"><b>Бир түзмөк (deviceId):</b> ${esc(dev)}<br>${list.map(p => "+" + esc(p)).join(", ")}</div>`).join("");
-      if (invDups.length) html += invDups.map(([code, list]) => `<div class="dup"><b>Бир чакыруу коду:</b> ${esc(code)}<br>${list.map(p => "+" + esc(p)).join(", ")}</div>`).join("");
-      outBox.innerHTML = html || "Шектүү кош аккаунт табылган жок.";
+    };
+
+    window.checkHistory = async function () {
+        const phone = normalizePhone(document.getElementById('phoneInput').value);
+        if (!phone) return setLog('Номерди киргизиңиз.');
+        try {
+            const snap = await getDoc(doc(db, 'users', phone));
+            if (!snap.exists()) return setLog(`+${phone} документи табылган жок.`);
+            const u = snap.data();
+            const txs = Array.isArray(u.transactions) ? u.transactions.slice(0, 15) : [];
+            const lines = txs.map(t => `${t.date || '—'} | ${t.title || 'Операция'} | ${Number(t.amount || 0).toFixed(2)} сом`);
+            setLog(`Баланс: ${Number(u.balance || 0).toFixed(2)} сом\n\n` + (lines.length ? lines.join('\n') : 'Тарых бош.'));
+        } catch (e) {
+            setLog('Ката: ' + (e?.message || e));
+        }
+    };
+
+    window.setBlocked = async function (blocked) {
+        const phone = normalizePhone(document.getElementById('phoneInput').value);
+        if (!phone) return setLog('Номерди киргизиңиз.');
+        try {
+            await setDoc(doc(db, 'users', phone), { isBlocked: blocked, updatedAt: serverTimestamp() }, { merge: true });
+            setLog(blocked ? `🚫 +${phone} бөгөттөлдү.` : `✅ +${phone} бөгөттөн чыгарылды.`);
+        } catch (e) {
+            setLog('Ката: ' + (e?.message || e));
+        }
+    };
+
+    window.adjustBalance = async function (sign) {
+        const phone = normalizePhone(document.getElementById('phoneInput').value);
+        const amount = parseFloat(document.getElementById('amountInput').value);
+        const comment = document.getElementById('commentInput').value.trim() || (sign > 0 ? 'Админ толуктоо' : 'Админ алып салуу');
+        if (!phone || isNaN(amount) || amount <= 0) return setLog('Номерди жана туура сумманы киргизиңиз.');
+
+        const delta = Number((sign * amount).toFixed(2));
+        const txDate = nowFormatted();
+        try {
+            const userRef = doc(db, 'users', phone);
+            const txRef = doc(collection(db, 'transactions'));
+            const nextBalance = await runTransaction(db, async (tx) => {
+                const snap = await tx.get(userRef);
+                const prev = snap.exists() ? snap.data() : {};
+                const cur = Number(prev.balance || 0);
+                const updated = Number((cur + delta).toFixed(2));
+                const nextTxs = [
+                    { title: comment, date: txDate, amount: delta, type: delta >= 0 ? 'in' : 'out', balanceAfter: updated },
+                    ...(Array.isArray(prev.transactions) ? prev.transactions : [])
+                ].slice(0, 100);
+                tx.set(userRef, { phone, balance: updated, transactions: nextTxs, updatedAt: serverTimestamp() }, { merge: true });
+                tx.set(txRef, { userPhone: phone, title: comment, amount: delta, type: delta >= 0 ? 'in' : 'out', balanceAfter: updated, createdAt: serverTimestamp() });
+                return updated;
+            });
+            document.getElementById('amountInput').value = '';
+            setLog(`${delta >= 0 ? '+' : ''}${delta.toFixed(2)} сом өзгөрдү. Жаңы баланс: ${nextBalance.toFixed(2)} сом.`);
+        } catch (e) {
+            setLog('Ката: ' + (e?.message || e));
+        }
+    };
+
+    window.setWdFilter = function (f) {
+        wdFilter = f;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+        renderWithdrawals();
+    };
+
+    function renderWithdrawals() {
+        const el = document.getElementById('withdrawalsList');
+        const list = withdrawalsCache.filter(item => wdFilter === 'all' ? true : (item.status || 'pending') === wdFilter);
+        if (!list.length) {
+            el.innerHTML = '<div style="font-size:13px;color:#94a3b8;">Арыздар табылган жок.</div>';
+            return;
+        }
+        el.innerHTML = list.map(item => {
+            const st = item.status || 'pending';
+            const reqNum = item.requestNumber || item.id;
+            const qrHtml = isSafeImageSrc(item.qrCode) ? `<img class="qr-img" src="${item.qrCode}" alt="QR код">` : '';
+            const isPending = st === 'pending';
+            return `
+                <div class="wd-card">
+                    <div class="wd-head">
+                        <strong style="color:#38bdf8;">#${escapeHtml(reqNum)}</strong>
+                        ${statusBadge(st)}
+                    </div>
+                    <div class="wd-meta">
+                        Телефон: <strong>+${escapeHtml(item.userPhone || '')}</strong> (Код: ${escapeHtml(item.userCode || '—')})<br>
+                        Сумма: <strong>${Number(item.amount || 0).toFixed(2)} сом</strong> • Комиссия: ${Number(item.fee || 0).toFixed(2)} сом • Алууга: <strong>${Number(item.payoutAmount || 0).toFixed(2)} сом</strong><br>
+                        Банк: <strong>${escapeHtml(item.bank || '')}</strong> • ${escapeHtml(item.accountHolder || '')} (${escapeHtml(item.accountNumber || '')})<br>
+                        Дата: ${escapeHtml(item.createdAtText || '')}
+                    </div>
+                    ${qrHtml}
+                    <div class="wd-actions">
+                        <button type="button" class="btn-green btn-sm" ${!isPending ? 'disabled' : ''} onclick="decideWithdrawal('${escapeHtml(item.id)}', 'approved')">✅ Бекитилди (Ийгилик)</button>
+                        <button type="button" class="btn-red btn-sm" ${!isPending ? 'disabled' : ''} onclick="decideWithdrawal('${escapeHtml(item.id)}', 'rejected')">❌ Баш тартуу (Кайтаруу)</button>
+                        <button type="button" class="btn-slate btn-sm" onclick="fillPhone('${escapeHtml(item.userPhone || '')}')">Номерди коюу</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
     }
 
-    async function setAccountBlock(blocked) {
-      const phone = requirePhone();
-      if (!phone) return;
-      await setDoc(doc(db, "users", phone), { isBlocked: blocked, blockedAt: blocked ? serverTimestamp() : null, blockedBy: ADMIN_PHONE }, { merge: true });
-      outBox.innerHTML = blocked ? `🚫 <b>+${esc(phone)}</b> аккаунту бөгөттөлдү.` : `✅ <b>+${esc(phone)}</b> бөгөттөн чыгарылды.`;
-    }
+    window.fillPhone = function (phone) {
+        document.getElementById('phoneInput').value = normalizePhone(phone);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
-    async function adjustUserBalance(direction) {
-      const phone = requirePhone();
-      if (!phone) return;
-      const amount = Number(document.getElementById("amountInput").value);
-      if (!Number.isFinite(amount) || amount <= 0) { outBox.innerHTML = "Сумманы 0дөн чоң кылып киргизиңиз."; return; }
-      const isAdd = direction === "add";
-      const delta = isAdd ? amount : -amount;
-      const note = (document.getElementById("noteInput").value || "").trim() || (isAdd ? "Админ толуктоо" : "Админ алып салуу");
-      const userRef = doc(db, "users", phone);
-      const txRef = doc(collection(db, "transactions"));
+    window.decideWithdrawal = async function (wdId, decision) {
+        if (!wdId) return;
+        const wdRef = doc(db, 'withdrawals', wdId);
+        const txDate = nowFormatted();
+        try {
+            await runTransaction(db, async (tx) => {
+                const wdSnap = await tx.get(wdRef);
+                if (!wdSnap.exists()) throw new Error('Арыз табылган жок');
+                const wd = wdSnap.data();
+                if ((wd.status || 'pending') !== 'pending') throw new Error('Бул арыз мурунтан чечилген');
 
-      try {
-        const nextBal = await runTransaction(db, async (tx) => {
-          const snap = await tx.get(userRef);
-          if (!snap.exists()) throw new Error("USER_NOT_FOUND");
-          const prev = snap.data();
-          const updatedBal = Number((Number(prev.balance || 0) + delta).toFixed(2));
-          if (updatedBal < 0) throw new Error("NEGATIVE_BALANCE");
-          const item = { title: note, date: nowStr(), amount: delta, type: isAdd ? "in" : "out", balanceAfter: updatedBal };
-          const txs = [item, ...(Array.isArray(prev.transactions) ? prev.transactions : [])].slice(0, 100);
-          tx.set(userRef, { balance: updatedBal, deposits: isAdd ? Number(prev.deposits || 0) + 1 : Number(prev.deposits || 0), transactions: txs, updatedAt: serverTimestamp() }, { merge: true });
-          tx.set(txRef, { userPhone: phone, byAdmin: ADMIN_PHONE, ...item, createdAt: serverTimestamp() });
-          return updatedBal;
-        });
-        document.getElementById("amountInput").value = "";
-        outBox.innerHTML = `${isAdd ? "➕" : "➖"} <b>+${esc(phone)}</b> балансы <b>${delta >= 0 ? "+" : ""}${delta.toFixed(2)} сом</b> өзгөрдү. Жаңы баланс: <b>${nextBal.toFixed(2)} сом</b>.`;
-      } catch (e) {
-        if (e.message === "USER_NOT_FOUND") outBox.innerHTML = `Колдонуучу <b>+${esc(phone)}</b> табылган жок.`;
-        else if (e.message === "NEGATIVE_BALANCE") outBox.innerHTML = "Баланс терс болуп калат.";
-        else outBox.innerHTML = `Ката: ${esc(e.message || e)}`;
-      }
-    }
+                const updatePayload = {
+                    status: decision,
+                    reviewedAtText: txDate,
+                    reviewedAt: serverTimestamp()
+                };
 
-    document.getElementById("historyBtn").onclick = checkBalanceHistory;
-    document.getElementById("dupBtn").onclick = checkDuplicateAccounts;
-    document.getElementById("blockBtn").onclick = () => setAccountBlock(true);
-    document.getElementById("unblockBtn").onclick = () => setAccountBlock(false);
-    document.getElementById("topupBtn").onclick = () => adjustUserBalance("add");
-    document.getElementById("deductBtn").onclick = () => adjustUserBalance("sub");
-  </script>
+                if (decision === 'rejected' && wd.userPhone) {
+                    const phone = normalizePhone(wd.userPhone);
+                    const userRef = doc(db, 'users', phone);
+                    const txRef = doc(collection(db, 'transactions'));
+                    const userSnap = await tx.get(userRef);
+                    const prev = userSnap.exists() ? userSnap.data() : {};
+                    const refund = Number(wd.amount || 0);
+                    const nextBalance = Number((Number(prev.balance || 0) + refund).toFixed(2));
+                    const nextTxs = [
+                        { title: `Чыгаруу баш тартылды #${wd.requestNumber || wdId}`, date: txDate, amount: refund, type: 'in', balanceAfter: nextBalance },
+                        ...(Array.isArray(prev.transactions) ? prev.transactions : [])
+                    ].slice(0, 100);
+                    tx.set(userRef, { balance: nextBalance, transactions: nextTxs, updatedAt: serverTimestamp() }, { merge: true });
+                    tx.set(txRef, { userPhone: phone, requestNumber: wd.requestNumber || wdId, title: `Чыгаруу баш тартылды #${wd.requestNumber || wdId}`, amount: refund, type: 'in', balanceAfter: nextBalance, createdAt: serverTimestamp() });
+                }
+
+                tx.update(wdRef, updatePayload);
+            });
+            setLog(decision === 'approved' ? '✅ Арыз бекитилди (Ийгилик).' : '❌ Арыздан баш тартылды, баланс кайтарылды.');
+        } catch (e) {
+            setLog('Ката: ' + (e?.message || e));
+        }
+    };
+
+    window.loadWithdrawals = function () {
+        const q = query(collection(db, 'withdrawals'), orderBy('createdAt', 'desc'), limit(50));
+        onSnapshot(
+            q,
+            (snap) => {
+                withdrawalsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderWithdrawals();
+            },
+            (err) => {
+                document.getElementById('withdrawalsList').innerHTML = `<div style="color:#f87171;font-size:13px;">Жүктөө катасы: ${escapeHtml(err?.message || err)}</div>`;
+            }
+        );
+    };
+
+    loadWithdrawals();
+</script>
 </body>
 </html>
