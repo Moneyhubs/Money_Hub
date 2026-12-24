@@ -772,7 +772,7 @@
             <p style="font-size:13px;color:#4b5563;line-height:1.5;margin:0 0 12px;">
                 1. Катталуу бонусу: 350 сом<br>
                 2. Минималдуу чыгаруу суммасы: 500 сом<br>
-                3. Комиссия: 15% | Статус: VIP 1 талап кылынат
+                3. Комиссия: 15% | Статус: VIP 1–8 талап кылынат
             </p>
             <a class="btn btn-tg" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer">
                 Коомчулукка кошулуу (@MoneyHub_help)
@@ -1146,7 +1146,7 @@
                 <ol class="rules-list">
                     <li>Минималдуу сумма — 500 сом, максималдуу — 500 000 сом.</li>
                     <li>Бардык операциялардан 15% комиссия кармалат.</li>
-                    <li>Чыгаруу үчүн VIP 1 сатып алуу керек.</li>
+                    <li>Чыгаруу үчүн VIP 1–8 сатып алуу керек.</li>
                 </ol>
             </div>
         </div>
@@ -1254,15 +1254,32 @@
 
         const PLANS = {
             free: { id: 'free', name: 'Акысыз продукт', price: 0, daily: 10, total: 300, days: 30, limit: 1 },
-            vip1: { id: 'vip1', name: 'vip-1', price: 1000, daily: 200, total: 6000, days: 30, grantsVip1: true },
-            vip2: { id: 'vip2', name: 'vip-2', price: 2200, daily: 458, total: 13740, days: 30 },
-            vip3: { id: 'vip3', name: 'vip-3', price: 4500, daily: 978, total: 29340, days: 30 },
-            vip4: { id: 'vip4', name: 'vip-4', price: 9000, daily: 2045, total: 61350, days: 30 },
-            vip5: { id: 'vip5', name: 'vip-5', price: 18000, daily: 4285, total: 128550, days: 30 },
-            vip6: { id: 'vip6', name: 'vip-6', price: 36000, daily: 9000, total: 270000, days: 30 },
-            vip7: { id: 'vip7', name: 'vip-7', price: 72000, daily: 18947, total: 568410, days: 30 },
-            vip8: { id: 'vip8', name: 'vip-8', price: 150000, daily: 41666, total: 1249980, days: 30 }
+            vip1: { id: 'vip1', name: 'vip-1', price: 1000, daily: 200, total: 6000, days: 30, vipLevel: 1, grantsVip1: true, grantsVip: true },
+            vip2: { id: 'vip2', name: 'vip-2', price: 2200, daily: 458, total: 13740, days: 30, vipLevel: 2, grantsVip: true },
+            vip3: { id: 'vip3', name: 'vip-3', price: 4500, daily: 978, total: 29340, days: 30, vipLevel: 3, grantsVip: true },
+            vip4: { id: 'vip4', name: 'vip-4', price: 9000, daily: 2045, total: 61350, days: 30, vipLevel: 4, grantsVip: true },
+            vip5: { id: 'vip5', name: 'vip-5', price: 18000, daily: 4285, total: 128550, days: 30, vipLevel: 5, grantsVip: true },
+            vip6: { id: 'vip6', name: 'vip-6', price: 36000, daily: 9000, total: 270000, days: 30, vipLevel: 6, grantsVip: true },
+            vip7: { id: 'vip7', name: 'vip-7', price: 72000, daily: 18947, total: 568410, days: 30, vipLevel: 7, grantsVip: true },
+            vip8: { id: 'vip8', name: 'vip-8', price: 150000, daily: 41666, total: 1249980, days: 30, vipLevel: 8, grantsVip: true }
         };
+
+        function getHighestVipLevel(userObj) {
+            if (!userObj) return 0;
+            let level = 0;
+            if (userObj.hasVip1) level = Math.max(level, 1);
+            if (userObj.hasVip) level = Math.max(level, 1);
+            const invs = Array.isArray(userObj.investments) ? userObj.investments : [];
+            for (const inv of invs) {
+                const match = String(inv?.id || inv?.name || '').toLowerCase().match(/vip[-_]?([1-8])/);
+                if (match) level = Math.max(level, Number(match[1]));
+            }
+            return level;
+        }
+
+        function hasVipAccess(userObj) {
+            return getHighestVipLevel(userObj) >= 1;
+        }
 
         function normalizePhone(value) {
             let digits = String(value || '').replace(/\D/g, '');
@@ -1363,6 +1380,7 @@
                 invitedBy: String(invitedBy || '').trim().toUpperCase(),
                 balance: 350,
                 hasVip1: false,
+                hasVip: false,
                 teamA: 0,
                 teamB: 0,
                 teamC: 0,
@@ -1378,13 +1396,17 @@
         }
 
         function mergeUserData(base, remote) {
+            const invs = Array.isArray(remote?.investments) ? remote.investments : (base.investments || []);
+            const vipFromInvs = invs.some(inv => /vip[-_]?[1-8]/i.test(String(inv?.id || inv?.name || '')));
+            const hasVip = Boolean(remote?.hasVip ?? remote?.hasVip1 ?? base.hasVip ?? base.hasVip1 ?? vipFromInvs);
             return {
                 ...base,
                 ...remote,
                 phone: normalizePhone(remote?.phone || base.phone),
                 invitedBy: String(remote?.invitedBy || base.invitedBy || '').trim().toUpperCase(),
                 balance: Number(remote?.balance ?? base.balance ?? 0),
-                hasVip1: Boolean(remote?.hasVip1 ?? base.hasVip1 ?? false),
+                hasVip1: hasVip,
+                hasVip: hasVip,
                 teamA: Number(remote?.teamA ?? base.teamA ?? 0),
                 teamB: Number(remote?.teamB ?? base.teamB ?? 0),
                 teamC: Number(remote?.teamC ?? base.teamC ?? 0),
@@ -1392,7 +1414,7 @@
                 commissionB: Number(remote?.commissionB ?? base.commissionB ?? 0),
                 commissionC: Number(remote?.commissionC ?? base.commissionC ?? 0),
                 deposits: Number(remote?.deposits ?? base.deposits ?? 0),
-                investments: Array.isArray(remote?.investments) ? remote.investments : (base.investments || []),
+                investments: invs,
                 transactions: Array.isArray(remote?.transactions) ? remote.transactions : (base.transactions || []),
                 bank: {
                     preset: remote?.bank?.preset || base.bank?.preset || 'MBANK',
@@ -1420,13 +1442,15 @@
 
         async function syncUserToCloud(userObj, extra = {}) {
             if (!firestore || !userObj?.phone) return;
+            const vipFlag = hasVipAccess(userObj);
             try {
                 await setDoc(doc(firestore, 'users', userObj.phone), {
                     phone: userObj.phone,
                     refCode: userObj.refCode,
                     invitedBy: String(userObj.invitedBy || '').trim().toUpperCase(),
                     balance: Number(userObj.balance || 0),
-                    hasVip1: Boolean(userObj.hasVip1),
+                    hasVip1: vipFlag,
+                    hasVip: vipFlag,
                     teamA: Number(userObj.teamA || 0),
                     teamB: Number(userObj.teamB || 0),
                     teamC: Number(userObj.teamC || 0),
@@ -1445,7 +1469,7 @@
             }
         }
 
-        // Начисление каждые 24 часа от времени покупки (например: купил в 16:34 -> на след. день в 16:34)
+        // Начисление каждые 24 часа от времени покупки
         function compute24hPayouts(invs, nowMs = Date.now()) {
             let totalCredit = 0;
             let changed = false;
@@ -2251,11 +2275,15 @@
                     currentUser.phone,
                     -plan.price,
                     `Сатып алуу: ${plan.name}`,
-                    (prev) => ({
-                        deposits: Number(prev.deposits ?? currentUser.deposits ?? 0) + (plan.price > 0 ? 1 : 0),
-                        hasVip1: Boolean(prev.hasVip1 || currentUser.hasVip1 || plan.grantsVip1),
-                        investments: [...(Array.isArray(prev.investments) ? prev.investments : currentUser.investments), newInv]
-                    })
+                    (prev) => {
+                        const grantedVip = Boolean(prev.hasVip || prev.hasVip1 || currentUser.hasVip || currentUser.hasVip1 || plan.grantsVip || plan.grantsVip1);
+                        return {
+                            deposits: Number(prev.deposits ?? currentUser.deposits ?? 0) + (plan.price > 0 ? 1 : 0),
+                            hasVip1: grantedVip,
+                            hasVip: grantedVip,
+                            investments: [...(Array.isArray(prev.investments) ? prev.investments : currentUser.investments), newInv]
+                        };
+                    }
                 );
                 if (plan.price > 0) {
                     await distributeReferralCommission(currentUser, plan.price, plan.name);
@@ -2268,7 +2296,10 @@
                 } else {
                     currentUser.balance -= plan.price;
                     if (plan.price > 0) currentUser.deposits += 1;
-                    if (plan.grantsVip1) currentUser.hasVip1 = true;
+                    if (plan.grantsVip || plan.grantsVip1) {
+                        currentUser.hasVip1 = true;
+                        currentUser.hasVip = true;
+                    }
                     currentUser.investments.push(newInv);
                     saveDb();
                     updateUI();
@@ -2327,8 +2358,8 @@
             if (!currentUser) return openAuthModal();
             await window.saveBankDetails(false);
 
-            if (!currentUser.hasVip1) {
-                alert('Акча чыгаруу үчүн VIP 1 сатып алыңыз!');
+            if (!hasVipAccess(currentUser)) {
+                alert('Акча чыгаруу үчүн VIP 1–8 сатып алыңыз!');
                 return;
             }
 
@@ -2487,11 +2518,13 @@
             const totalCommission = currentUser.commissionA + currentUser.commissionB + currentUser.commissionC;
             const dailyIncome = currentUser.investments.reduce((sum, item) => sum + Number(item.daily || 0), 0);
             const today = new Date().toISOString().slice(0, 10);
+            const vipLevel = getHighestVipLevel(currentUser);
+            const vipLabel = vipLevel > 0 ? `VIP ${vipLevel}` : 'VIP 0';
 
             document.getElementById('headerUserMeta').textContent = `+${currentUser.phone} • Код: ${currentUser.refCode}`;
             document.getElementById('homeBalance').textContent = Number(currentUser.balance || 0).toFixed(2);
             document.getElementById('homeMembers').textContent = totalMembers;
-            document.getElementById('homeVip').textContent = currentUser.hasVip1 ? 'VIP 1' : 'VIP 0';
+            document.getElementById('homeVip').textContent = vipLabel;
 
             document.getElementById('checkinBalance').textContent = Number(currentUser.balance || 0).toFixed(2);
             const checkinBtn = document.getElementById('checkinBtn');
@@ -2510,8 +2543,9 @@
             document.getElementById('teamCCommission').textContent = currentUser.commissionC.toFixed(2);
 
             document.getElementById('withdrawBalance').textContent = Number(currentUser.balance || 0).toFixed(2);
-            document.getElementById('withdrawVipBadge').textContent = currentUser.hasVip1 ? 'VIP 1 (Активдүү)' : 'VIP 0';
-            document.getElementById('withdrawVipBadge').style.color = currentUser.hasVip1 ? '#16a34a' : '#e63946';
+            const wdBadge = document.getElementById('withdrawVipBadge');
+            wdBadge.textContent = vipLevel > 0 ? `${vipLabel} (Активдүү)` : 'VIP 0';
+            wdBadge.style.color = vipLevel > 0 ? '#16a34a' : '#e63946';
 
             document.getElementById('bankName').value = currentUser.bank.preset || 'MBANK';
             document.getElementById('customBankName').value = currentUser.bank.customName || '';
@@ -2523,8 +2557,9 @@
 
             document.getElementById('accPhone').textContent = `+${currentUser.phone}`;
             document.getElementById('accBalance').textContent = Number(currentUser.balance || 0).toFixed(2);
-            document.getElementById('accVip').textContent = currentUser.hasVip1 ? 'VIP 1' : 'VIP 0';
-            document.getElementById('accVip').style.color = currentUser.hasVip1 ? '#16a34a' : '#e63946';
+            const accVip = document.getElementById('accVip');
+            accVip.textContent = vipLabel;
+            accVip.style.color = vipLevel > 0 ? '#16a34a' : '#e63946';
             document.getElementById('accRefCode').textContent = currentUser.refCode;
             document.getElementById('accBank').textContent = getBankLabel();
 
@@ -2538,8 +2573,8 @@
                 accQrWrap.style.display = 'none';
             }
 
-            document.getElementById('vipPlanBtn').style.display = currentUser.hasVip1 ? 'none' : 'block';
-            document.getElementById('accBuyVipBtn').style.display = currentUser.hasVip1 ? 'none' : 'block';
+            document.getElementById('vipPlanBtn').style.display = vipLevel > 0 ? 'none' : 'block';
+            document.getElementById('accBuyVipBtn').style.display = vipLevel > 0 ? 'none' : 'block';
 
             const canSeeAdmin = isAdminUser();
             const adminBtn = document.getElementById('adminPanelBtn');
