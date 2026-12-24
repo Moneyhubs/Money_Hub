@@ -1305,28 +1305,41 @@
             if (unsubMyWithdrawals) { unsubMyWithdrawals(); unsubMyWithdrawals = null; }
             if (!firestore || !phone) return;
 
-            unsubUser = onSnapshot(doc(firestore, 'users', phone), async (snap) => {
-                if (!snap.exists()) return;
-                const remote = snap.data();
-                if (remote?.isBlocked) {
-                    alert('Аккаунтуңуз убактылуу бөгөттөлдү. @MoneyHub_help кайрылыңыз.');
-                    logoutUser();
-                    return;
+            unsubUser = onSnapshot(
+                doc(firestore, 'users', phone),
+                async (snap) => {
+                    if (!snap.exists()) return;
+                    const remote = snap.data();
+                    if (remote?.isBlocked) {
+                        alert('Аккаунтуңуз убактылуу бөгөттөлдү. @MoneyHub_help кайрылыңыз.');
+                        logoutUser();
+                        return;
+                    }
+                    const current = db[phone] || currentUser || createAccount(phone);
+                    const merged = mergeUserData(current, remote);
+                    db[phone] = merged;
+                    currentUser = merged;
+                    saveDb();
+                    await claimEvery24Hours();
+                    updateUI();
+                },
+                (err) => {
+                    console.warn('User snapshot error:', err);
+                    showToast('База катасы: ' + (err?.code || 'permissions'));
                 }
-                const current = db[phone] || currentUser || createAccount(phone);
-                const merged = mergeUserData(current, remote);
-                db[phone] = merged;
-                currentUser = merged;
-                saveDb();
-                await claimEvery24Hours();
-                updateUI();
-            });
+            );
 
             const myQ = query(collection(firestore, 'withdrawals'), where('userPhone', '==', phone), limit(30));
-            unsubMyWithdrawals = onSnapshot(myQ, (snap) => {
-                myWithdrawalsCache = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-                renderMyWithdrawals();
-            });
+            unsubMyWithdrawals = onSnapshot(
+                myQ,
+                (snap) => {
+                    myWithdrawalsCache = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+                    renderMyWithdrawals();
+                },
+                (err) => {
+                    console.warn('Withdrawals snapshot error:', err);
+                }
+            );
         }
 
         window.setTxFilter = function (filter) {
@@ -1939,11 +1952,31 @@
             openAuthModal();
         } else {
             closeAuthModal();
-            await checkUrlReferral();
-            await claimEvery24Hours();
-            updateUI();
-            subscribeToUser(currentUser.phone);
-            if (!localStorage.getItem(WELCOME_KEY)) document.getElementById('welcomeModal').classList.add('show');
+            if (firestore) {
+                try {
+                    const snap = await getDoc(doc(firestore, 'users', currentUser.phone));
+                    if (snap.exists()) {
+                        const remote = snap.data();
+                        if (remote?.isBlocked) {
+                            alert('Аккаунтуңуз убактылуу бөгөттөлдү. @MoneyHub_help кайрылыңыз.');
+                            logoutUser();
+                        } else {
+                            currentUser = mergeUserData(currentUser, remote);
+                            db[currentUser.phone] = currentUser;
+                            saveDb();
+                        }
+                    }
+                } catch (err) {
+                    console.warn('Initial getDoc warning:', err);
+                }
+            }
+            if (currentUser) {
+                await checkUrlReferral();
+                await claimEvery24Hours();
+                updateUI();
+                subscribeToUser(currentUser.phone);
+                if (!localStorage.getItem(WELCOME_KEY)) document.getElementById('welcomeModal').classList.add('show');
+            }
         }
     </script>
 </body>
