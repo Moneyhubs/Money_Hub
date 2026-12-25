@@ -190,6 +190,11 @@
             text-align: center;
         }
 
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
         .btn-sm {
             width: auto;
             padding: 6px 10px;
@@ -842,6 +847,11 @@
                 <div class="stat-item"><div class="stat-value" id="activePlansCount">0</div><div class="stat-label">Активдүү пландар</div></div>
                 <div class="stat-item"><div class="stat-value-blue" id="dailyIncomeSum">0.00</div><div class="stat-label">Күндүк киреше</div></div>
             </div>
+            <div class="card" style="text-align:center;">
+                <div style="font-size:12px;color:#6c7a89;">АЛУУГА ДАЯР КИРЕШЕ (24 СААТ)</div>
+                <div style="font-size:26px;font-weight:800;color:#16a34a;margin:4px 0;"><span id="readyIncomeSum">0.00</span> сом</div>
+                <button type="button" id="claimIncomeBtn" class="btn btn-green" onclick="claimReadyIncome()" disabled>Кирешени алуу</button>
+            </div>
             <div class="card">
                 <div class="section-title">Менин инвестицияларым</div>
                 <div id="investmentsList"></div>
@@ -1252,53 +1262,92 @@
             return { totalCredit, changed, updatedInvs };
         }
 
-        async function claimEvery24Hours() {
-            if (!currentUser?.phone || isClaiming24h || currentUser.isBlocked) return;
-            const invs = Array.isArray(currentUser.investments) ? currentUser.investments : [];
-            if (!invs.length) return;
-            const nowMs = Date.now();
-            const preview = compute24hPayouts(invs, nowMs);
-            if (!preview.changed && preview.totalCredit <= 0) return;
+        function getReadyIncomeSummary(invs, nowMs = Date.now()) {
+            const res = compute24hPayouts(invs, nowMs);
+            return {
+                readyAmount: res.changed && res.totalCredit > 0 ? res.totalCredit : 0,
+                hasClaim: res.changed && res.totalCredit > 0
+            };
+        }
 
+        function updateReadyIncomeUI() {
+            if (!currentUser) return;
+            const { readyAmount, hasClaim } = getReadyIncomeSummary(currentUser.investments || []);
+            const sumEl = document.getElementById('readyIncomeSum');
+            const btn = document.getElementById('claimIncomeBtn');
+            if (sumEl) sumEl.textContent = Number(readyAmount || 0).toFixed(2);
+            if (btn) {
+                btn.disabled = !hasClaim || isClaiming24h;
+                btn.textContent = hasClaim ? `Кирешени алуу (+${readyAmount.toFixed(2)} сом)` : 'Кирешени алуу (24 саат күтүңүз)';
+            }
+        }
+
+        window.claimReadyIncome = async function () {
+            if (!currentUser?.phone || isClaiming24h || currentUser.isBlocked) return;
+            const btn = document.getElementById('claimIncomeBtn');
+            if (btn) btn.disabled = true;
             isClaiming24h = true;
+
+            const nowMs = Date.now();
             const txDate = nowFormatted();
             let credited = 0;
 
             try {
-                if (firestore) {
-                    const userRef = doc(firestore, 'users', currentUser.phone);
-                    const txRef = doc(collection(firestore, 'transactions'));
-                    await runTransaction(firestore, async (tx) => {
-                        const snap = await tx.get(userRef);
-                        if (!snap.exists()) return;
-                        const prev = snap.data();
-                        if (prev.isBlocked) return;
-                        const res = compute24hPayouts(prev.investments || invs, nowMs);
-                        if (!res.changed && res.totalCredit <= 0) return;
-                        credited = res.totalCredit;
-                        const nextBal = Number((Number(prev.balance || 0) + credited).toFixed(2));
-                        const existingTxs = Array.isArray(prev.transactions) ? prev.transactions : [];
-                        const nextTxs = credited > 0
-                            ? [{ title: '24 сааттык киреше', date: txDate, amount: credited, type: 'in', balanceAfter: nextBal }, ...existingTxs].slice(0, 100)
-                            : existingTxs;
-                        tx.set(userRef, { balance: nextBal, investments: res.updatedInvs, transactions: nextTxs, updatedAt: serverTimestamp() }, { merge: true });
-                        if (credited > 0) {
-                            tx.set(txRef, { userPhone: currentUser.phone, title: '24 сааттык киреше', amount: credited, type: 'in', balanceAfter: nextBal, createdAt: serverTimestamp() });
-                        }
-                        currentUser.balance = nextBal;
-                        currentUser.investments = res.updatedInvs;
-                        currentUser.transactions = nextTxs;
+                if (!firestore) throw new Error('NO_FIRESTORE');
+                const userRef = doc(firestore, 'users', currentUser.phone);
+                const txRef = doc(collection(firestore, 'transactions'));
+
+                await runTransaction(firestore, async (tx) => {
+                    const snap = await tx.get(userRef);
+                    if (!snap.exists()) return;
+                    const prev = snap.data();
+                    if (prev.isBlocked) throw new Error('BLOCKED');
+
+                    const res = compute24hPayouts(prev.investments || [], nowMs);
+                    if (!res.changed || res.totalCredit <= 0) return;
+
+                    credited = res.totalCredit;
+                    const nextBal = Number((Number(prev.balance || 0) + credited).toFixed(2));
+                    const existingTxs = Array.isArray(prev.transactions) ? prev.transactions : [];
+                    const nextTxs = [
+                        { title: 'Кирешени алуу (24 саат)', date: txDate, amount: credited, type: 'in', balanceAfter: nextBal },
+                        ...existingTxs
+                    ].slice(0, 100);
+
+                    tx.set(userRef, {
+                        balance: nextBal,
+                        investments: res.updatedInvs,
+                        transactions: nextTxs,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+
+                    tx.set(txRef, {
+                        userPhone: currentUser.phone,
+                        title: 'Кирешени алуу (24 саат)',
+                        amount: credited,
+                        type: 'in',
+                        balanceAfter: nextBal,
+                        createdAt: serverTimestamp()
                     });
-                }
+
+                    currentUser.balance = nextBal;
+                    currentUser.investments = res.updatedInvs;
+                    currentUser.transactions = nextTxs;
+                });
+
                 db[currentUser.phone] = currentUser;
                 saveDb();
-                if (credited > 0) showToast(`+${credited.toFixed(2)} сом продукттардан түштү!`);
+                updateUI();
+                if (credited > 0) showToast(`+${credited.toFixed(2)} сом баланска түштү!`);
+                else showToast('Азырынча 24 саат боло элек.');
             } catch (err) {
-                console.warn('24h payout error:', err);
+                if (err?.message === 'BLOCKED') logoutUser();
+                else showToast('Ката: ' + (err?.code || err?.message || 'алуу мүмкүн болбой жатат'));
             } finally {
                 isClaiming24h = false;
+                updateReadyIncomeUI();
             }
-        }
+        };
 
         function subscribeToUser(phone) {
             if (unsubUser) { unsubUser(); unsubUser = null; }
@@ -1307,7 +1356,7 @@
 
             unsubUser = onSnapshot(
                 doc(firestore, 'users', phone),
-                async (snap) => {
+                (snap) => {
                     if (!snap.exists()) return;
                     const remote = snap.data();
                     if (remote?.isBlocked) {
@@ -1320,7 +1369,6 @@
                     db[phone] = merged;
                     currentUser = merged;
                     saveDb();
-                    await claimEvery24Hours();
                     updateUI();
                 },
                 (err) => {
@@ -1590,7 +1638,6 @@
             if (remember) localStorage.setItem(REMEMBER_KEY, JSON.stringify({ phone }));
             else localStorage.removeItem(REMEMBER_KEY);
             await syncUserToCloud(currentUser, { deviceId: currentUser.deviceId });
-            await claimEvery24Hours();
             subscribeToUser(phone);
             closeAuthModal();
             updateUI();
@@ -1670,14 +1717,15 @@
                     const updatedBalance = Number((currentBalance + delta).toFixed(2));
                     const nextTxs = [{ title, date: txDate, amount: delta, type: delta >= 0 ? 'in' : 'out', balanceAfter: updatedBalance }, ...(Array.isArray(prev.transactions) ? prev.transactions : [])].slice(0, 100);
                     const payload = { phone, balance: updatedBalance, transactions: nextTxs, updatedAt: serverTimestamp() };
-                    if (typeof extraUpdater === 'function') Object.assign(payload, extraUpdater(prev, updatedBalance));
+                    const extra = typeof extraUpdater === 'function' ? extraUpdater(prev, updatedBalance) : null;
+                    if (extra) Object.assign(payload, extra);
                     transaction.set(userRef, payload, { merge: true });
                     transaction.set(txRef, { userPhone: phone, title, amount: delta, type: delta >= 0 ? 'in' : 'out', balanceAfter: updatedBalance, createdAt: serverTimestamp() });
                     currentUser.transactions = nextTxs;
+                    if (extra) Object.assign(currentUser, extra);
                     return updatedBalance;
                 });
                 currentUser.balance = nextBalance;
-                if (typeof extraUpdater === 'function') Object.assign(currentUser, extraUpdater(currentUser, nextBalance));
                 db[phone] = currentUser;
                 saveDb();
                 return nextBalance;
@@ -1857,6 +1905,7 @@
             const nav = document.getElementById('nav-' + tabName);
             if (nav) nav.classList.add('active');
             document.getElementById('pageTitle').textContent = title;
+            updateReadyIncomeUI();
         };
 
         function updateUI() {
@@ -1935,11 +1984,12 @@
                     return `<div class="invest-item"><div style="display:flex;justify-content:space-between;font-weight:700;"><span>${escapeHtml(inv.name)}</span><span style="color:#006d87;">+${Number(inv.daily || 0)} сом/күн</span></div><div style="font-size:12px;color:#6c7a89;margin-top:4px;">Күндөр: ${claimedDays}/${totalDays} • Алынган: ${escapeHtml(inv.boughtAt)}</div></div>`;
                 }).join('');
             }
+            updateReadyIncomeUI();
             renderTransactionsList();
         }
 
-        document.addEventListener('visibilitychange', async () => {
-            if (document.visibilityState === 'visible' && currentUser) { await claimEvery24Hours(); updateUI(); }
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && currentUser) updateReadyIncomeUI();
         });
 
         document.querySelectorAll('a[href*="MoneyHub_help"]').forEach(a => { a.href = TG_SUPPORT_URL; });
@@ -1972,7 +2022,6 @@
             }
             if (currentUser) {
                 await checkUrlReferral();
-                await claimEvery24Hours();
                 updateUI();
                 subscribeToUser(currentUser.phone);
                 if (!localStorage.getItem(WELCOME_KEY)) document.getElementById('welcomeModal').classList.add('show');
