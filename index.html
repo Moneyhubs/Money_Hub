@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyHub</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background-color: #f2f5f8;
+            color: #1c2b33;
+            padding-bottom: 86px;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 14px;
+        }
+
+        .topbar {
+            background: #006d87;
+            color: #fff;
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .topbar-title {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .topbar-sub {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .tg-chip {
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 11px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .balance-banner {
+            background: linear-gradient(135deg, #006d87, #0284a8);
+            color: #fff;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .balance-main {
+            font-size: 28px;
+            font-weight: 800;
+            margin: 4px 0 10px;
+        }
+
+        .balance-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            opacity: 0.95;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .quick-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            text-decoration: none;
+            background: #f4f8fa;
+            border: 1px solid #e3ecf1;
+            color: #1c2b33;
+            border-radius: 12px;
+            padding: 11px 4px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .quick-btn span {
+            font-size: 18px;
+        }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .plan-card {
+            border: 1px solid #e6edf2;
+            border-radius: 14px;
+            padding: 13px;
+            background: #fafcfd;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .plan-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .plan-badge {
+            font-size: 11px;
+            font-weight: 700;
+            color: #006d87;
+            background: #e3f4f8;
+            padding: 3px 8px;
+            border-radius: 999px;
+        }
+
+        .plan-name {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .plan-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12.5px;
+            color: #52606d;
+            margin-bottom: 5px;
+        }
+
+        .plan-row strong {
+            color: #16a34a;
+        }
+
+        .plan-row .days-val {
+            color: #1c2b33;
+        }
+
+        .btn {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-sm {
+            width: auto;
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        .btn-primary {
+            background: #006d87;
+            color: #fff;
+            margin-top: 8px;
+        }
+
+        .btn-green {
+            background: #0d9448;
+            color: #fff;
+            margin-top: 8px;
+        }
+
+        .btn-warn {
+            background: #f59e0b;
+            color: #fff;
+            margin-top: 8px;
+        }
+
+        .btn-tg {
+            background: #0284c7;
+            color: #fff;
+            margin-top: 8px;
+        }
+
+        .btn-danger-outline {
+            background: #fff;
+            color: #dc2626;
+            border: 1.5px solid #dc2626;
+            margin-top: 10px;
+        }
+
+        .btn-soft {
+            background: #e3f4f8;
+            color: #006d87;
+            border: 1px solid #006d87;
+            margin-top: 8px;
+        }
+
+        .invite-card {
+            background: #006d87;
+            color: #fff;
+            padding: 16px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+        }
+
+        .invite-box {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .invite-box input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.16);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: #fff;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .btn-copy {
+            background: #fff;
+            color: #006d87;
+            border: none;
+            border-radius: 10px;
+            padding: 0 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            text-align: center;
+        }
+
+        .stat-item {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .stat-value-blue {
+            font-size: 16px;
+            font-weight: 700;
+            color: #006d87;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #8c9aa3;
+            margin-top: 3px;
+        }
+
+        .team-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f0f3f5;
+        }
+
+        .badge {
+            background: #e3f4f8;
+            color: #006d87;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .status-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        .status-pending { background: #fef3c7; color: #b45309; }
+        .status-approved { background: #dcfce7; color: #15803d; }
+        .status-rejected { background: #fee2e2; color: #b91c1c; }
+
+        .field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin: 12px 0 6px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            border: 1.5px solid #dce5eb;
+            border-radius: 12px;
+            padding: 12px 14px;
+            background: #fafcfd;
+            margin-bottom: 10px;
+        }
+
+        .input-group .prefix {
+            font-weight: 700;
+            color: #006d87;
+            margin-right: 10px;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .input-group input,
+        .input-group select {
+            border: none;
+            background: transparent;
+            width: 100%;
+            font-size: 14.5px;
+            outline: none;
+            color: #1c2b33;
+        }
+
+        .qr-upload-box {
+            border: 1.5px dashed #94b8c6;
+            border-radius: 12px;
+            padding: 12px;
+            background: #f4f9fb;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .qr-preview-img {
+            max-width: 180px;
+            max-height: 180px;
+            border-radius: 10px;
+            border: 1px solid #dce5eb;
+            background: #fff;
+            padding: 6px;
+            display: block;
+            margin: 8px auto 0;
+        }
+
+        .qr-thumb {
+            width: 96px;
+            height: 96px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid #dce5eb;
+            background: #fff;
+            padding: 4px;
+            margin-top: 8px;
+            display: block;
+        }
+
+        .account-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .account-tile {
+            background: #f6f9fb;
+            border: 1px solid #e6edf2;
+            border-radius: 12px;
+            padding: 12px 6px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .account-tile span {
+            display: block;
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .invest-item, .wd-item {
+            border: 1px solid #e6edf2;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #fafcfd;
+        }
+
+        .wd-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .wd-num {
+            font-weight: 800;
+            font-size: 13.5px;
+            color: #006d87;
+        }
+
+        .wd-meta {
+            font-size: 12px;
+            color: #4b5563;
+            line-height: 1.5;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            border: 1px solid #dce5eb;
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: #006d87;
+            color: #fff;
+            border-color: #006d87;
+        }
+
+        .rules-list {
+            margin: 0;
+            padding-left: 18px;
+            font-size: 13px;
+            line-height: 1.55;
+            color: #4b5563;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            display: flex;
+            justify-content: space-around;
+            padding: 9px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+            z-index: 50;
+        }
+
+        .nav-item {
+            text-align: center;
+            cursor: pointer;
+            color: #6c7a89;
+            font-size: 11px;
+            flex: 1;
+        }
+
+        .nav-item.active { color: #006d87; font-weight: 700; }
+        .nav-item span { font-size: 19px; display: block; }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            z-index: 200;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.show { display: flex; }
+
+        #authModal.show {
+            background: #f4f7fa;
+            padding: 0;
+            align-items: stretch;
+            z-index: 250;
+        }
+
+        #authModal.show .auth-shell {
+            max-width: 100%;
+            min-height: 100vh;
+            border-radius: 0;
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #authModal.show .auth-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .modal-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 420px;
+            width: 100%;
+        }
+
+        .auth-shell {
+            width: 100%;
+            max-width: 430px;
+            background: #f4f7fa;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 22px 55px rgba(15, 23, 42, 0.35);
+        }
+
+        .auth-hero {
+            background: linear-gradient(135deg, #073b4c 0%, #006d87 65%, #0284a8 100%);
+            color: #fff;
+            padding: 24px 20px 26px;
+        }
+
+        .auth-hero-brand { font-size: 28px; font-weight: 900; margin: 0 0 8px; }
+        .auth-hero-text { margin: 0; font-size: 13.5px; line-height: 1.45; opacity: 0.92; }
+
+        .auth-tabs-bar {
+            display: flex;
+            gap: 22px;
+            background: #fff;
+            padding: 0 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .auth-tab-link {
+            position: relative;
+            background: none;
+            border: none;
+            padding: 14px 2px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+        }
+
+        .auth-tab-link.active { color: #006d87; }
+        .auth-tab-link.active::after {
+            content: "";
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            height: 3px;
+            background: #006d87;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .auth-body { padding: 16px; }
+        .auth-form-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 18px 16px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            max-width: 480px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .auth-welcome-row { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; color: #0f172a; margin-bottom: 12px; }
+        .auth-remember { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; margin: 6px 0 14px; cursor: pointer; }
+        .auth-remember input { width: 17px; height: 17px; accent-color: #006d87; }
+        .auth-submit-btn { padding: 14px 16px; font-size: 15.5px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .auth-switch-hint { text-align: center; margin-top: 14px; font-size: 13px; color: #64748b; }
+        .auth-switch-hint button { background: none; border: none; color: #006d87; font-weight: 700; cursor: pointer; padding: 0; font-size: 13px; }
+        .auth-trust-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; padding: 12px 16px 18px; font-size: 11.5px; color: #64748b; max-width: 480px; width: 100%; margin: 0 auto; }
+
+        .toast {
+            position: fixed;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c2b33;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            z-index: 300;
+            max-width: 92%;
+            text-align: center;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <div id="toast" class="toast"></div>
+
+    <div id="receiptModal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3 style="margin:0 0 8px;color:#006d87;">✅ Өтүнмө кабыл алынды!</h3>
+            <div id="receiptDetails" class="wd-meta" style="font-size:13.5px;margin-bottom:12px;"></div>
+            <button type="button" class="btn btn-soft" onclick="copyReceiptNumber()">Номерин көчүрүү</button>
+            <button type="button" class="btn btn-primary" onclick="closeReceiptModal()">Жабуу</button>
+        </div>
+    </div>
+
+    <div id="welcomeModal" class="modal-backdrop">
+        <div class="modal-card">
+            <h3 style="margin:0 0 8px;">MoneyHub’га кош келиңиз</h3>
+            <p style="font-size:13px;color:#4b5563;line-height:1.5;margin:0 0 12px;">
+                1. Катталуу бонусу: 350 сом<br>
+                2. Минималдуу чыгаруу суммасы: 500 сом<br>
+                3. Комиссия: 15% | Статус: VIP 1–8 талап кылынат
+            </p>
+            <a class="btn btn-tg" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer">
+                Коомчулукка кошулуу (@MoneyHub_help)
+            </a>
+            <button type="button" class="btn btn-primary" onclick="closeWelcomeModal()">
+                Азыр инвестициялоону баштаңыз →
+            </button>
+        </div>
+    </div>
+
+    <div id="authModal" class="modal-backdrop show">
+        <div class="auth-shell">
+            <div class="auth-hero">
+                <h3 class="auth-hero-brand">MoneyHub</h3>
+                <p class="auth-hero-text">
+                    Акылдуу инвестициялык платформа.<br>
+                    Инвестициялык эсебиңизге коопсуз кирүү
+                </p>
+            </div>
+
+            <div class="auth-tabs-bar">
+                <button type="button" id="authTabLogin" class="auth-tab-link active" onclick="setAuthMode('login')">Кирүү</button>
+                <button type="button" id="authTabRegister" class="auth-tab-link" onclick="setAuthMode('register')">Каттоо</button>
+            </div>
+
+            <div class="auth-body">
+                <div class="auth-form-card">
+                    <div id="authHeading" class="auth-welcome-row">👤 Кайра кош келиңиз</div>
+
+                    <label class="field-label">Телефон номери</label>
+                    <div class="input-group">
+                        <span class="prefix">📞 +996</span>
+                        <input type="tel" id="authPhone" autocomplete="off" placeholder="Номериңизди киргизиңиз">
+                    </div>
+
+                    <label class="field-label">Сырсөз</label>
+                    <div class="input-group">
+                        <span class="prefix">🔒</span>
+                        <input type="password" id="authPassword" autocomplete="new-password" placeholder="Сырсөзүңүздү киргизиңиз">
+                    </div>
+
+                    <div id="inviteCodeField" style="display:none;">
+                        <label class="field-label">Чакыруу коду (милдеттүү эмес)</label>
+                        <div class="input-group">
+                            <span class="prefix">🎟️</span>
+                            <input type="text" id="authInviteCode" autocomplete="off" placeholder="Мисалы: MH5409">
+                        </div>
+                    </div>
+
+                    <label id="rememberPasswordWrap" class="auth-remember">
+                        <input type="checkbox" id="rememberPassword">
+                        <span>Номерди эстеп калуу</span>
+                    </label>
+
+                    <button type="button" id="authSubmitBtn" class="btn btn-primary auth-submit-btn" onclick="submitAuth()">
+                        ➔ Кирүү
+                    </button>
+
+                    <div id="authSwitchHint" class="auth-switch-hint">
+                        Аккаунтуңуз жокпу? <button type="button" onclick="setAuthMode('register')">Каттоо</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-trust-row">
+                <span>🛡️ Коопсуз</span>
+                <span>⚡ Тез</span>
+                <span>🪙 Күнүмдүк киреше</span>
+                <span>👥 Коомчулук</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <div class="topbar">
+            <div>
+                <h2 id="pageTitle" class="topbar-title">Башкы бет</h2>
+                <div id="headerUserMeta" class="topbar-sub">ID: —</div>
+            </div>
+            <a class="tg-chip" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer">@MoneyHub_help</a>
+        </div>
+
+        <div id="tab-home" class="tab-content active">
+            <div class="balance-banner">
+                <div style="font-size:12px;opacity:0.9;">ЖАЛПЫ БАЛАНС</div>
+                <div class="balance-main"><span id="homeBalance">0.00</span> сом</div>
+                <div class="balance-meta">
+                    <span>Мүчөлөр: <strong id="homeMembers">0</strong></span>
+                    <span>VIP: <strong id="homeVip">VIP 0</strong></span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">⚡ Тез жетүү</div>
+                <div class="quick-grid">
+                    <a class="quick-btn" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer">
+                        <span>💳</span><span>Толтуруу</span>
+                    </a>
+                    <button type="button" class="quick-btn" onclick="switchTab('withdraw', 'Чыгаруу')">
+                        <span>💸</span><span>Чыгаруу</span>
+                    </button>
+                    <button type="button" class="quick-btn" onclick="switchTab('checkin', 'Күнүмдүк кирүү')">
+                        <span>🎁</span><span>Кирүү</span>
+                    </button>
+                    <a class="quick-btn" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer">
+                        <span>🎧</span><span>Колдоо</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">📦 Инвестициялык пландар</div>
+                <div class="plans-grid">
+                    <div class="plan-card">
+                        <div class="plan-header"><div class="plan-name">Акысыз продукт</div><div class="plan-badge">Лимит: 1</div></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>10.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>300 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-primary" onclick="buyPlan('free')">0 KGS</button>
+                    </div>
+                    <div class="plan-card">
+                        <div class="plan-header"><div class="plan-name">vip-1</div><div class="plan-badge">VIP 1</div></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>200.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>6,000 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" id="vipPlanBtn" class="btn btn-green" onclick="buyPlan('vip1')">1000 KGS</button>
+                    </div>
+                    <div class="plan-card">
+                        <div class="plan-header"><div class="plan-name">vip-2</div><div class="plan-badge">VIP 2</div></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>458.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>13,740 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip2')">2200 KGS</button>
+                    </div>
+                    <div class="plan-card">
+                        <div class="plan-header"><div class="plan-name">vip-3</div><div class="plan-badge">VIP 3</div></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>978.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>29,340 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip3')">4500 KGS</button>
+                    </div>
+                    <div class="plan-card">
+                        <div class="plan-header"><div class="plan-name">vip-4</div><div class="plan-badge">VIP 4</div></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>2,045.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>61,350 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip4')">9000 KGS</button>
+                    </div>
+                    <div class="plan-card">
+                        <div class="plan-header"><div class="plan-name">vip-5</div><div class="plan-badge">VIP 5</div></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>4,285.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>128,550 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip5')">18000 KGS</button>
+                    </div>
+                    <div class="plan-card">
+                        <div class="plan-header"><div class="plan-name">vip-6</div><div class="plan-badge">VIP 6</div></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>9,000.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>270,000 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip6')">36000 KGS</button>
+                    </div>
+                    <div class="plan-card">
+                        <div class="plan-header"><div class="plan-name">vip-7</div><div class="plan-badge">VIP 7</div></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>18,947.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>568,410 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip7')">72000 KGS</button>
+                    </div>
+                    <div class="plan-card">
+                        <div class="plan-header"><div class="plan-name">vip-8</div><div class="plan-badge">VIP 8</div></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>41,666.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>1,249,980 KGS</strong></div>
+                        <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip8')">150000 KGS</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-income" class="tab-content">
+            <div class="card stats-row">
+                <div class="stat-item"><div class="stat-value" id="activePlansCount">0</div><div class="stat-label">Активдүү пландар</div></div>
+                <div class="stat-item"><div class="stat-value-blue" id="dailyIncomeSum">0.00</div><div class="stat-label">Күндүк киреше</div></div>
+            </div>
+            <div class="card" style="text-align:center;">
+                <div style="font-size:12px;color:#6c7a89;">АЛУУГА ДАЯР КИРЕШЕ (24 СААТ)</div>
+                <div style="font-size:26px;font-weight:800;color:#16a34a;margin:4px 0;"><span id="readyIncomeSum">0.00</span> сом</div>
+                <button type="button" id="claimIncomeBtn" class="btn btn-green" onclick="claimReadyIncome()" disabled>Кирешени алуу</button>
+            </div>
+            <div class="card">
+                <div class="section-title">Менин инвестицияларым</div>
+                <div id="investmentsList"></div>
+            </div>
+            <div class="card">
+                <div class="section-title">📜 Операциялар тарыхы</div>
+                <div class="filter-row">
+                    <button type="button" class="filter-btn active" data-tx-filter="all" onclick="setTxFilter('all')">Баары</button>
+                    <button type="button" class="filter-btn" data-tx-filter="in" onclick="setTxFilter('in')">Киреше (+)</button>
+                    <button type="button" class="filter-btn" data-tx-filter="out" onclick="setTxFilter('out')">Чыгаша (-)</button>
+                </div>
+                <div id="transactionsList"><div style="font-size:13px;color:#6c7a89;">Тарых азырынча бош.</div></div>
+            </div>
+        </div>
+
+        <div id="tab-checkin" class="tab-content">
+            <div class="card" style="text-align:center;">
+                <div style="font-size:13px;color:#6c7a89;">КҮНҮМДҮК БОНУС</div>
+                <div style="font-size:32px;font-weight:800;color:#006d87;margin:6px 0;">5 сом</div>
+                <div style="font-size:13px;color:#4b5563;margin-bottom:14px;">Баланс: <strong id="checkinBalance">0.00</strong> сом</div>
+                <button type="button" id="checkinBtn" class="btn btn-primary" onclick="claimDailyCheckin()">Азыр кирүү</button>
+            </div>
+        </div>
+
+        <div id="tab-team" class="tab-content">
+            <div class="invite-card">
+                <div style="font-size:14px;font-weight:600;">Сиздин чакыруу шилтемеңиз</div>
+                <div class="invite-box">
+                    <input type="text" id="refLinkInput" readonly>
+                    <button type="button" class="btn-copy" onclick="copyRefLink()">Көчүрүү</button>
+                </div>
+            </div>
+            <div class="card stats-row">
+                <div class="stat-item"><div class="stat-value"><span id="totalCommission">0.00</span> сом</div><div class="stat-label">Комиссия</div></div>
+                <div class="stat-item"><div class="stat-value" id="totalMembers">0</div><div class="stat-label">Мүчөлөр</div></div>
+                <div class="stat-item"><div class="stat-value" id="totalDeposits">0</div><div class="stat-label">Депозиттер</div></div>
+            </div>
+            <div class="card">
+                <div class="team-header"><strong>А командасы</strong><span class="badge">25%</span></div>
+                <div class="stats-row">
+                    <div class="stat-item"><div class="stat-value-blue">25%</div><div class="stat-label">Кайтарым</div></div>
+                    <div class="stat-item"><div class="stat-value" id="teamAMembers">0</div><div class="stat-label">Мүчөлөр</div></div>
+                    <div class="stat-item"><div class="stat-value" id="teamACommission">0.00</div><div class="stat-label">Комиссия</div></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="team-header"><strong>В командасы</strong><span class="badge">3%</span></div>
+                <div class="stats-row">
+                    <div class="stat-item"><div class="stat-value-blue">3%</div><div class="stat-label">Кайтарым</div></div>
+                    <div class="stat-item"><div class="stat-value" id="teamBMembers">0</div><div class="stat-label">Мүчөлөр</div></div>
+                    <div class="stat-item"><div class="stat-value" id="teamBCommission">0.00</div><div class="stat-label">Комиссия</div></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="team-header"><strong>С командасы</strong><span class="badge">2%</span></div>
+                <div class="stats-row">
+                    <div class="stat-item"><div class="stat-value-blue">2%</div><div class="stat-label">Кайтарым</div></div>
+                    <div class="stat-item"><div class="stat-value" id="teamCMembers">0</div><div class="stat-label">Мүчөлөр</div></div>
+                    <div class="stat-item"><div class="stat-value" id="teamCCommission">0.00</div><div class="stat-label">Комиссия</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-withdraw" class="tab-content">
+            <div class="card">
+                <div class="section-title">💲 Сумманы киргизүү</div>
+                <div class="input-group">
+                    <span class="prefix">сом</span>
+                    <input type="number" id="withdrawAmount" placeholder="Чыгаруу суммасы (мин. 500)" min="500" max="500000">
+                </div>
+                <div style="font-size:12px;color:#6c7a89;">
+                    Баланс: <strong id="withdrawBalance">0.00</strong> сом | Статус: <strong id="withdrawVipBadge" style="color:#e63946;">VIP 0</strong>
+                </div>
+            </div>
+
+            <div id="bankCardBlock" class="card">
+                <div class="section-title">💳 Банк эсеби (Өзүңүздүн банкыңыз)</div>
+                <label class="field-label" for="bankName">Банктын аты</label>
+                <div class="input-group">
+                    <select id="bankName" onchange="toggleCustomBank()">
+                        <option value="MBANK">MBANK</option>
+                        <option value="O!Bank">O!Bank</option>
+                        <option value="Optima Bank">Optima Bank</option>
+                        <option value="BakAi">BakAi</option>
+                        <option value="DemirBank">DemirBank</option>
+                        <option value="KICB">KICB</option>
+                        <option value="Башка">Башка банк</option>
+                    </select>
+                </div>
+                <div id="customBankWrap" style="display:none;">
+                    <label class="field-label" for="customBankName">Башка банктын аты</label>
+                    <div class="input-group"><input type="text" id="customBankName" placeholder="Мисалы: Айыл Банк"></div>
+                </div>
+                <label class="field-label" for="accountHolder">Эсептин аты</label>
+                <div class="input-group"><input type="text" id="accountHolder" placeholder="Аты-жөнүңүз"></div>
+                <label class="field-label" for="accountNumber">Эсеп номери / Карта / Телефон</label>
+                <div class="input-group"><input type="text" id="accountNumber" placeholder="+996..."></div>
+
+                <label class="field-label" for="qrCodeInput">QR код (сүрөт)</label>
+                <div class="qr-upload-box">
+                    <input type="file" id="qrCodeInput" accept="image/*" onchange="handleQrFileChange(event)">
+                    <div style="font-size:12px;color:#64748b;margin-top:6px;">PNG, JPG же WEBP (макс. 1.5 МБ)</div>
+                    <img id="qrPreviewImg" class="qr-preview-img" style="display:none;" alt="QR код">
+                    <button type="button" id="removeQrBtn" class="btn btn-sm btn-danger-outline" style="display:none;margin:8px auto 0;" onclick="clearQrCode()">QR кодду өчүрүү</button>
+                </div>
+
+                <button type="button" class="btn btn-soft" onclick="saveBankDetails(true)">Реквизиттерди сактоо</button>
+            </div>
+
+            <button type="button" id="withdrawSubmitBtn" class="btn btn-primary" style="padding:14px;font-size:15px;margin-bottom:12px;" onclick="confirmWithdraw()">Ырастоо</button>
+
+            <div class="card">
+                <div class="section-title">📄 Менин чыгаруу арыздарым</div>
+                <div id="myWithdrawalsList"><div style="font-size:13px;color:#6c7a89;">Арыздар жүктөлүүдө...</div></div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">Акча чыгаруу эрежелери</div>
+                <ol class="rules-list">
+                    <li>Минималдуу сумма — 500 сом, максималдуу — 500 000 сом.</li>
+                    <li>Бардык операциялардан 15% комиссия кармалат.</li>
+                    <li>Чыгаруу үчүн VIP 1–8 сатып алуу керек.</li>
+                </ol>
+            </div>
+        </div>
+
+        <div id="tab-account" class="tab-content">
+            <div class="card">
+                <div class="section-title">Менин аккаунтум</div>
+                <p style="margin:4px 0;">Телефон: <strong id="accPhone">—</strong></p>
+                <p style="margin:4px 0;">Баланс: <strong id="accBalance">0.00</strong> сом</p>
+                <p style="margin:4px 0;">Статус: <strong id="accVip" style="color:#e63946;">VIP 0</strong></p>
+                <p style="margin:4px 0;">Чакыруу коду: <strong id="accRefCode">—</strong></p>
+                <p style="margin:4px 0;">Банк: <strong id="accBank">Киргизиле элек</strong></p>
+                <div id="accQrWrap" style="display:none;margin-top:8px;">
+                    <span style="font-size:13px;">QR код:</span>
+                    <img id="accQrImg" class="qr-thumb" alt="Аккаунт QR коду">
+                </div>
+
+                <div class="account-grid" style="margin-top:12px;">
+                    <a class="account-tile" style="text-decoration:none;color:inherit;" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer"><span>💳</span>Толтуруу</a>
+                    <div class="account-tile" onclick="switchTab('withdraw', 'Чыгаруу')"><span>🏦</span>Банк эсеби</div>
+                    <a class="account-tile" style="text-decoration:none;color:inherit;" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer"><span>🎧</span>Колдоо</a>
+                </div>
+
+                <button type="button" id="accBuyVipBtn" class="btn btn-warn" onclick="buyPlan('vip1')">VIP 1 сатып алуу (1000 сом)</button>
+                <button type="button" class="btn btn-danger-outline" onclick="logoutUser()">Чыгуу</button>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <div id="nav-home" class="nav-item active" onclick="switchTab('home', 'Башкы бет')"><span>🏠</span><p>Башкы бет</p></div>
+            <div id="nav-income" class="nav-item" onclick="switchTab('income', 'Кирешелер')"><span>📈</span><p>Кирешелер</p></div>
+            <div id="nav-team" class="nav-item" onclick="switchTab('team', 'Команда')"><span>👥</span><p>Команда</p></div>
+            <div id="nav-account" class="nav-item" onclick="switchTab('account', 'Аккаунт')"><span>👤</span><p>Аккаунт</p></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import {
+            getFirestore, doc, getDoc, getDocs, query, where, limit, setDoc, onSnapshot, collection, runTransaction, serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+        const TG_SUPPORT_URL = 'https://t.me/MoneyHub_help';
+        const DB_KEY = 'moneyHub_accounts_v1';
+        const SESSION_KEY = 'moneyHub_session_v1';
+        const REMEMBER_KEY = 'moneyHub_remembered_v1';
+        const WELCOME_KEY = 'moneyHub_welcome_seen_v1';
+        const DEVICE_KEY = 'moneyHub_device_id_v1';
+        const MIN_WITHDRAW = 500;
+        const MAX_WITHDRAW = 500000;
+        const MAX_QR_BYTES = 1.5 * 1024 * 1024;
+        const DAY_MS = 24 * 60 * 60 * 1000;
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBdLashfA0Bs7E7PrPLTxaod5Pv3EqTnQs",
+            authDomain: "money-hub-d450c.firebaseapp.com",
+            projectId: "money-hub-d450c",
+            storageBucket: "money-hub-d450c.firebasestorage.app",
+            messagingSenderId: "421565229276",
+            appId: "1:421565229276:web:3a5150df8cbe1aee3d6c19",
+            measurementId: "G-L07Y309V7X"
+        };
+
+        const PLANS = {
+            free: { id: 'free', name: 'Акысыз продукт', price: 0, daily: 10, total: 300, days: 30, limit: 1 },
+            vip1: { id: 'vip1', name: 'vip-1', price: 1000, daily: 200, total: 6000, days: 30, vipLevel: 1, grantsVip1: true, grantsVip: true },
+            vip2: { id: 'vip2', name: 'vip-2', price: 2200, daily: 458, total: 13740, days: 30, vipLevel: 2, grantsVip: true },
+            vip3: { id: 'vip3', name: 'vip-3', price: 4500, daily: 978, total: 29340, days: 30, vipLevel: 3, grantsVip: true },
+            vip4: { id: 'vip4', name: 'vip-4', price: 9000, daily: 2045, total: 61350, days: 30, vipLevel: 4, grantsVip: true },
+            vip5: { id: 'vip5', name: 'vip-5', price: 18000, daily: 4285, total: 128550, days: 30, vipLevel: 5, grantsVip: true },
+            vip6: { id: 'vip6', name: 'vip-6', price: 36000, daily: 9000, total: 270000, days: 30, vipLevel: 6, grantsVip: true },
+            vip7: { id: 'vip7', name: 'vip-7', price: 72000, daily: 18947, total: 568410, days: 30, vipLevel: 7, grantsVip: true },
+            vip8: { id: 'vip8', name: 'vip-8', price: 150000, daily: 41666, total: 1249980, days: 30, vipLevel: 8, grantsVip: true }
+        };
+
+        function getDeviceId() {
+            let id = localStorage.getItem(DEVICE_KEY);
+            if (!id) {
+                id = 'dev_' + (crypto?.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+                localStorage.setItem(DEVICE_KEY, id);
+            }
+            return id;
+        }
+
+        function getHighestVipLevel(userObj) {
+            if (!userObj) return 0;
+            let level = Number(userObj.manualVipLevel || 0);
+            if (userObj.hasVip1) level = Math.max(level, 1);
+            if (userObj.hasVip) level = Math.max(level, 1);
+            const invs = Array.isArray(userObj.investments) ? userObj.investments : [];
+            for (const inv of invs) {
+                const match = String(inv?.id || inv?.name || '').toLowerCase().match(/vip[-_]?([1-8])/);
+                if (match) level = Math.max(level, Number(match[1]));
+            }
+            return level;
+        }
+
+        function hasVipAccess(userObj) { return getHighestVipLevel(userObj) >= 1; }
+
+        function normalizePhone(value) {
+            let digits = String(value || '').replace(/\D/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('0')) digits = digits.slice(1);
+            return digits.startsWith('996') ? digits : '996' + digits;
+        }
+
+        function shortPhone(normPhone) { return normPhone.startsWith('996') ? normPhone.slice(3) : normPhone; }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function isSafeImageSrc(src) {
+            return typeof src === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(src.trim());
+        }
+
+        function nowFormatted() {
+            const d = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function parseBoughtAtMs(boughtAt) {
+            if (!boughtAt) return 0;
+            const iso = Date.parse(boughtAt);
+            if (!Number.isNaN(iso)) return iso;
+            const m = String(boughtAt).match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+            if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), 0, 0, 0).getTime();
+            return 0;
+        }
+
+        function generateRequestNumber() {
+            const d = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            return `WD-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${Math.floor(100000 + Math.random() * 900000)}`;
+        }
+
+        let firestore = null;
+        let unsubUser = null;
+        let unsubMyWithdrawals = null;
+        let myWithdrawalsCache = [];
+        let txFilter = 'all';
+        let lastReceiptNumber = '';
+        let draftQrCode = '';
+        let isClaiming24h = false;
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            firestore = getFirestore(app);
+        } catch (err) {
+            console.warn('Firebase init error:', err);
+        }
+
+        let authMode = 'login';
+        let db = loadDb();
+        let currentUser = ensureSession();
+
+        function loadDb() {
+            try { return JSON.parse(localStorage.getItem(DB_KEY)) || {}; } catch (_) { return {}; }
+        }
+
+        function saveDb() {
+            try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (_) {}
+        }
+
+        function createAccount(phone, password = '', invitedBy = '') {
+            const norm = normalizePhone(phone);
+            const bonusDate = nowFormatted();
+            return {
+                phone: norm,
+                password,
+                deviceId: getDeviceId(),
+                isBlocked: false,
+                refCode: 'MH' + Math.floor(1000 + Math.random() * 9000),
+                invitedBy: String(invitedBy || '').trim().toUpperCase(),
+                balance: 350,
+                manualVipLevel: 0,
+                hasVip1: false,
+                hasVip: false,
+                teamA: 0, teamB: 0, teamC: 0,
+                commissionA: 0, commissionB: 0, commissionC: 0,
+                deposits: 0,
+                lastCheckinDate: '',
+                investments: [],
+                transactions: [{ title: 'Катталуу бонусу', date: bonusDate, amount: 350, type: 'in', balanceAfter: 350 }],
+                bank: { preset: 'MBANK', customName: '', holder: '', number: '', qrCode: '' }
+            };
+        }
+
+        function mergeUserData(base, remote) {
+            const invs = Array.isArray(remote?.investments) ? remote.investments : (base.investments || []);
+            const vipFromInvs = invs.some(inv => /vip[-_]?[1-8]/i.test(String(inv?.id || inv?.name || '')));
+            const manualVipLevel = Number(remote?.manualVipLevel ?? base?.manualVipLevel ?? 0);
+            const hasVip = Boolean(manualVipLevel > 0 || remote?.hasVip || remote?.hasVip1 || vipFromInvs);
+            return {
+                ...base,
+                ...remote,
+                phone: normalizePhone(remote?.phone || base.phone),
+                deviceId: remote?.deviceId || base.deviceId || getDeviceId(),
+                isBlocked: Boolean(remote?.isBlocked ?? base?.isBlocked ?? false),
+                invitedBy: String(remote?.invitedBy || base.invitedBy || '').trim().toUpperCase(),
+                balance: Number(remote?.balance ?? base.balance ?? 0),
+                manualVipLevel,
+                hasVip1: hasVip,
+                hasVip,
+                teamA: Number(remote?.teamA ?? base.teamA ?? 0),
+                teamB: Number(remote?.teamB ?? base.teamB ?? 0),
+                teamC: Number(remote?.teamC ?? base.teamC ?? 0),
+                commissionA: Number(remote?.commissionA ?? base.commissionA ?? 0),
+                commissionB: Number(remote?.commissionB ?? base.commissionB ?? 0),
+                commissionC: Number(remote?.commissionC ?? base.commissionC ?? 0),
+                deposits: Number(remote?.deposits ?? base.deposits ?? 0),
+                investments: invs,
+                transactions: Array.isArray(remote?.transactions) ? remote.transactions : (base.transactions || []),
+                bank: {
+                    preset: remote?.bank?.preset || base.bank?.preset || 'MBANK',
+                    customName: remote?.bank?.customName || base.bank?.customName || '',
+                    holder: remote?.bank?.holder || base.bank?.holder || '',
+                    number: remote?.bank?.number || base.bank?.number || '',
+                    qrCode: isSafeImageSrc(remote?.bank?.qrCode) ? remote.bank.qrCode : (base.bank?.qrCode || '')
+                }
+            };
+        }
+
+        function ensureSession() {
+            const activePhone = normalizePhone(localStorage.getItem(SESSION_KEY));
+            if (!activePhone) return null;
+            const found = db[activePhone] || db[shortPhone(activePhone)];
+            if (!found || found.isBlocked) return null;
+            found.phone = activePhone;
+            db[activePhone] = found;
+            saveDb();
+            return found;
+        }
+
+        async function syncUserToCloud(userObj, extra = {}) {
+            if (!firestore || !userObj?.phone) return;
+            const vipFlag = hasVipAccess(userObj);
+            try {
+                await setDoc(doc(firestore, 'users', userObj.phone), {
+                    phone: userObj.phone,
+                    deviceId: userObj.deviceId || getDeviceId(),
+                    isBlocked: Boolean(userObj.isBlocked),
+                    refCode: userObj.refCode,
+                    invitedBy: String(userObj.invitedBy || '').trim().toUpperCase(),
+                    balance: Number(userObj.balance || 0),
+                    manualVipLevel: Number(userObj.manualVipLevel || 0),
+                    hasVip1: vipFlag,
+                    hasVip: vipFlag,
+                    teamA: Number(userObj.teamA || 0),
+                    teamB: Number(userObj.teamB || 0),
+                    teamC: Number(userObj.teamC || 0),
+                    commissionA: Number(userObj.commissionA || 0),
+                    commissionB: Number(userObj.commissionB || 0),
+                    commissionC: Number(userObj.commissionC || 0),
+                    deposits: Number(userObj.deposits || 0),
+                    lastCheckinDate: userObj.lastCheckinDate || '',
+                    investments: userObj.investments || [],
+                    transactions: userObj.transactions || [],
+                    bank: userObj.bank || { preset: 'MBANK', customName: '', holder: '', number: '', qrCode: '' },
+                    ...extra,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            } catch (err) {
+                console.warn('Firestore sync warning:', err);
+            }
+        }
+
+        function compute24hPayouts(invs, nowMs = Date.now()) {
+            let totalCredit = 0, changed = false;
+            const updatedInvs = (Array.isArray(invs) ? invs : []).map(inv => {
+                const totalDays = Number(inv.days || 30);
+                const claimedDays = Number(inv.claimedDays || 0);
+                const remainingDays = Math.max(0, totalDays - claimedDays);
+                const boughtAtMs = Number(inv.boughtAtMs) || parseBoughtAtMs(inv.boughtAt) || nowMs;
+                const lastPayoutAtMs = Number(inv.lastPayoutAtMs) || boughtAtMs;
+                if (remainingDays <= 0) return { ...inv, boughtAtMs, lastPayoutAtMs, claimedDays: totalDays };
+                const elapsedMs = nowMs - lastPayoutAtMs;
+                if (elapsedMs < DAY_MS) return (inv.boughtAtMs && inv.lastPayoutAtMs) ? inv : { ...inv, boughtAtMs, lastPayoutAtMs, claimedDays };
+                const cycles = Math.min(remainingDays, Math.floor(elapsedMs / DAY_MS));
+                const credit = Number((Number(inv.daily || 0) * cycles).toFixed(2));
+                totalCredit = Number((totalCredit + credit).toFixed(2));
+                changed = true;
+                return { ...inv, boughtAtMs, claimedDays: claimedDays + cycles, lastPayoutAtMs: lastPayoutAtMs + cycles * DAY_MS };
+            });
+            return { totalCredit, changed, updatedInvs };
+        }
+
+        function getReadyIncomeSummary(invs, nowMs = Date.now()) {
+            const res = compute24hPayouts(invs, nowMs);
+            return {
+                readyAmount: res.changed && res.totalCredit > 0 ? res.totalCredit : 0,
+                hasClaim: res.changed && res.totalCredit > 0
+            };
+        }
+
+        function updateReadyIncomeUI() {
+            if (!currentUser) return;
+            const { readyAmount, hasClaim } = getReadyIncomeSummary(currentUser.investments || []);
+            const sumEl = document.getElementById('readyIncomeSum');
+            const btn = document.getElementById('claimIncomeBtn');
+            if (sumEl) sumEl.textContent = Number(readyAmount || 0).toFixed(2);
+            if (btn) {
+                btn.disabled = !hasClaim || isClaiming24h;
+                btn.textContent = hasClaim ? `Кирешени алуу (+${readyAmount.toFixed(2)} сом)` : 'Кирешени алуу (24 саат күтүңүз)';
+            }
+        }
+
+        window.claimReadyIncome = async function () {
+            if (!currentUser?.phone || isClaiming24h || currentUser.isBlocked) return;
+            const btn = document.getElementById('claimIncomeBtn');
+            if (btn) btn.disabled = true;
+            isClaiming24h = true;
+
+            const nowMs = Date.now();
+            const txDate = nowFormatted();
+            let credited = 0;
+
+            try {
+                if (!firestore) throw new Error('NO_FIRESTORE');
+                const userRef = doc(firestore, 'users', currentUser.phone);
+                const txRef = doc(collection(firestore, 'transactions'));
+
+                await runTransaction(firestore, async (tx) => {
+                    const snap = await tx.get(userRef);
+                    if (!snap.exists()) return;
+                    const prev = snap.data();
+                    if (prev.isBlocked) throw new Error('BLOCKED');
+
+                    const res = compute24hPayouts(prev.investments || [], nowMs);
+                    if (!res.changed || res.totalCredit <= 0) return;
+
+                    credited = res.totalCredit;
+                    const nextBal = Number((Number(prev.balance || 0) + credited).toFixed(2));
+                    const existingTxs = Array.isArray(prev.transactions) ? prev.transactions : [];
+                    const nextTxs = [
+                        { title: 'Кирешени алуу (24 саат)', date: txDate, amount: credited, type: 'in', balanceAfter: nextBal },
+                        ...existingTxs
+                    ].slice(0, 100);
+
+                    tx.set(userRef, {
+                        balance: nextBal,
+                        investments: res.updatedInvs,
+                        transactions: nextTxs,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+
+                    tx.set(txRef, {
+                        userPhone: currentUser.phone,
+                        title: 'Кирешени алуу (24 саат)',
+                        amount: credited,
+                        type: 'in',
+                        balanceAfter: nextBal,
+                        createdAt: serverTimestamp()
+                    });
+
+                    currentUser.balance = nextBal;
+                    currentUser.investments = res.updatedInvs;
+                    currentUser.transactions = nextTxs;
+                });
+
+                db[currentUser.phone] = currentUser;
+                saveDb();
+                updateUI();
+                if (credited > 0) showToast(`+${credited.toFixed(2)} сом баланска түштү!`);
+                else showToast('Азырынча 24 саат боло элек.');
+            } catch (err) {
+                if (err?.message === 'BLOCKED') logoutUser();
+                else showToast('Ката: ' + (err?.code || err?.message || 'алуу мүмкүн болбой жатат'));
+            } finally {
+                isClaiming24h = false;
+                updateReadyIncomeUI();
+            }
+        };
+
+        function subscribeToUser(phone) {
+            if (unsubUser) { unsubUser(); unsubUser = null; }
+            if (unsubMyWithdrawals) { unsubMyWithdrawals(); unsubMyWithdrawals = null; }
+            if (!firestore || !phone) return;
+
+            unsubUser = onSnapshot(
+                doc(firestore, 'users', phone),
+                (snap) => {
+                    if (!snap.exists()) return;
+                    const remote = snap.data();
+                    if (remote?.isBlocked) {
+                        alert('Аккаунтуңуз убактылуу бөгөттөлдү. @MoneyHub_help кайрылыңыз.');
+                        logoutUser();
+                        return;
+                    }
+                    const current = db[phone] || currentUser || createAccount(phone);
+                    const merged = mergeUserData(current, remote);
+                    db[phone] = merged;
+                    currentUser = merged;
+                    saveDb();
+                    updateUI();
+                },
+                (err) => {
+                    console.warn('User snapshot error:', err);
+                    showToast('База катасы: ' + (err?.code || 'permissions'));
+                }
+            );
+
+            const myQ = query(collection(firestore, 'withdrawals'), where('userPhone', '==', phone), limit(30));
+            unsubMyWithdrawals = onSnapshot(
+                myQ,
+                (snap) => {
+                    myWithdrawalsCache = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+                    renderMyWithdrawals();
+                },
+                (err) => {
+                    console.warn('Withdrawals snapshot error:', err);
+                }
+            );
+        }
+
+        window.setTxFilter = function (filter) {
+            txFilter = filter;
+            document.querySelectorAll('[data-tx-filter]').forEach(btn => btn.classList.toggle('active', btn.dataset.txFilter === filter));
+            renderTransactionsList();
+        };
+
+        function renderTransactionsList() {
+            const txEl = document.getElementById('transactionsList');
+            if (!txEl || !currentUser) return;
+            const allTxs = Array.isArray(currentUser.transactions) ? currentUser.transactions : [];
+            const filtered = allTxs.filter(tx => {
+                const amt = Number(tx.amount || 0);
+                const isIn = amt >= 0 || tx.type === 'in';
+                if (txFilter === 'in') return isIn && amt > 0;
+                if (txFilter === 'out') return !isIn || amt < 0;
+                return true;
+            });
+            if (!filtered.length) {
+                txEl.innerHTML = '<div style="font-size:13px;color:#6c7a89;">Бул фильтр боюнча операция жок.</div>';
+                return;
+            }
+            txEl.innerHTML = filtered.map(tx => {
+                const amt = Number(tx.amount || 0);
+                const isIn = amt >= 0 || tx.type === 'in';
+                return `
+                    <div class="invest-item" style="padding:10px 12px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:13px;">
+                            <span>${escapeHtml(tx.title || 'Операция')}</span>
+                            <span style="color:${isIn ? '#16a34a' : '#dc2626'};white-space:nowrap;">${amt > 0 ? '+' : ''}${amt.toFixed(2)} сом</span>
+                        </div>
+                        <div style="font-size:11.5px;color:#6c7a89;margin-top:4px;">
+                            ${escapeHtml(tx.date || '—')}${tx.balanceAfter !== undefined ? ` • Баланс: ${Number(tx.balanceAfter).toFixed(2)} сом` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function statusLabel(status) {
+            if (status === 'approved') return { text: 'Бекитилди (Ийгилик)', cls: 'status-approved' };
+            if (status === 'rejected') return { text: 'Баш тартылды', cls: 'status-rejected' };
+            return { text: 'Күтүүдө', cls: 'status-pending' };
+        }
+
+        function renderQrPreview() {
+            const img = document.getElementById('qrPreviewImg');
+            const remBtn = document.getElementById('removeQrBtn');
+            if (!img || !remBtn) return;
+            if (isSafeImageSrc(draftQrCode)) {
+                img.src = draftQrCode; img.style.display = 'block'; remBtn.style.display = 'inline-block';
+            } else {
+                img.removeAttribute('src'); img.style.display = 'none'; remBtn.style.display = 'none';
+            }
+        }
+
+        window.handleQrFileChange = function (event) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) { alert('Сүрөт форматындагы файл тандаңыз.'); event.target.value = ''; return; }
+            if (file.size > MAX_QR_BYTES) { alert('QR код сүрөтү 1.5 МБдан кичине болушу керек.'); event.target.value = ''; return; }
+            const reader = new FileReader();
+            reader.onload = () => {
+                const res = String(reader.result || '');
+                if (!isSafeImageSrc(res)) { alert('Бул сүрөт форматы колдоого алынбайт.'); return; }
+                draftQrCode = res;
+                renderQrPreview();
+                showToast('QR код жүктөлдү. «Реквизиттерди сактоо» басыңыз.');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.clearQrCode = function () {
+            draftQrCode = '';
+            const input = document.getElementById('qrCodeInput');
+            if (input) input.value = '';
+            renderQrPreview();
+            showToast('QR код тазаланды.');
+        };
+
+        function renderMyWithdrawals() {
+            const el = document.getElementById('myWithdrawalsList');
+            if (!el) return;
+            if (!myWithdrawalsCache.length) { el.innerHTML = '<div style="font-size:13px;color:#6c7a89;">Азырынча чыгаруу арызы жок.</div>'; return; }
+            el.innerHTML = myWithdrawalsCache.map(item => {
+                const st = statusLabel(item.status);
+                const reqNum = item.requestNumber || item.id;
+                const qrHtml = isSafeImageSrc(item.qrCode) ? `<img class="qr-thumb" src="${item.qrCode}" alt="QR код">` : '';
+                return `
+                    <div class="wd-item">
+                        <div class="wd-top"><span class="wd-num">#${escapeHtml(reqNum)}</span><span class="status-badge ${st.cls}">${st.text}</span></div>
+                        <div class="wd-meta">
+                            Сумма: <strong>${Number(item.amount || 0).toFixed(2)} сом</strong> • Алууга: <strong>${Number(item.payoutAmount || 0).toFixed(2)} сом</strong><br>
+                            Банк: ${escapeHtml(item.bank || '')} • ${escapeHtml(item.accountHolder || '')} (${escapeHtml(item.accountNumber || '')})<br>
+                            Дата: ${escapeHtml(item.createdAtText || '')}
+                        </div>
+                        ${qrHtml}
+                        <button type="button" class="btn btn-sm btn-soft" onclick="copyTextValue('${escapeHtml(reqNum)}')">Номерин көчүрүү</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.copyTextValue = async function (val) {
+            try { await navigator.clipboard.writeText(val); } catch (_) {}
+            showToast(`Көчүрүлдү: ${val}`);
+        };
+        window.copyReceiptNumber = function () { if (lastReceiptNumber) window.copyTextValue(lastReceiptNumber); };
+        window.closeReceiptModal = function () { document.getElementById('receiptModal').classList.remove('show'); };
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+        }
+        window.closeWelcomeModal = function () { localStorage.setItem(WELCOME_KEY, '1'); document.getElementById('welcomeModal').classList.remove('show'); };
+
+        function fillRememberedAuth() {
+            document.getElementById('authPhone').value = '';
+            document.getElementById('authPassword').value = '';
+            if (authMode === 'register') { document.getElementById('rememberPassword').checked = false; return; }
+            try {
+                const saved = JSON.parse(localStorage.getItem(REMEMBER_KEY) || 'null');
+                if (saved?.phone) {
+                    document.getElementById('authPhone').value = shortPhone(normalizePhone(saved.phone));
+                    document.getElementById('rememberPassword').checked = true;
+                } else document.getElementById('rememberPassword').checked = false;
+            } catch (_) { document.getElementById('rememberPassword').checked = false; }
+        }
+
+        function openAuthModal() { document.body.style.overflow = 'hidden'; document.getElementById('authModal').classList.add('show'); fillRememberedAuth(); }
+        function closeAuthModal() { document.body.style.overflow = ''; document.getElementById('authModal').classList.remove('show'); }
+
+        window.setAuthMode = function (mode) {
+            authMode = mode;
+            const isRegister = mode === 'register';
+            document.getElementById('authTabLogin').classList.toggle('active', !isRegister);
+            document.getElementById('authTabRegister').classList.toggle('active', isRegister);
+            document.getElementById('inviteCodeField').style.display = isRegister ? 'block' : 'none';
+            const remWrap = document.getElementById('rememberPasswordWrap');
+            if (remWrap) remWrap.style.display = isRegister ? 'none' : 'flex';
+            document.getElementById('authHeading').textContent = isRegister ? '✨ Жаңы аккаунт түзүү' : '👤 Кайра кош келиңиз';
+            document.getElementById('authSubmitBtn').textContent = isRegister ? '✓ Каттоо' : '➔ Кирүү';
+            document.getElementById('authSwitchHint').innerHTML = isRegister
+                ? 'Аккаунтуңуз барбы? <button type="button" onclick="setAuthMode(\'login\')">Кирүү</button>'
+                : 'Аккаунтуңуз жокпу? <button type="button" onclick="setAuthMode(\'register\')">Каттоо</button>';
+            document.getElementById('authPassword').value = '';
+            if (isRegister) {
+                document.getElementById('authPhone').value = '';
+                const urlInvite = (new URLSearchParams(window.location.search).get('invite') || '').trim().toUpperCase();
+                if (urlInvite) document.getElementById('authInviteCode').value = urlInvite;
+            } else fillRememberedAuth();
+        };
+
+        async function findUserByRefCode(refCode) {
+            const code = String(refCode || '').trim().toUpperCase();
+            if (!code) return null;
+            if (firestore) {
+                const q = query(collection(firestore, 'users'), where('refCode', '==', code));
+                const snap = await getDocs(q);
+                if (!snap.empty) return { id: snap.docs[0].id, data: snap.docs[0].data() };
+            }
+            const localMatch = Object.values(db).find(u => String(u.refCode || '').trim().toUpperCase() === code);
+            return localMatch ? { id: normalizePhone(localMatch.phone), data: localMatch } : null;
+        }
+
+        async function incrementTeamMember(inviterId, levelField) {
+            if (!firestore || !inviterId) return;
+            const refDoc = doc(firestore, 'users', inviterId);
+            await runTransaction(firestore, async (tx) => {
+                const snap = await tx.get(refDoc);
+                if (!snap.exists()) return;
+                tx.set(refDoc, { [levelField]: Number(snap.data()[levelField] || 0) + 1, updatedAt: serverTimestamp() }, { merge: true });
+            });
+        }
+
+        window.submitAuth = async function () {
+            const phone = normalizePhone(document.getElementById('authPhone').value);
+            const password = document.getElementById('authPassword').value.trim();
+            const urlInvite = new URLSearchParams(window.location.search).get('invite') || '';
+            const inviteCode = (document.getElementById('authInviteCode').value.trim() || urlInvite).toUpperCase();
+            const remember = authMode !== 'register' && document.getElementById('rememberPassword').checked;
+
+            if (phone.length < 9 || password.length < 4) { alert('Телефонду жана сырсөздү туура киргизиңиз.'); return; }
+
+            let cloudData = null;
+            if (firestore) {
+                try { const snap = await getDoc(doc(firestore, 'users', phone)); if (snap.exists()) cloudData = snap.data(); } catch (_) {}
+            }
+
+            const localExisting = db[phone] || db[shortPhone(phone)];
+
+            if (authMode === 'register') {
+                if (localExisting || cloudData) { alert('Бул номер мурунтан катталган.'); return; }
+                const acc = createAccount(phone, password, inviteCode);
+                db[phone] = acc;
+                if (inviteCode && inviteCode !== acc.refCode) {
+                    const inviterA = await findUserByRefCode(inviteCode);
+                    if (inviterA) {
+                        await incrementTeamMember(inviterA.id, 'teamA');
+                        const inviterBCode = inviterA.data?.invitedBy;
+                        if (inviterBCode) {
+                            const inviterB = await findUserByRefCode(inviterBCode);
+                            if (inviterB) {
+                                await incrementTeamMember(inviterB.id, 'teamB');
+                                const inviterCCode = inviterB.data?.invitedBy;
+                                if (inviterCCode) {
+                                    const inviterC = await findUserByRefCode(inviterCCode);
+                                    if (inviterC) await incrementTeamMember(inviterC.id, 'teamC');
+                                }
+                            }
+                        }
+                    }
+                }
+                saveDb();
+                localStorage.setItem(SESSION_KEY, phone);
+                localStorage.removeItem(REMEMBER_KEY);
+                currentUser = acc;
+                draftQrCode = '';
+                await syncUserToCloud(acc, { password });
+                subscribeToUser(phone);
+                closeAuthModal();
+                updateUI();
+                showToast('Ийгиликтүү катталдыңыз! +350 сом бонус.');
+                return;
+            }
+
+            if (cloudData?.isBlocked || localExisting?.isBlocked) {
+                alert('Аккаунтуңуз убактылуу бөгөттөлдү. @MoneyHub_help кайрылыңыз.');
+                return;
+            }
+
+            const existing = localExisting || (cloudData ? mergeUserData(createAccount(phone, password), cloudData) : null);
+            if (!existing || (existing.password && existing.password !== password && !cloudData)) {
+                alert('Номер же сырсөз туура эмес.');
+                return;
+            }
+
+            existing.phone = phone;
+            existing.deviceId = getDeviceId();
+            currentUser = cloudData ? mergeUserData(existing, cloudData) : existing;
+            draftQrCode = currentUser.bank?.qrCode || '';
+            db[phone] = currentUser;
+            saveDb();
+            localStorage.setItem(SESSION_KEY, phone);
+            if (remember) localStorage.setItem(REMEMBER_KEY, JSON.stringify({ phone }));
+            else localStorage.removeItem(REMEMBER_KEY);
+            await syncUserToCloud(currentUser, { deviceId: currentUser.deviceId });
+            subscribeToUser(phone);
+            closeAuthModal();
+            updateUI();
+            showToast('Аккаунтка кирдиңиз.');
+        };
+
+        window.logoutUser = function () {
+            if (unsubUser) { unsubUser(); unsubUser = null; }
+            if (unsubMyWithdrawals) { unsubMyWithdrawals(); unsubMyWithdrawals = null; }
+            currentUser = null;
+            draftQrCode = '';
+            myWithdrawalsCache = [];
+            localStorage.removeItem(SESSION_KEY);
+            setAuthMode('login');
+            openAuthModal();
+        };
+
+        async function distributeReferralCommission(buyerUser, planPrice, planName) {
+            const price = Number(planPrice || 0);
+            if (!firestore || price <= 0 || !buyerUser?.phone) return;
+            let startCode = String(buyerUser.invitedBy || '').trim().toUpperCase();
+            if (!startCode) {
+                try {
+                    const buyerSnap = await getDoc(doc(firestore, 'users', buyerUser.phone));
+                    if (buyerSnap.exists()) startCode = String(buyerSnap.data().invitedBy || '').trim().toUpperCase();
+                } catch (_) {}
+            }
+            if (!startCode) return;
+
+            const rates = [
+                { level: 'A', rate: 0.25, commField: 'commissionA' },
+                { level: 'B', rate: 0.03, commField: 'commissionB' },
+                { level: 'C', rate: 0.02, commField: 'commissionC' }
+            ];
+            let currentCode = startCode;
+            const visited = new Set([String(buyerUser.refCode || '').trim().toUpperCase()]);
+            const txDate = nowFormatted();
+
+            for (const item of rates) {
+                if (!currentCode) break;
+                const found = await findUserByRefCode(currentCode);
+                if (!found) break;
+                const foundRefCode = String(found.data?.refCode || '').trim().toUpperCase();
+                if (visited.has(foundRefCode)) break;
+                visited.add(foundRefCode);
+
+                const comm = Number((price * item.rate).toFixed(2));
+                const refDoc = doc(firestore, 'users', found.id);
+                const txDoc = doc(collection(firestore, 'transactions'));
+                try {
+                    await runTransaction(firestore, async (transaction) => {
+                        const snap = await transaction.get(refDoc);
+                        if (!snap.exists()) return;
+                        const prev = snap.data();
+                        const nextComm = Number((Number(prev[item.commField] || 0) + comm).toFixed(2));
+                        const nextBal = Number((Number(prev.balance || 0) + comm).toFixed(2));
+                        const nextTxs = [{ title: `Реферал ${item.level} (${item.rate * 100}%): ${planName}`, date: txDate, amount: comm, type: 'in', balanceAfter: nextBal }, ...(Array.isArray(prev.transactions) ? prev.transactions : [])].slice(0, 100);
+                        transaction.set(refDoc, { [item.commField]: nextComm, balance: nextBal, transactions: nextTxs, updatedAt: serverTimestamp() }, { merge: true });
+                        transaction.set(txDoc, { userPhone: found.id, fromPhone: buyerUser.phone, level: item.level, rate: item.rate, title: `Реферал ${item.level} (${item.rate * 100}%): ${planName}`, amount: comm, type: 'in', balanceAfter: nextBal, createdAt: serverTimestamp() });
+                    });
+                } catch (_) {}
+                currentCode = String(found.data?.invitedBy || '').trim().toUpperCase();
+            }
+        }
+
+        async function applyBalanceDeltaCloud(phone, delta, title, extraUpdater = null) {
+            const txDate = nowFormatted();
+            if (firestore) {
+                const userRef = doc(firestore, 'users', phone);
+                const txRef = doc(collection(firestore, 'transactions'));
+                const nextBalance = await runTransaction(firestore, async (transaction) => {
+                    const snap = await transaction.get(userRef);
+                    const prev = snap.exists() ? snap.data() : {};
+                    if (prev.isBlocked) throw new Error('BLOCKED');
+                    const currentBalance = Number(prev.balance ?? currentUser.balance ?? 0);
+                    if (delta < 0 && currentBalance < Math.abs(delta)) throw new Error('INSUFFICIENT_BALANCE');
+                    const updatedBalance = Number((currentBalance + delta).toFixed(2));
+                    const nextTxs = [{ title, date: txDate, amount: delta, type: delta >= 0 ? 'in' : 'out', balanceAfter: updatedBalance }, ...(Array.isArray(prev.transactions) ? prev.transactions : [])].slice(0, 100);
+                    const payload = { phone, balance: updatedBalance, transactions: nextTxs, updatedAt: serverTimestamp() };
+                    const extra = typeof extraUpdater === 'function' ? extraUpdater(prev, updatedBalance) : null;
+                    if (extra) Object.assign(payload, extra);
+                    transaction.set(userRef, payload, { merge: true });
+                    transaction.set(txRef, { userPhone: phone, title, amount: delta, type: delta >= 0 ? 'in' : 'out', balanceAfter: updatedBalance, createdAt: serverTimestamp() });
+                    currentUser.transactions = nextTxs;
+                    if (extra) Object.assign(currentUser, extra);
+                    return updatedBalance;
+                });
+                currentUser.balance = nextBalance;
+                db[phone] = currentUser;
+                saveDb();
+                return nextBalance;
+            }
+            return currentUser.balance;
+        }
+
+        window.buyPlan = async function (planId) {
+            if (!currentUser) return openAuthModal();
+            if (currentUser.isBlocked) { alert('Аккаунтуңуз бөгөттөлгөн.'); return; }
+            const plan = PLANS[planId];
+            if (!plan) return;
+            if (plan.limit && currentUser.investments.filter(i => i.id === plan.id).length >= plan.limit) {
+                showToast('Инвестиция лимити бүттү (1 гана).');
+                return;
+            }
+            if (currentUser.balance < plan.price) {
+                alert(`Баланс жетишсиз (${plan.price} KGS керек). «Толтуруу» аркылуу @MoneyHub_help жазыңыз.`);
+                return;
+            }
+            const nowMs = Date.now();
+            const newInv = { id: plan.id, name: plan.name, daily: plan.daily, total: plan.total, days: plan.days, claimedDays: 0, boughtAtMs: nowMs, lastPayoutAtMs: nowMs, boughtAt: new Date(nowMs).toLocaleDateString('ky-KG') };
+            try {
+                await applyBalanceDeltaCloud(currentUser.phone, -plan.price, `Сатып алуу: ${plan.name}`, (prev) => {
+                    const nextManual = plan.vipLevel ? Math.max(Number(prev.manualVipLevel ?? currentUser.manualVipLevel ?? 0), plan.vipLevel) : Number(prev.manualVipLevel ?? currentUser.manualVipLevel ?? 0);
+                    const grantedVip = Boolean(prev.hasVip || prev.hasVip1 || currentUser.hasVip || currentUser.hasVip1 || plan.grantsVip || plan.grantsVip1 || nextManual > 0);
+                    return {
+                        deposits: Number(prev.deposits ?? currentUser.deposits ?? 0) + (plan.price > 0 ? 1 : 0),
+                        manualVipLevel: nextManual,
+                        hasVip1: grantedVip,
+                        hasVip: grantedVip,
+                        investments: [...(Array.isArray(prev.investments) ? prev.investments : currentUser.investments), newInv]
+                    };
+                });
+                if (plan.price > 0) await distributeReferralCommission(currentUser, plan.price, plan.name);
+                updateUI();
+                showToast(`${plan.name} активдештирилди!`);
+            } catch (err) {
+                if (err?.message === 'BLOCKED') { logoutUser(); }
+                else if (err?.message === 'INSUFFICIENT_BALANCE') { alert(`Баланс жетишсиз (${plan.price} KGS керек).`); }
+                else { alert('Ката кетти. Кайра аракет кылыңыз.'); }
+            }
+        };
+
+        window.claimDailyCheckin = async function () {
+            if (!currentUser) return openAuthModal();
+            if (currentUser.isBlocked) { alert('Аккаунтуңуз бөгөттөлгөн.'); return; }
+            const today = new Date().toISOString().slice(0, 10);
+            if (currentUser.lastCheckinDate === today) { showToast('Бүгүн мурунтан киргенсиз.'); return; }
+            const txDate = nowFormatted();
+            let alreadyClaimed = false;
+
+            if (firestore) {
+                const userRef = doc(firestore, 'users', currentUser.phone);
+                const txRef = doc(collection(firestore, 'transactions'));
+                await runTransaction(firestore, async (tx) => {
+                    const snap = await tx.get(userRef);
+                    const prev = snap.exists() ? snap.data() : {};
+                    if (prev.isBlocked) throw new Error('BLOCKED');
+                    if (prev.lastCheckinDate === today || currentUser.lastCheckinDate === today) { alreadyClaimed = true; return; }
+                    const nextBal = Number((Number(prev.balance ?? currentUser.balance ?? 0) + 5).toFixed(2));
+                    const nextTxs = [{ title: 'Күнүмдүк бонус', date: txDate, amount: 5, type: 'in', balanceAfter: nextBal }, ...(Array.isArray(prev.transactions) ? prev.transactions : [])].slice(0, 100);
+                    tx.set(userRef, { balance: nextBal, lastCheckinDate: today, transactions: nextTxs, updatedAt: serverTimestamp() }, { merge: true });
+                    tx.set(txRef, { userPhone: currentUser.phone, title: 'Күнүмдүк бонус', amount: 5, type: 'in', balanceAfter: nextBal, createdAt: serverTimestamp() });
+                    currentUser.balance = nextBal;
+                    currentUser.lastCheckinDate = today;
+                    currentUser.transactions = nextTxs;
+                });
+                if (alreadyClaimed) { showToast('Бүгүн мурунтан киргенсиз.'); updateUI(); return; }
+                db[currentUser.phone] = currentUser;
+                saveDb();
+            }
+            updateUI();
+            showToast('Куттуктайбыз! +5 сом бонус берилди.');
+        };
+
+        window.toggleCustomBank = function () {
+            document.getElementById('customBankWrap').style.display = document.getElementById('bankName').value === 'Башка' ? 'block' : 'none';
+        };
+
+        function getBankLabel() {
+            if (!currentUser) return 'Киргизиле элек';
+            const b = currentUser.bank;
+            const title = b.preset === 'Башка' ? (b.customName || 'Башка банк') : b.preset;
+            return (!b.holder && !b.number) ? 'Киргизиле элек' : `${title} — ${b.holder || ''} (${b.number || ''})`.trim();
+        }
+
+        window.saveBankDetails = async function (showMsg = false) {
+            if (!currentUser) return openAuthModal();
+            currentUser.bank = {
+                preset: document.getElementById('bankName').value,
+                customName: document.getElementById('customBankName').value.trim(),
+                holder: document.getElementById('accountHolder').value.trim(),
+                number: document.getElementById('accountNumber').value.trim(),
+                qrCode: isSafeImageSrc(draftQrCode) ? draftQrCode : ''
+            };
+            saveDb();
+            await syncUserToCloud(currentUser, { bank: currentUser.bank });
+            updateUI();
+            if (showMsg) showToast('Банк реквизиттери жана QR код сакталды!');
+        };
+
+        window.confirmWithdraw = async function () {
+            if (!currentUser) return openAuthModal();
+            if (currentUser.isBlocked) { alert('Аккаунтуңуз бөгөттөлгөн.'); return; }
+            await window.saveBankDetails(false);
+            if (!hasVipAccess(currentUser)) { alert('Акча чыгаруу үчүн VIP 1–8 сатып алыңыз!'); return; }
+
+            const bankTitle = currentUser.bank.preset === 'Башка' ? currentUser.bank.customName : currentUser.bank.preset;
+            const holder = currentUser.bank.holder;
+            const accNumber = currentUser.bank.number;
+            const qrCode = isSafeImageSrc(currentUser.bank.qrCode) ? currentUser.bank.qrCode : '';
+            if (!bankTitle || !holder || !accNumber) { alert('Алгач банк реквизиттерин толтуруңуз.'); return; }
+
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            if (isNaN(amount) || amount < MIN_WITHDRAW || amount > MAX_WITHDRAW) { alert(`Сумма ${MIN_WITHDRAW}–${MAX_WITHDRAW} сом болушу керек.`); return; }
+            if (amount > currentUser.balance) { alert('Баланста каражат жетишсиз.'); return; }
+
+            const btn = document.getElementById('withdrawSubmitBtn');
+            btn.disabled = true;
+            const fee = Number((amount * 0.15).toFixed(2));
+            const payoutAmount = Number((amount - fee).toFixed(2));
+            const requestNumber = generateRequestNumber();
+            const createdAtText = nowFormatted();
+
+            try {
+                if (!firestore) throw new Error('NO_FIRESTORE');
+                const userRef = doc(firestore, 'users', currentUser.phone);
+                const wdRef = doc(collection(firestore, 'withdrawals'));
+                const txRef = doc(collection(firestore, 'transactions'));
+                await runTransaction(firestore, async (tx) => {
+                    const userSnap = await tx.get(userRef);
+                    const prev = userSnap.exists() ? userSnap.data() : {};
+                    if (prev.isBlocked) throw new Error('BLOCKED');
+                    const currentBalance = Number(prev.balance ?? currentUser.balance ?? 0);
+                    if (currentBalance < amount) throw new Error('INSUFFICIENT_BALANCE');
+                    const updatedBalance = Number((currentBalance - amount).toFixed(2));
+                    const nextTxs = [{ title: `Чыгаруу арызы #${requestNumber}`, date: createdAtText, amount: -amount, type: 'out', balanceAfter: updatedBalance }, ...(Array.isArray(prev.transactions) ? prev.transactions : [])].slice(0, 100);
+                    tx.set(userRef, { phone: currentUser.phone, balance: updatedBalance, transactions: nextTxs, updatedAt: serverTimestamp() }, { merge: true });
+                    tx.set(wdRef, { requestNumber, userPhone: currentUser.phone, userCode: currentUser.refCode, amount, fee, payoutAmount, bank: bankTitle, accountHolder: holder, accountNumber: accNumber, qrCode, status: 'pending', createdAtText, createdAt: serverTimestamp() });
+                    tx.set(txRef, { userPhone: currentUser.phone, requestNumber, title: `Чыгаруу арызы #${requestNumber}`, amount: -amount, type: 'out', balanceAfter: updatedBalance, createdAt: serverTimestamp() });
+                    currentUser.transactions = nextTxs;
+                });
+                currentUser.balance = Number((currentUser.balance - amount).toFixed(2));
+                db[currentUser.phone] = currentUser;
+                saveDb();
+                document.getElementById('withdrawAmount').value = '';
+                updateUI();
+                lastReceiptNumber = requestNumber;
+                document.getElementById('receiptDetails').innerHTML = `Арыз номери: <strong>#${escapeHtml(requestNumber)}</strong><br>Статус: <strong>Күтүүдө</strong><br>Сумма: ${amount.toFixed(2)} сом<br>Алууга: <strong>${payoutAmount.toFixed(2)} сом</strong>`;
+                document.getElementById('receiptModal').classList.add('show');
+            } catch (err) {
+                if (err?.message === 'BLOCKED') logoutUser();
+                else if (err?.message === 'INSUFFICIENT_BALANCE') alert('Баланста каражат жетишсиз.');
+                else alert('Арызды сактоодо ката кетти.');
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        async function checkUrlReferral() {
+            if (!currentUser) return;
+            const code = new URLSearchParams(window.location.search).get('invite');
+            if (!code || code === currentUser.refCode || currentUser.invitedBy) return;
+            currentUser.invitedBy = code.toUpperCase();
+            db[currentUser.phone] = currentUser;
+            saveDb();
+            await syncUserToCloud(currentUser, { invitedBy: currentUser.invitedBy });
+        }
+
+        window.copyRefLink = async function () { await window.copyTextValue(document.getElementById('refLinkInput').value); };
+
+        window.switchTab = function (tabName, title) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            const nav = document.getElementById('nav-' + tabName);
+            if (nav) nav.classList.add('active');
+            document.getElementById('pageTitle').textContent = title;
+            updateReadyIncomeUI();
+        };
+
+        function updateUI() {
+            if (!currentUser) return;
+            const baseUrl = window.location.origin + window.location.pathname;
+            const totalMembers = currentUser.teamA + currentUser.teamB + currentUser.teamC;
+            const totalCommission = currentUser.commissionA + currentUser.commissionB + currentUser.commissionC;
+            const dailyIncome = currentUser.investments.reduce((sum, item) => sum + Number(item.daily || 0), 0);
+            const today = new Date().toISOString().slice(0, 10);
+            const vipLevel = getHighestVipLevel(currentUser);
+            const vipLabel = vipLevel > 0 ? `VIP ${vipLevel}` : 'VIP 0';
+
+            document.getElementById('headerUserMeta').textContent = `+${currentUser.phone} • Код: ${currentUser.refCode}`;
+            document.getElementById('homeBalance').textContent = Number(currentUser.balance || 0).toFixed(2);
+            document.getElementById('homeMembers').textContent = totalMembers;
+            document.getElementById('homeVip').textContent = vipLabel;
+
+            document.getElementById('checkinBalance').textContent = Number(currentUser.balance || 0).toFixed(2);
+            const checkinBtn = document.getElementById('checkinBtn');
+            checkinBtn.textContent = currentUser.lastCheckinDate === today ? 'Бүгүн алынды' : 'Азыр кирүү';
+            checkinBtn.disabled = currentUser.lastCheckinDate === today;
+
+            document.getElementById('refLinkInput').value = `${baseUrl}?invite=${currentUser.refCode}`;
+            document.getElementById('totalMembers').textContent = totalMembers;
+            document.getElementById('totalCommission').textContent = totalCommission.toFixed(2);
+            document.getElementById('totalDeposits').textContent = currentUser.deposits;
+            document.getElementById('teamAMembers').textContent = currentUser.teamA;
+            document.getElementById('teamACommission').textContent = currentUser.commissionA.toFixed(2);
+            document.getElementById('teamBMembers').textContent = currentUser.teamB;
+            document.getElementById('teamBCommission').textContent = currentUser.commissionB.toFixed(2);
+            document.getElementById('teamCMembers').textContent = currentUser.teamC;
+            document.getElementById('teamCCommission').textContent = currentUser.commissionC.toFixed(2);
+
+            document.getElementById('withdrawBalance').textContent = Number(currentUser.balance || 0).toFixed(2);
+            const wdBadge = document.getElementById('withdrawVipBadge');
+            wdBadge.textContent = vipLevel > 0 ? `${vipLabel} (Активдүү)` : 'VIP 0';
+            wdBadge.style.color = vipLevel > 0 ? '#16a34a' : '#e63946';
+
+            document.getElementById('bankName').value = currentUser.bank.preset || 'MBANK';
+            document.getElementById('customBankName').value = currentUser.bank.customName || '';
+            document.getElementById('accountHolder').value = currentUser.bank.holder || '';
+            document.getElementById('accountNumber').value = currentUser.bank.number || '';
+            draftQrCode = isSafeImageSrc(currentUser.bank.qrCode) ? currentUser.bank.qrCode : '';
+            renderQrPreview();
+            window.toggleCustomBank();
+
+            document.getElementById('accPhone').textContent = `+${currentUser.phone}`;
+            document.getElementById('accBalance').textContent = Number(currentUser.balance || 0).toFixed(2);
+            const accVip = document.getElementById('accVip');
+            accVip.textContent = vipLabel;
+            accVip.style.color = vipLevel > 0 ? '#16a34a' : '#e63946';
+            document.getElementById('accRefCode').textContent = currentUser.refCode;
+            document.getElementById('accBank').textContent = getBankLabel();
+
+            const accQrWrap = document.getElementById('accQrWrap');
+            const accQrImg = document.getElementById('accQrImg');
+            if (isSafeImageSrc(currentUser.bank.qrCode)) {
+                accQrImg.src = currentUser.bank.qrCode; accQrWrap.style.display = 'block';
+            } else {
+                accQrImg.removeAttribute('src'); accQrWrap.style.display = 'none';
+            }
+
+            document.getElementById('vipPlanBtn').style.display = vipLevel > 0 ? 'none' : 'block';
+            document.getElementById('accBuyVipBtn').style.display = vipLevel > 0 ? 'none' : 'block';
+
+            document.getElementById('activePlansCount').textContent = currentUser.investments.length;
+            document.getElementById('dailyIncomeSum').textContent = dailyIncome.toFixed(2);
+
+            const listEl = document.getElementById('investmentsList');
+            if (!currentUser.investments.length) {
+                listEl.innerHTML = '<div style="font-size:13px;color:#6c7a89;">Азырынча активдүү план жок.</div>';
+            } else {
+                listEl.innerHTML = currentUser.investments.map(inv => {
+                    const totalDays = Number(inv.days || 30);
+                    const claimedDays = Math.min(totalDays, Number(inv.claimedDays || 0));
+                    return `<div class="invest-item"><div style="display:flex;justify-content:space-between;font-weight:700;"><span>${escapeHtml(inv.name)}</span><span style="color:#006d87;">+${Number(inv.daily || 0)} сом/күн</span></div><div style="font-size:12px;color:#6c7a89;margin-top:4px;">Күндөр: ${claimedDays}/${totalDays} • Алынган: ${escapeHtml(inv.boughtAt)}</div></div>`;
+                }).join('');
+            }
+            updateReadyIncomeUI();
+            renderTransactionsList();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && currentUser) updateReadyIncomeUI();
+        });
+
+        document.querySelectorAll('a[href*="MoneyHub_help"]').forEach(a => { a.href = TG_SUPPORT_URL; });
+
+        const urlInvite = (new URLSearchParams(window.location.search).get('invite') || '').trim().toUpperCase();
+        if (urlInvite) { const inviteInput = document.getElementById('authInviteCode'); if (inviteInput) inviteInput.value = urlInvite; }
+
+        if (!currentUser) {
+            setAuthMode(urlInvite ? 'register' : 'login');
+            openAuthModal();
+        } else {
+            closeAuthModal();
+            if (firestore) {
+                try {
+                    const snap = await getDoc(doc(firestore, 'users', currentUser.phone));
+                    if (snap.exists()) {
+                        const remote = snap.data();
+                        if (remote?.isBlocked) {
+                            alert('Аккаунтуңуз убактылуу бөгөттөлдү. @MoneyHub_help кайрылыңыз.');
+                            logoutUser();
+                        } else {
+                            currentUser = mergeUserData(currentUser, remote);
+                            db[currentUser.phone] = currentUser;
+                            saveDb();
+                        }
+                    }
+                } catch (err) {
+                    console.warn('Initial getDoc warning:', err);
+                }
+            }
+            if (currentUser) {
+                await checkUrlReferral();
+                updateUI();
+                subscribeToUser(currentUser.phone);
+                if (!localStorage.getItem(WELCOME_KEY)) document.getElementById('welcomeModal').classList.add('show');
+            }
+        }
+    </script>
+</body>
+</html>
