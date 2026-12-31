@@ -3,98 +3,144 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MoneyHub</title>
+    <title>MoneyHub — Капитал жана пландар</title>
     <style>
+        :root {
+            --bg: #eef2f5;
+            --surface: #ffffff;
+            --surface-soft: #f6f8fa;
+            --ink: #0f172a;
+            --muted: #5b6878;
+            --line: #e2e8f0;
+            --brand: #0b3c49;
+            --accent: #0f766e;
+            --ok: #15803d;
+            --ok-bg: #dcfce7;
+            --warn: #b45309;
+            --warn-bg: #fef3c7;
+            --err: #b91c1c;
+            --err-bg: #fee2e2;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+        }
+
         * {
             box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
         body {
             margin: 0;
-            background-color: #f2f5f8;
-            color: #1c2b33;
-            padding-bottom: 86px;
+            background: var(--bg);
+            color: var(--ink);
+            padding-bottom: 92px;
+            -webkit-font-smoothing: antialiased;
         }
 
         .app-container {
             max-width: 480px;
             margin: 0 auto;
-            padding: 14px;
+            padding: 14px 14px 20px;
         }
 
         .topbar {
-            background: #006d87;
-            color: #fff;
-            border-radius: 16px;
-            padding: 14px 16px;
-            margin-bottom: 14px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            padding: 13px 15px;
+            margin-bottom: 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
+            box-shadow: var(--shadow);
         }
 
         .topbar-title {
             margin: 0;
-            font-size: 19px;
+            font-size: 17px;
             font-weight: 700;
+            letter-spacing: -0.01em;
         }
 
         .topbar-sub {
-            font-size: 12px;
-            opacity: 0.9;
+            font-size: 11.5px;
+            color: var(--muted);
             margin-top: 2px;
+            font-variant-numeric: tabular-nums;
         }
 
         .tg-chip {
             text-decoration: none;
-            background: rgba(255, 255, 255, 0.18);
-            color: #fff;
-            font-size: 12px;
-            font-weight: 700;
+            background: var(--surface-soft);
+            border: 1px solid var(--line);
+            color: var(--brand);
+            font-size: 11.5px;
+            font-weight: 600;
             padding: 7px 11px;
             border-radius: 999px;
             white-space: nowrap;
         }
 
         .card {
-            background: #fff;
-            border-radius: 16px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
             padding: 15px;
             margin-bottom: 12px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            box-shadow: var(--shadow);
         }
 
         .balance-banner {
-            background: linear-gradient(135deg, #006d87, #0284a8);
+            background: linear-gradient(145deg, #0b2530 0%, #0b3c49 58%, #135c66 100%);
             color: #fff;
-            border-radius: 16px;
-            padding: 16px;
+            border-radius: 20px;
+            padding: 18px;
             margin-bottom: 12px;
+            box-shadow: 0 12px 28px rgba(11, 37, 48, 0.22);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .balance-banner::after {
+            content: "";
+            position: absolute;
+            right: -36px;
+            top: -36px;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            pointer-events: none;
         }
 
         .balance-main {
-            font-size: 28px;
+            font-size: 30px;
             font-weight: 800;
-            margin: 4px 0 10px;
+            margin: 6px 0 14px;
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
         }
 
         .balance-meta {
             display: flex;
             justify-content: space-between;
             font-size: 12px;
-            opacity: 0.95;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            opacity: 0.92;
         }
 
         .section-title {
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 700;
-            margin: 0 0 10px;
+            margin: 0 0 11px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+            color: var(--ink);
         }
 
         .quick-grid {
@@ -110,19 +156,23 @@
             justify-content: center;
             gap: 5px;
             text-decoration: none;
-            background: #f4f8fa;
-            border: 1px solid #e3ecf1;
-            color: #1c2b33;
-            border-radius: 12px;
+            background: var(--surface-soft);
+            border: 1px solid var(--line);
+            color: var(--ink);
+            border-radius: var(--radius-md);
             padding: 11px 4px;
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 600;
             cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
         }
 
-        .quick-btn span {
-            font-size: 18px;
+        .quick-btn:hover {
+            border-color: #cbd5e1;
+            background: #eef3f7;
         }
+
+        .quick-btn span { font-size: 17px; }
 
         .plans-grid {
             display: grid;
@@ -131,10 +181,10 @@
         }
 
         .plan-card {
-            border: 1px solid #e6edf2;
-            border-radius: 14px;
-            padding: 13px;
-            background: #fafcfd;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            padding: 14px;
+            background: var(--surface);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -144,20 +194,22 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed var(--line);
         }
 
         .plan-badge {
             font-size: 11px;
             font-weight: 700;
-            color: #006d87;
-            background: #e3f4f8;
-            padding: 3px 8px;
+            color: var(--brand);
+            background: #e6f1f3;
+            padding: 3px 9px;
             border-radius: 999px;
         }
 
         .plan-name {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 700;
         }
 
@@ -165,99 +217,63 @@
             display: flex;
             justify-content: space-between;
             font-size: 12.5px;
-            color: #52606d;
-            margin-bottom: 5px;
+            color: var(--muted);
+            margin-bottom: 6px;
+            font-variant-numeric: tabular-nums;
         }
 
-        .plan-row strong {
-            color: #16a34a;
-        }
-
-        .plan-row .days-val {
-            color: #1c2b33;
-        }
+        .plan-row strong { color: var(--ok); font-weight: 700; }
+        .plan-row .days-val { color: var(--ink); }
 
         .btn {
             width: 100%;
             border: none;
-            border-radius: 10px;
-            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            padding: 11px 13px;
             font-size: 13px;
             font-weight: 700;
             cursor: pointer;
             text-decoration: none;
             display: inline-block;
             text-align: center;
+            transition: opacity 0.15s ease, transform 0.08s ease;
         }
 
-        .btn:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-        }
-
-        .btn-sm {
-            width: auto;
-            padding: 6px 10px;
-            font-size: 12px;
-            border-radius: 8px;
-        }
-
-        .btn-primary {
-            background: #006d87;
-            color: #fff;
-            margin-top: 8px;
-        }
-
-        .btn-green {
-            background: #0d9448;
-            color: #fff;
-            margin-top: 8px;
-        }
-
-        .btn-warn {
-            background: #f59e0b;
-            color: #fff;
-            margin-top: 8px;
-        }
-
-        .btn-tg {
-            background: #0284c7;
-            color: #fff;
-            margin-top: 8px;
-        }
-
+        .btn:active { transform: scale(0.99); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-sm { width: auto; padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+        .btn-primary { background: var(--brand); color: #fff; margin-top: 8px; }
+        .btn-green { background: var(--accent); color: #fff; margin-top: 8px; }
+        .btn-warn { background: #d97706; color: #fff; margin-top: 8px; }
+        .btn-tg { background: #0369a1; color: #fff; margin-top: 8px; }
         .btn-danger-outline {
             background: #fff;
-            color: #dc2626;
-            border: 1.5px solid #dc2626;
+            color: var(--err);
+            border: 1px solid #fecaca;
             margin-top: 10px;
         }
-
         .btn-soft {
-            background: #e3f4f8;
-            color: #006d87;
-            border: 1px solid #006d87;
+            background: #eef5f7;
+            color: var(--brand);
+            border: 1px solid #cfe0e5;
             margin-top: 8px;
         }
 
         .invite-card {
-            background: #006d87;
+            background: linear-gradient(145deg, #0b2530, #0f4c5c);
             color: #fff;
             padding: 16px;
-            border-radius: 16px;
+            border-radius: var(--radius-lg);
             margin-bottom: 12px;
+            box-shadow: var(--shadow);
         }
 
-        .invite-box {
-            display: flex;
-            gap: 8px;
-            margin-top: 8px;
-        }
+        .invite-box { display: flex; gap: 8px; margin-top: 10px; }
 
         .invite-box input {
             flex: 1;
-            background: rgba(255, 255, 255, 0.16);
-            border: none;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 10px;
             padding: 10px 12px;
             color: #fff;
@@ -267,7 +283,7 @@
 
         .btn-copy {
             background: #fff;
-            color: #006d87;
+            color: var(--brand);
             border: none;
             border-radius: 10px;
             padding: 0 14px;
@@ -275,32 +291,11 @@
             cursor: pointer;
         }
 
-        .stats-row {
-            display: flex;
-            justify-content: space-between;
-            text-align: center;
-        }
-
-        .stat-item {
-            flex: 1;
-        }
-
-        .stat-value {
-            font-size: 16px;
-            font-weight: 700;
-        }
-
-        .stat-value-blue {
-            font-size: 16px;
-            font-weight: 700;
-            color: #006d87;
-        }
-
-        .stat-label {
-            font-size: 12px;
-            color: #8c9aa3;
-            margin-top: 3px;
-        }
+        .stats-row { display: flex; justify-content: space-between; text-align: center; }
+        .stat-item { flex: 1; }
+        .stat-value, .stat-value-blue { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .stat-value-blue { color: var(--brand); }
+        .stat-label { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
 
         .team-header {
             display: flex;
@@ -308,182 +303,82 @@
             align-items: center;
             margin-bottom: 10px;
             padding-bottom: 8px;
-            border-bottom: 1px solid #f0f3f5;
+            border-bottom: 1px solid var(--line);
         }
 
         .badge {
-            background: #e3f4f8;
-            color: #006d87;
-            font-size: 12px;
+            background: #e6f1f3;
+            color: var(--brand);
+            font-size: 11.5px;
             font-weight: 700;
             padding: 3px 9px;
             border-radius: 999px;
         }
 
-        .status-badge {
-            font-size: 11px;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 999px;
-            display: inline-block;
-        }
+        .status-badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; display: inline-block; }
+        .status-pending { background: var(--warn-bg); color: var(--warn); }
+        .status-approved { background: var(--ok-bg); color: var(--ok); }
+        .status-rejected { background: var(--err-bg); color: var(--err); }
 
-        .status-pending { background: #fef3c7; color: #b45309; }
-        .status-approved { background: #dcfce7; color: #15803d; }
-        .status-rejected { background: #fee2e2; color: #b91c1c; }
-
-        .field-label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: #334155;
-            margin: 12px 0 6px;
-        }
+        .field-label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin: 11px 0 5px; }
 
         .input-group {
             display: flex;
             align-items: center;
-            border: 1.5px solid #dce5eb;
-            border-radius: 12px;
-            padding: 12px 14px;
-            background: #fafcfd;
-            margin-bottom: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 11px 13px;
+            background: var(--surface-soft);
+            margin-bottom: 9px;
         }
+
+        .input-group:focus-within { border-color: var(--brand); background: #fff; }
 
         .input-group .prefix {
             font-weight: 700;
-            color: #006d87;
+            color: var(--brand);
             margin-right: 10px;
-            font-size: 14px;
+            font-size: 13.5px;
             display: inline-flex;
             align-items: center;
             gap: 6px;
         }
 
-        .input-group input,
-        .input-group select {
+        .input-group input, .input-group select {
             border: none;
             background: transparent;
             width: 100%;
-            font-size: 14.5px;
+            font-size: 14px;
             outline: none;
-            color: #1c2b33;
+            color: var(--ink);
         }
 
         .qr-upload-box {
-            border: 1.5px dashed #94b8c6;
-            border-radius: 12px;
+            border: 1.5px dashed #94a3b8;
+            border-radius: var(--radius-md);
             padding: 12px;
-            background: #f4f9fb;
+            background: var(--surface-soft);
             text-align: center;
             margin-bottom: 10px;
         }
 
-        .qr-preview-img {
-            max-width: 180px;
-            max-height: 180px;
-            border-radius: 10px;
-            border: 1px solid #dce5eb;
-            background: #fff;
-            padding: 6px;
-            display: block;
-            margin: 8px auto 0;
-        }
+        .qr-preview-img { max-width: 170px; max-height: 170px; border-radius: 10px; border: 1px solid var(--line); background: #fff; padding: 6px; display: block; margin: 8px auto 0; }
+        .qr-thumb { width: 92px; height: 92px; object-fit: contain; border-radius: 8px; border: 1px solid var(--line); background: #fff; padding: 4px; margin-top: 8px; display: block; }
 
-        .qr-thumb {
-            width: 96px;
-            height: 96px;
-            object-fit: contain;
-            border-radius: 8px;
-            border: 1px solid #dce5eb;
-            background: #fff;
-            padding: 4px;
-            margin-top: 8px;
-            display: block;
-        }
+        .account-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .account-tile { background: var(--surface-soft); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 12px 6px; text-align: center; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .account-tile span { display: block; font-size: 18px; margin-bottom: 4px; }
 
-        .account-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-        }
+        .invest-item, .wd-item { border: 1px solid var(--line); border-radius: var(--radius-md); padding: 12px; margin-bottom: 8px; background: var(--surface-soft); }
+        .wd-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .wd-num { font-weight: 800; font-size: 13px; color: var(--brand); font-variant-numeric: tabular-nums; }
+        .wd-meta { font-size: 12px; color: var(--muted); line-height: 1.55; font-variant-numeric: tabular-nums; }
 
-        .account-tile {
-            background: #f6f9fb;
-            border: 1px solid #e6edf2;
-            border-radius: 12px;
-            padding: 12px 6px;
-            text-align: center;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-        }
+        .filter-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+        .filter-btn { border: 1px solid var(--line); background: var(--surface-soft); color: #334155; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .filter-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
 
-        .account-tile span {
-            display: block;
-            font-size: 18px;
-            margin-bottom: 4px;
-        }
-
-        .invest-item, .wd-item {
-            border: 1px solid #e6edf2;
-            border-radius: 12px;
-            padding: 12px;
-            margin-bottom: 8px;
-            background: #fafcfd;
-        }
-
-        .wd-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 6px;
-        }
-
-        .wd-num {
-            font-weight: 800;
-            font-size: 13.5px;
-            color: #006d87;
-        }
-
-        .wd-meta {
-            font-size: 12px;
-            color: #4b5563;
-            line-height: 1.5;
-        }
-
-        .filter-row {
-            display: flex;
-            gap: 6px;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-        }
-
-        .filter-btn {
-            border: 1px solid #dce5eb;
-            background: #f8fafc;
-            color: #334155;
-            border-radius: 999px;
-            padding: 5px 10px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .filter-btn.active {
-            background: #006d87;
-            color: #fff;
-            border-color: #006d87;
-        }
-
-        .rules-list {
-            margin: 0;
-            padding-left: 18px;
-            font-size: 13px;
-            line-height: 1.55;
-            color: #4b5563;
-        }
+        .rules-list { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
 
         .tab-content { display: none; }
         .tab-content.active { display: block; }
@@ -493,153 +388,49 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background: #fff;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--line);
             display: flex;
             justify-content: space-around;
-            padding: 9px 0;
-            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+            padding: 8px 0 10px;
             z-index: 50;
         }
 
-        .nav-item {
-            text-align: center;
-            cursor: pointer;
-            color: #6c7a89;
-            font-size: 11px;
-            flex: 1;
-        }
+        .nav-item { text-align: center; cursor: pointer; color: #64748b; font-size: 11px; flex: 1; }
+        .nav-item p { margin: 2px 0 0; }
+        .nav-item.active { color: var(--brand); font-weight: 700; }
+        .nav-item span { font-size: 18px; display: block; }
 
-        .nav-item.active { color: #006d87; font-weight: 700; }
-        .nav-item span { font-size: 19px; display: block; }
-
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.65);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 12px;
-            z-index: 200;
-            overflow-y: auto;
-        }
-
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 200; overflow-y: auto; }
         .modal-backdrop.show { display: flex; }
 
-        #authModal.show {
-            background: #f4f7fa;
-            padding: 0;
-            align-items: stretch;
-            z-index: 250;
-        }
+        #authModal.show { background: var(--bg); padding: 0; align-items: stretch; z-index: 250; }
+        #authModal.show .auth-shell { max-width: 100%; min-height: 100vh; border-radius: 0; box-shadow: none; display: flex; flex-direction: column; }
+        #authModal.show .auth-body { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; }
 
-        #authModal.show .auth-shell {
-            max-width: 100%;
-            min-height: 100vh;
-            border-radius: 0;
-            box-shadow: none;
-            display: flex;
-            flex-direction: column;
-        }
+        .modal-card { background: var(--surface); border-radius: 20px; padding: 20px; max-width: 420px; width: 100%; border: 1px solid var(--line); }
+        .auth-shell { width: 100%; max-width: 430px; background: var(--bg); border-radius: 20px; overflow: hidden; }
+        .auth-hero { background: linear-gradient(145deg, #0b2530 0%, #0b3c49 60%, #135c66 100%); color: #fff; padding: 26px 20px; }
+        .auth-hero-brand { font-size: 26px; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.02em; }
+        .auth-hero-text { margin: 0; font-size: 13px; line-height: 1.5; opacity: 0.88; }
 
-        #authModal.show .auth-body {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-start;
-        }
-
-        .modal-card {
-            background: #fff;
-            border-radius: 20px;
-            padding: 20px;
-            max-width: 420px;
-            width: 100%;
-        }
-
-        .auth-shell {
-            width: 100%;
-            max-width: 430px;
-            background: #f4f7fa;
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 22px 55px rgba(15, 23, 42, 0.35);
-        }
-
-        .auth-hero {
-            background: linear-gradient(135deg, #073b4c 0%, #006d87 65%, #0284a8 100%);
-            color: #fff;
-            padding: 24px 20px 26px;
-        }
-
-        .auth-hero-brand { font-size: 28px; font-weight: 900; margin: 0 0 8px; }
-        .auth-hero-text { margin: 0; font-size: 13.5px; line-height: 1.45; opacity: 0.92; }
-
-        .auth-tabs-bar {
-            display: flex;
-            gap: 22px;
-            background: #fff;
-            padding: 0 20px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        .auth-tab-link {
-            position: relative;
-            background: none;
-            border: none;
-            padding: 14px 2px;
-            font-size: 15px;
-            font-weight: 700;
-            color: #64748b;
-            cursor: pointer;
-        }
-
-        .auth-tab-link.active { color: #006d87; }
-        .auth-tab-link.active::after {
-            content: "";
-            position: absolute;
-            left: 0; right: 0; bottom: 0;
-            height: 3px;
-            background: #006d87;
-            border-radius: 3px 3px 0 0;
-        }
+        .auth-tabs-bar { display: flex; gap: 22px; background: var(--surface); padding: 0 20px; border-bottom: 1px solid var(--line); }
+        .auth-tab-link { position: relative; background: none; border: none; padding: 14px 2px; font-size: 14.5px; font-weight: 700; color: var(--muted); cursor: pointer; }
+        .auth-tab-link.active { color: var(--brand); }
+        .auth-tab-link.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px; background: var(--brand); border-radius: 3px 3px 0 0; }
 
         .auth-body { padding: 16px; }
-        .auth-form-card {
-            background: #fff;
-            border-radius: 16px;
-            padding: 18px 16px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-            max-width: 480px;
-            width: 100%;
-            margin: 0 auto;
-        }
-
-        .auth-welcome-row { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; color: #0f172a; margin-bottom: 12px; }
+        .auth-form-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px 16px; box-shadow: var(--shadow); max-width: 480px; width: 100%; margin: 0 auto; }
+        .auth-welcome-row { display: flex; align-items: center; gap: 8px; font-size: 16.5px; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
         .auth-remember { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; margin: 6px 0 14px; cursor: pointer; }
-        .auth-remember input { width: 17px; height: 17px; accent-color: #006d87; }
-        .auth-submit-btn { padding: 14px 16px; font-size: 15.5px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-        .auth-switch-hint { text-align: center; margin-top: 14px; font-size: 13px; color: #64748b; }
-        .auth-switch-hint button { background: none; border: none; color: #006d87; font-weight: 700; cursor: pointer; padding: 0; font-size: 13px; }
-        .auth-trust-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; padding: 12px 16px 18px; font-size: 11.5px; color: #64748b; max-width: 480px; width: 100%; margin: 0 auto; }
+        .auth-remember input { width: 16px; height: 16px; accent-color: var(--brand); }
+        .auth-submit-btn { padding: 13px 16px; font-size: 15px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .auth-switch-hint { text-align: center; margin-top: 14px; font-size: 13px; color: var(--muted); }
+        .auth-switch-hint button { background: none; border: none; color: var(--brand); font-weight: 700; cursor: pointer; padding: 0; font-size: 13px; }
+        .auth-trust-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; padding: 12px 16px 18px; font-size: 11.5px; color: var(--muted); max-width: 480px; width: 100%; margin: 0 auto; }
 
-        .toast {
-            position: fixed;
-            top: 14px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #1c2b33;
-            color: #fff;
-            padding: 10px 16px;
-            border-radius: 10px;
-            font-size: 13px;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s ease;
-            z-index: 300;
-            max-width: 92%;
-            text-align: center;
-        }
+        .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 300; max-width: 92%; text-align: center; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25); }
         .toast.show { opacity: 1; }
     </style>
 </head>
@@ -648,7 +439,7 @@
 
     <div id="receiptModal" class="modal-backdrop">
         <div class="modal-card">
-            <h3 style="margin:0 0 8px;color:#006d87;">✅ Өтүнмө кабыл алынды!</h3>
+            <h3 style="margin:0 0 8px;color:var(--brand);">✅ Өтүнмө кабыл алынды!</h3>
             <div id="receiptDetails" class="wd-meta" style="font-size:13.5px;margin-bottom:12px;"></div>
             <button type="button" class="btn btn-soft" onclick="copyReceiptNumber()">Номерин көчүрүү</button>
             <button type="button" class="btn btn-primary" onclick="closeReceiptModal()">Жабуу</button>
@@ -658,7 +449,7 @@
     <div id="welcomeModal" class="modal-backdrop">
         <div class="modal-card">
             <h3 style="margin:0 0 8px;">MoneyHub’га кош келиңиз</h3>
-            <p style="font-size:13px;color:#4b5563;line-height:1.5;margin:0 0 12px;">
+            <p style="font-size:13px;color:var(--muted);line-height:1.55;margin:0 0 12px;">
                 1. Катталуу бонусу: 350 сом<br>
                 2. Минималдуу чыгаруу суммасы: 500 сом<br>
                 3. Комиссия: 15% | Статус: VIP 1–8 талап кылынат
@@ -746,8 +537,8 @@
 
         <div id="tab-home" class="tab-content active">
             <div class="balance-banner">
-                <div style="font-size:12px;opacity:0.9;">ЖАЛПЫ БАЛАНС</div>
-                <div class="balance-main"><span id="homeBalance">0.00</span> сом</div>
+                <div style="font-size:11.5px;opacity:0.8;letter-spacing:0.06em;">ЖАЛПЫ БАЛАНС</div>
+                <div class="balance-main"><span id="homeBalance">0.00</span> <span style="font-size:16px;font-weight:600;opacity:0.85;">сом</span></div>
                 <div class="balance-meta">
                     <span>Мүчөлөр: <strong id="homeMembers">0</strong></span>
                     <span>VIP: <strong id="homeVip">VIP 0</strong></span>
@@ -773,7 +564,7 @@
             </div>
 
             <div class="card">
-                <div class="section-title">📦 Инвестициялык пландар</div>
+                <div class="section-title">📦 Инвестициялык пландар (30 күн)</div>
                 <div class="plans-grid">
                     <div class="plan-card">
                         <div class="plan-header"><div class="plan-name">Акысыз продукт</div><div class="plan-badge">Лимит: 1</div></div>
@@ -784,59 +575,59 @@
                     </div>
                     <div class="plan-card">
                         <div class="plan-header"><div class="plan-name">vip-1</div><div class="plan-badge">VIP 1</div></div>
-                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>200.0 KGS</strong></div>
-                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>6,000 KGS</strong></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>133.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>3,990 KGS</strong></div>
                         <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
-                        <button type="button" id="vipPlanBtn" class="btn btn-green" onclick="buyPlan('vip1')">1000 KGS</button>
+                        <button type="button" id="vipPlanBtn" class="btn btn-green" onclick="buyPlan('vip1')">800 KGS</button>
                     </div>
                     <div class="plan-card">
                         <div class="plan-header"><div class="plan-name">vip-2</div><div class="plan-badge">VIP 2</div></div>
-                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>458.0 KGS</strong></div>
-                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>13,740 KGS</strong></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>293.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>8,790 KGS</strong></div>
                         <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
-                        <button type="button" class="btn btn-green" onclick="buyPlan('vip2')">2200 KGS</button>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip2')">1,700 KGS</button>
                     </div>
                     <div class="plan-card">
                         <div class="plan-header"><div class="plan-name">vip-3</div><div class="plan-badge">VIP 3</div></div>
-                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>978.0 KGS</strong></div>
-                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>29,340 KGS</strong></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>714.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>21,420 KGS</strong></div>
                         <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
-                        <button type="button" class="btn btn-green" onclick="buyPlan('vip3')">4500 KGS</button>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip3')">4,000 KGS</button>
                     </div>
                     <div class="plan-card">
                         <div class="plan-header"><div class="plan-name">vip-4</div><div class="plan-badge">VIP 4</div></div>
-                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>2,045.0 KGS</strong></div>
-                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>61,350 KGS</strong></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>1,481.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>44,430 KGS</strong></div>
                         <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
-                        <button type="button" class="btn btn-green" onclick="buyPlan('vip4')">9000 KGS</button>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip4')">8,000 KGS</button>
                     </div>
                     <div class="plan-card">
                         <div class="plan-header"><div class="plan-name">vip-5</div><div class="plan-badge">VIP 5</div></div>
-                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>4,285.0 KGS</strong></div>
-                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>128,550 KGS</strong></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>2,909.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>87,270 KGS</strong></div>
                         <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
-                        <button type="button" class="btn btn-green" onclick="buyPlan('vip5')">18000 KGS</button>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip5')">16,000 KGS</button>
                     </div>
                     <div class="plan-card">
                         <div class="plan-header"><div class="plan-name">vip-6</div><div class="plan-badge">VIP 6</div></div>
-                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>9,000.0 KGS</strong></div>
-                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>270,000 KGS</strong></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>7,000.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>210,000 KGS</strong></div>
                         <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
-                        <button type="button" class="btn btn-green" onclick="buyPlan('vip6')">36000 KGS</button>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip6')">35,000 KGS</button>
                     </div>
                     <div class="plan-card">
                         <div class="plan-header"><div class="plan-name">vip-7</div><div class="plan-badge">VIP 7</div></div>
-                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>18,947.0 KGS</strong></div>
-                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>568,410 KGS</strong></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>16,666.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>499,980 KGS</strong></div>
                         <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
-                        <button type="button" class="btn btn-green" onclick="buyPlan('vip7')">72000 KGS</button>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip7')">80,000 KGS</button>
                     </div>
                     <div class="plan-card">
                         <div class="plan-header"><div class="plan-name">vip-8</div><div class="plan-badge">VIP 8</div></div>
-                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>41,666.0 KGS</strong></div>
-                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>1,249,980 KGS</strong></div>
+                        <div class="plan-row"><span>КҮНҮМДҮК КИРЕШЕ</span><strong>40,000.0 KGS</strong></div>
+                        <div class="plan-row"><span>ЖАЛПЫ КИРЕШЕ</span><strong>1,200,000 KGS</strong></div>
                         <div class="plan-row"><span>ӨНҮМДҮН МӨӨНӨТҮ</span><strong class="days-val">30 күн</strong></div>
-                        <button type="button" class="btn btn-green" onclick="buyPlan('vip8')">150000 KGS</button>
+                        <button type="button" class="btn btn-green" onclick="buyPlan('vip8')">180,000 KGS</button>
                     </div>
                 </div>
             </div>
@@ -848,8 +639,8 @@
                 <div class="stat-item"><div class="stat-value-blue" id="dailyIncomeSum">0.00</div><div class="stat-label">Күндүк киреше</div></div>
             </div>
             <div class="card" style="text-align:center;">
-                <div style="font-size:12px;color:#6c7a89;">АЛУУГА ДАЯР КИРЕШЕ (24 СААТ)</div>
-                <div style="font-size:26px;font-weight:800;color:#16a34a;margin:4px 0;"><span id="readyIncomeSum">0.00</span> сом</div>
+                <div style="font-size:12px;color:var(--muted);">АЛУУГА ДАЯР КИРЕШЕ (24 СААТ)</div>
+                <div style="font-size:26px;font-weight:800;color:var(--ok);margin:4px 0;"><span id="readyIncomeSum">0.00</span> сом</div>
                 <button type="button" id="claimIncomeBtn" class="btn btn-green" onclick="claimReadyIncome()" disabled>Кирешени алуу</button>
             </div>
             <div class="card">
@@ -863,15 +654,15 @@
                     <button type="button" class="filter-btn" data-tx-filter="in" onclick="setTxFilter('in')">Киреше (+)</button>
                     <button type="button" class="filter-btn" data-tx-filter="out" onclick="setTxFilter('out')">Чыгаша (-)</button>
                 </div>
-                <div id="transactionsList"><div style="font-size:13px;color:#6c7a89;">Тарых азырынча бош.</div></div>
+                <div id="transactionsList"><div style="font-size:13px;color:var(--muted);">Тарых азырынча бош.</div></div>
             </div>
         </div>
 
         <div id="tab-checkin" class="tab-content">
             <div class="card" style="text-align:center;">
-                <div style="font-size:13px;color:#6c7a89;">КҮНҮМДҮК БОНУС</div>
-                <div style="font-size:32px;font-weight:800;color:#006d87;margin:6px 0;">5 сом</div>
-                <div style="font-size:13px;color:#4b5563;margin-bottom:14px;">Баланс: <strong id="checkinBalance">0.00</strong> сом</div>
+                <div style="font-size:12px;color:var(--muted);">КҮНҮМДҮК БОНУС</div>
+                <div style="font-size:32px;font-weight:800;color:var(--brand);margin:6px 0;">5 сом</div>
+                <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">Баланс: <strong id="checkinBalance">0.00</strong> сом</div>
                 <button type="button" id="checkinBtn" class="btn btn-primary" onclick="claimDailyCheckin()">Азыр кирүү</button>
             </div>
         </div>
@@ -922,8 +713,8 @@
                     <span class="prefix">сом</span>
                     <input type="number" id="withdrawAmount" placeholder="Чыгаруу суммасы (мин. 500)" min="500" max="500000">
                 </div>
-                <div style="font-size:12px;color:#6c7a89;">
-                    Баланс: <strong id="withdrawBalance">0.00</strong> сом | Статус: <strong id="withdrawVipBadge" style="color:#e63946;">VIP 0</strong>
+                <div style="font-size:12px;color:var(--muted);">
+                    Баланс: <strong id="withdrawBalance">0.00</strong> сом | Статус: <strong id="withdrawVipBadge" style="color:var(--err);">VIP 0</strong>
                 </div>
             </div>
 
@@ -953,7 +744,7 @@
                 <label class="field-label" for="qrCodeInput">QR код (сүрөт)</label>
                 <div class="qr-upload-box">
                     <input type="file" id="qrCodeInput" accept="image/*" onchange="handleQrFileChange(event)">
-                    <div style="font-size:12px;color:#64748b;margin-top:6px;">PNG, JPG же WEBP (макс. 1.5 МБ)</div>
+                    <div style="font-size:12px;color:var(--muted);margin-top:6px;">PNG, JPG же WEBP (макс. 1.5 МБ)</div>
                     <img id="qrPreviewImg" class="qr-preview-img" style="display:none;" alt="QR код">
                     <button type="button" id="removeQrBtn" class="btn btn-sm btn-danger-outline" style="display:none;margin:8px auto 0;" onclick="clearQrCode()">QR кодду өчүрүү</button>
                 </div>
@@ -965,7 +756,7 @@
 
             <div class="card">
                 <div class="section-title">📄 Менин чыгаруу арыздарым</div>
-                <div id="myWithdrawalsList"><div style="font-size:13px;color:#6c7a89;">Арыздар жүктөлүүдө...</div></div>
+                <div id="myWithdrawalsList"><div style="font-size:13px;color:var(--muted);">Арыздар жүктөлүүдө...</div></div>
             </div>
 
             <div class="card">
@@ -981,23 +772,23 @@
         <div id="tab-account" class="tab-content">
             <div class="card">
                 <div class="section-title">Менин аккаунтум</div>
-                <p style="margin:4px 0;">Телефон: <strong id="accPhone">—</strong></p>
-                <p style="margin:4px 0;">Баланс: <strong id="accBalance">0.00</strong> сом</p>
-                <p style="margin:4px 0;">Статус: <strong id="accVip" style="color:#e63946;">VIP 0</strong></p>
-                <p style="margin:4px 0;">Чакыруу коду: <strong id="accRefCode">—</strong></p>
-                <p style="margin:4px 0;">Банк: <strong id="accBank">Киргизиле элек</strong></p>
+                <p style="margin:5px 0;font-size:13.5px;">Телефон: <strong id="accPhone">—</strong></p>
+                <p style="margin:5px 0;font-size:13.5px;">Баланс: <strong id="accBalance">0.00</strong> сом</p>
+                <p style="margin:5px 0;font-size:13.5px;">Статус: <strong id="accVip" style="color:var(--err);">VIP 0</strong></p>
+                <p style="margin:5px 0;font-size:13.5px;">Чакыруу коду: <strong id="accRefCode">—</strong></p>
+                <p style="margin:5px 0;font-size:13.5px;">Банк: <strong id="accBank">Киргизиле элек</strong></p>
                 <div id="accQrWrap" style="display:none;margin-top:8px;">
                     <span style="font-size:13px;">QR код:</span>
                     <img id="accQrImg" class="qr-thumb" alt="Аккаунт QR коду">
                 </div>
 
-                <div class="account-grid" style="margin-top:12px;">
+                <div class="account-grid" style="margin-top:14px;">
                     <a class="account-tile" style="text-decoration:none;color:inherit;" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer"><span>💳</span>Толтуруу</a>
                     <div class="account-tile" onclick="switchTab('withdraw', 'Чыгаруу')"><span>🏦</span>Банк эсеби</div>
                     <a class="account-tile" style="text-decoration:none;color:inherit;" href="https://t.me/MoneyHub_help" target="_blank" rel="noopener noreferrer"><span>🎧</span>Колдоо</a>
                 </div>
 
-                <button type="button" id="accBuyVipBtn" class="btn btn-warn" onclick="buyPlan('vip1')">VIP 1 сатып алуу (1000 сом)</button>
+                <button type="button" id="accBuyVipBtn" class="btn btn-warn" onclick="buyPlan('vip1')">VIP 1 сатып алуу (800 сом)</button>
                 <button type="button" class="btn btn-danger-outline" onclick="logoutUser()">Чыгуу</button>
             </div>
         </div>
@@ -1039,14 +830,14 @@
 
         const PLANS = {
             free: { id: 'free', name: 'Акысыз продукт', price: 0, daily: 10, total: 300, days: 30, limit: 1 },
-            vip1: { id: 'vip1', name: 'vip-1', price: 1000, daily: 200, total: 6000, days: 30, vipLevel: 1, grantsVip1: true, grantsVip: true },
-            vip2: { id: 'vip2', name: 'vip-2', price: 2200, daily: 458, total: 13740, days: 30, vipLevel: 2, grantsVip: true },
-            vip3: { id: 'vip3', name: 'vip-3', price: 4500, daily: 978, total: 29340, days: 30, vipLevel: 3, grantsVip: true },
-            vip4: { id: 'vip4', name: 'vip-4', price: 9000, daily: 2045, total: 61350, days: 30, vipLevel: 4, grantsVip: true },
-            vip5: { id: 'vip5', name: 'vip-5', price: 18000, daily: 4285, total: 128550, days: 30, vipLevel: 5, grantsVip: true },
-            vip6: { id: 'vip6', name: 'vip-6', price: 36000, daily: 9000, total: 270000, days: 30, vipLevel: 6, grantsVip: true },
-            vip7: { id: 'vip7', name: 'vip-7', price: 72000, daily: 18947, total: 568410, days: 30, vipLevel: 7, grantsVip: true },
-            vip8: { id: 'vip8', name: 'vip-8', price: 150000, daily: 41666, total: 1249980, days: 30, vipLevel: 8, grantsVip: true }
+            vip1: { id: 'vip1', name: 'vip-1', price: 800, daily: 133, total: 3990, days: 30, vipLevel: 1, grantsVip1: true, grantsVip: true },
+            vip2: { id: 'vip2', name: 'vip-2', price: 1700, daily: 293, total: 8790, days: 30, vipLevel: 2, grantsVip: true },
+            vip3: { id: 'vip3', name: 'vip-3', price: 4000, daily: 714, total: 21420, days: 30, vipLevel: 3, grantsVip: true },
+            vip4: { id: 'vip4', name: 'vip-4', price: 8000, daily: 1481, total: 44430, days: 30, vipLevel: 4, grantsVip: true },
+            vip5: { id: 'vip5', name: 'vip-5', price: 16000, daily: 2909, total: 87270, days: 30, vipLevel: 5, grantsVip: true },
+            vip6: { id: 'vip6', name: 'vip-6', price: 35000, daily: 7000, total: 210000, days: 30, vipLevel: 6, grantsVip: true },
+            vip7: { id: 'vip7', name: 'vip-7', price: 80000, daily: 16666, total: 499980, days: 30, vipLevel: 7, grantsVip: true },
+            vip8: { id: 'vip8', name: 'vip-8', price: 180000, daily: 40000, total: 1200000, days: 30, vipLevel: 8, grantsVip: true }
         };
 
         function getDeviceId() {
@@ -1408,7 +1199,7 @@
                 return true;
             });
             if (!filtered.length) {
-                txEl.innerHTML = '<div style="font-size:13px;color:#6c7a89;">Бул фильтр боюнча операция жок.</div>';
+                txEl.innerHTML = '<div style="font-size:13px;color:var(--muted);">Бул фильтр боюнча операция жок.</div>';
                 return;
             }
             txEl.innerHTML = filtered.map(tx => {
@@ -1418,9 +1209,9 @@
                     <div class="invest-item" style="padding:10px 12px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:13px;">
                             <span>${escapeHtml(tx.title || 'Операция')}</span>
-                            <span style="color:${isIn ? '#16a34a' : '#dc2626'};white-space:nowrap;">${amt > 0 ? '+' : ''}${amt.toFixed(2)} сом</span>
+                            <span style="color:${isIn ? 'var(--ok)' : 'var(--err)'};white-space:nowrap;">${amt > 0 ? '+' : ''}${amt.toFixed(2)} сом</span>
                         </div>
-                        <div style="font-size:11.5px;color:#6c7a89;margin-top:4px;">
+                        <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">
                             ${escapeHtml(tx.date || '—')}${tx.balanceAfter !== undefined ? ` • Баланс: ${Number(tx.balanceAfter).toFixed(2)} сом` : ''}
                         </div>
                     </div>
@@ -1472,7 +1263,7 @@
         function renderMyWithdrawals() {
             const el = document.getElementById('myWithdrawalsList');
             if (!el) return;
-            if (!myWithdrawalsCache.length) { el.innerHTML = '<div style="font-size:13px;color:#6c7a89;">Азырынча чыгаруу арызы жок.</div>'; return; }
+            if (!myWithdrawalsCache.length) { el.innerHTML = '<div style="font-size:13px;color:var(--muted);">Азырынча чыгаруу арызы жок.</div>'; return; }
             el.innerHTML = myWithdrawalsCache.map(item => {
                 const st = statusLabel(item.status);
                 const reqNum = item.requestNumber || item.id;
@@ -1762,7 +1553,7 @@
                 });
                 if (plan.price > 0) await distributeReferralCommission(currentUser, plan.price, plan.name);
                 updateUI();
-                showToast(`${plan.name} активдештирилди!`);
+                showToast(`${plan.name} (30 күн) активдештирилди!`);
             } catch (err) {
                 if (err?.message === 'BLOCKED') { logoutUser(); }
                 else if (err?.message === 'INSUFFICIENT_BALANCE') { alert(`Баланс жетишсиз (${plan.price} KGS керек).`); }
@@ -1942,7 +1733,7 @@
             document.getElementById('withdrawBalance').textContent = Number(currentUser.balance || 0).toFixed(2);
             const wdBadge = document.getElementById('withdrawVipBadge');
             wdBadge.textContent = vipLevel > 0 ? `${vipLabel} (Активдүү)` : 'VIP 0';
-            wdBadge.style.color = vipLevel > 0 ? '#16a34a' : '#e63946';
+            wdBadge.style.color = vipLevel > 0 ? 'var(--ok)' : 'var(--err)';
 
             document.getElementById('bankName').value = currentUser.bank.preset || 'MBANK';
             document.getElementById('customBankName').value = currentUser.bank.customName || '';
@@ -1956,7 +1747,7 @@
             document.getElementById('accBalance').textContent = Number(currentUser.balance || 0).toFixed(2);
             const accVip = document.getElementById('accVip');
             accVip.textContent = vipLabel;
-            accVip.style.color = vipLevel > 0 ? '#16a34a' : '#e63946';
+            accVip.style.color = vipLevel > 0 ? 'var(--ok)' : 'var(--err)';
             document.getElementById('accRefCode').textContent = currentUser.refCode;
             document.getElementById('accBank').textContent = getBankLabel();
 
@@ -1976,12 +1767,12 @@
 
             const listEl = document.getElementById('investmentsList');
             if (!currentUser.investments.length) {
-                listEl.innerHTML = '<div style="font-size:13px;color:#6c7a89;">Азырынча активдүү план жок.</div>';
+                listEl.innerHTML = '<div style="font-size:13px;color:var(--muted);">Азырынча активдүү план жок.</div>';
             } else {
                 listEl.innerHTML = currentUser.investments.map(inv => {
                     const totalDays = Number(inv.days || 30);
                     const claimedDays = Math.min(totalDays, Number(inv.claimedDays || 0));
-                    return `<div class="invest-item"><div style="display:flex;justify-content:space-between;font-weight:700;"><span>${escapeHtml(inv.name)}</span><span style="color:#006d87;">+${Number(inv.daily || 0)} сом/күн</span></div><div style="font-size:12px;color:#6c7a89;margin-top:4px;">Күндөр: ${claimedDays}/${totalDays} • Алынган: ${escapeHtml(inv.boughtAt)}</div></div>`;
+                    return `<div class="invest-item"><div style="display:flex;justify-content:space-between;font-weight:700;"><span>${escapeHtml(inv.name)}</span><span style="color:var(--brand);">+${Number(inv.daily || 0)} сом/күн</span></div><div style="font-size:12px;color:var(--muted);margin-top:4px;">Күндөр: ${claimedDays}/${totalDays} • Алынган: ${escapeHtml(inv.boughtAt)}</div></div>`;
                 }).join('');
             }
             updateReadyIncomeUI();
